@@ -75,7 +75,7 @@ export function ChapterGrid({ bookId, chapters, currentChapter, onSelect }: Chap
                 )}
                 {nNotes > 0 && (
                   <Icon
-                    icon="hugeicons:note-01"
+                    icon="hugeicons:notebook-pen"
                     className={cn(
                       'pointer-events-none absolute right-1 top-1 h-2.5 w-2.5',
                       current ? 'opacity-80' : 'text-muted-foreground',
@@ -110,7 +110,7 @@ export function ChapterGrid({ bookId, chapters, currentChapter, onSelect }: Chap
           )}
           {bookHasNotes && (
             <span className="flex items-center gap-1">
-              <Icon icon="hugeicons:note-01" className="h-2.5 w-2.5" aria-hidden="true" /> notes
+              <Icon icon="hugeicons:notebook-pen" className="h-2.5 w-2.5" aria-hidden="true" /> notes
             </span>
           )}
           {bookBm && (
@@ -163,7 +163,7 @@ export function BookMarkers({
       {bookmarkColor && (
         <Icon icon="ph:bookmark-simple-fill" className="h-2.5 w-2.5" style={{ color: bookmarkColor }} aria-hidden="true" />
       )}
-      {hasNotes && <Icon icon="hugeicons:note-01" className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />}
+      {hasNotes && <Icon icon="hugeicons:notebook-pen" className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />}
     </span>
   );
 }

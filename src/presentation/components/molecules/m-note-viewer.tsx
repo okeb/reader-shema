@@ -74,7 +74,7 @@ export function NoteViewer({
         aria-label={`Notes de la sélection — ${anchorVerse?.reference ?? ''}`}
       >
         <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:sticky-note-01" className="h-5 w-5 shrink-0 text-primary" />
+          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
           <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{headerTitle}</h2>
           {closeButton}
         </div>
@@ -109,7 +109,7 @@ export function NoteViewer({
         aria-label={`Note — ${headerTitle}`}
       >
         <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:sticky-note-01" className="h-5 w-5 shrink-0 text-primary" />
+          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold">
               {multiple ? `Notes sur ${headerTitle}` : headerTitle}
@@ -193,7 +193,7 @@ export function NoteViewer({
     >
       <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
         {showIndex ? (
-          <Icon icon="hugeicons:sticky-note-01" className="h-5 w-5 shrink-0 text-primary" />
+          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
         ) : (
           <button
             type="button"

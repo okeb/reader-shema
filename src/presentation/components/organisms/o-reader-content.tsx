@@ -336,7 +336,7 @@ export function ReaderContent({
                             }}
                             className="ml-1.5 inline-flex translate-y-0.5 text-primary/70 transition-colors hover:text-primary"
                           >
-                            <Icon icon="hugeicons:sticky-note-01" className="h-3.5 w-3.5" />
+                            <Icon icon="hugeicons:notebook-pen" className="h-3.5 w-3.5" />
                           </button>
                         )}
                         {refsCount > 0 && showRefsIndicator(isSel) && !focusMode && (
@@ -453,7 +453,7 @@ export function ReaderContent({
                           }}
                           className="ml-0.5 inline-flex translate-y-0.5 text-primary/70 transition-colors hover:text-primary"
                         >
-                          <Icon icon="hugeicons:sticky-note-01" className="h-3.5 w-3.5" />
+                          <Icon icon="hugeicons:notebook-pen" className="h-3.5 w-3.5" />
                         </button>
                       )}
                       {refsCount > 0 && showRefsIndicator(isSel) && (

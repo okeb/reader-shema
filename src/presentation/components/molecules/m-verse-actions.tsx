@@ -300,7 +300,7 @@ export function VerseActions({
       )}
 
       {/* Note — promue au premier niveau (spec 30) : accès direct à l'éditeur de la sélection,
-          sans popover intermédiaire. Crayon identique avec ou sans note ; un point signale qu'une
+          sans popover intermédiaire. Carnet identique avec ou sans note ; un point signale qu'une
           note existe déjà. */}
       {onNote && (
         <button
@@ -310,7 +310,7 @@ export function VerseActions({
           onClick={stop(onNote!)}
         >
           <span className="relative flex">
-            <Icon icon="hugeicons:pencil-edit-02" className={iconCls} />
+            <Icon icon="hugeicons:notebook-pen" className={iconCls} />
             {hasNote && (
               <span
                 aria-hidden="true"
