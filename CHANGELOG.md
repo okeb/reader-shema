@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.9.1] : 2026-12-06
+
+### Corrigé
+
+- **Numéro de version** : le numéro affiché dans le pied de page et la page Nouveautés correspond toujours à la dernière version publiée, y compris sur les préversions du site.
+
 ## [0.9.0] : 2026-12-06
 
 ### Ajouté
