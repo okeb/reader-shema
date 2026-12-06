@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.9.0] : 2026-12-06
+
 ### Ajouté
 
 - **Versets révisés pendant la lecture** : dans la Bible de Yéhoshoua ha Mashiah, une petite icône crayon signale les versets dont le texte a été révisé ces 30 derniers jours. Un toucher affiche l'avant/après du verset, avec la date de la mise à jour et un lien vers toutes les révisions du texte. Les simples retouches de ponctuation ne sont pas signalées. Le réglage « Versets révisés » (Toujours, Sélection, Jamais) se trouve dans les réglages de lecture.
