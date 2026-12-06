@@ -30,6 +30,7 @@ import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection'
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
 import { useBookCrossRefs } from '@/src/presentation/hooks/use-book-cross-refs';
+import { useChapterRevisions } from '@/src/presentation/hooks/use-chapter-revisions';
 import { useStrongData } from '@/src/presentation/hooks/use-strong-data';
 import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
@@ -37,7 +38,7 @@ import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
 import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
 import { COLUMN_WRAP, contentMaxClass } from '@/src/presentation/lib/reader-layout';
 import type { CrossRef } from '@/src/presentation/lib/cross-refs-format';
-import type { Note, VerseRef, BookmarkVerse, StrongOccurrence } from '@/src/domain/entities';
+import type { Note, VerseRef, BookmarkVerse, StrongOccurrence, DatedTextRevision } from '@/src/domain/entities';
 import type { VerseActionsBundle } from '@/src/presentation/components/molecules/m-verse-actions';
 
 import { ReaderTopbar } from '@/src/presentation/components/organisms/o-reader-topbar';
@@ -51,6 +52,7 @@ import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcu
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
 import { StrongConcordance } from '@/src/presentation/components/molecules/m-strong-concordance';
 import { CrossRefs } from '@/src/presentation/components/molecules/m-cross-refs';
+import { VerseRevision } from '@/src/presentation/components/molecules/m-verse-revision';
 import { BookmarkPanel } from '@/src/presentation/components/molecules/m-bookmark-panel';
 import { HistoryPanel } from '@/src/presentation/components/molecules/m-history-panel';
 import { NotesPanel } from '@/src/presentation/components/molecules/m-notes-panel';
@@ -117,6 +119,10 @@ export function TReader({
   const [activeCardId, setActiveCardId] = useState<string | null>(null);
   // Renvois d'un verset source ouverts en pop (mode read). Null = pop fermé.
   const [refsTarget, setRefsTarget] = useState<{ verse: number; refs: CrossRef[] } | null>(null);
+  // Avant/après d'un verset révisé récemment ouvert en pop (spec 41). Null = pop fermé.
+  const [revisionTarget, setRevisionTarget] = useState<{ verse: number; revisions: DatedTextRevision[] } | null>(
+    null,
+  );
 
   // --- Panneaux Signets / Notes + éditeur & lecteur de note (Phase 5) ------------
   const [bookmarkPanelOpen, setBookmarkPanelOpen] = useState(false);
@@ -221,6 +227,14 @@ export function TReader({
   // Renvois bibliques du livre courant (mode read seulement — chargement à la demande, cache 1h).
   const crossRefs = useBookCrossRefs(bookId, chapter, mode === 'read');
 
+  // Versets révisés récemment (spec 41) : BYM seule, lecture continue, réglage ≠ « Jamais ».
+  const chapterRevisions = useChapterRevisions(
+    primaryId,
+    book?.osis,
+    chapter,
+    mode === 'read' && !compare && primaryId === 'bym' && prefs.revisionMarks !== 'never',
+  );
+
   // Données Strong des versets sélectionnés + concordance d'un token (Phase 4).
   const { strongsLoading, strongsView, strongsCount, concordance, openConcordance, closeConcordance } =
     useStrongData({
@@ -280,7 +294,8 @@ export function TReader({
   // liste interne (cf. useScrollLock). Sur desktop, les panneaux coexistent avec la lecture → pas
   // de verrou.
   const anyOverlayOpen =
-    strongsOpen || bookmarkPanelOpen || notesPanelOpen || historyPanelOpen || noteEditor != null || refsTarget != null;
+    strongsOpen || bookmarkPanelOpen || notesPanelOpen || historyPanelOpen || noteEditor != null || refsTarget != null ||
+    revisionTarget != null;
   useScrollLock(coarse && anyOverlayOpen);
 
   // Les panneaux droit (Strong) et gauche (Signets / Notes / Historique) s'excluent mutuellement.
@@ -498,6 +513,16 @@ export function TReader({
       setRefsTarget({ verse: verseNumber, refs: list });
     },
     [crossRefs],
+  );
+
+  // Ouvre l'avant/après d'un verset révisé (spec 41).
+  const openRevisionForVerse = useCallback(
+    (verseNumber: number) => {
+      const revisions = chapterRevisions.forVerse(verseNumber);
+      if (revisions.length === 0) return;
+      setRevisionTarget({ verse: verseNumber, revisions });
+    },
+    [chapterRevisions],
   );
 
   // Clic sur un renvoi : bascule la lecture sur la cible (`?v=` surligne le verset/plage cible).
@@ -826,6 +851,9 @@ export function TReader({
               refsCountFor={(n) => crossRefs.countForVerse(n)}
               crossRefsMode={prefs.crossRefsMode}
               onOpenRefs={openRefsForVerse}
+              isRevised={(n) => chapterRevisions.byVerse.has(n)}
+              revisionMarksMode={prefs.revisionMarks}
+              onOpenRevision={openRevisionForVerse}
               hover={hover}
               verseActions={verseActionsBundle}
               currentAudioVerse={audio.currentVerse}
@@ -1019,6 +1047,14 @@ export function TReader({
         version={primaryId}
         onNavigate={goToCrossRef}
         onClose={() => setRefsTarget(null)}
+      />
+
+      {/* Avant/après d'un verset révisé récemment (spec 41). */}
+      <VerseRevision
+        open={revisionTarget != null}
+        reference={`${book?.name ?? bookId} ${chapter}:${revisionTarget?.verse ?? ''}`}
+        revisions={revisionTarget?.revisions ?? []}
+        onClose={() => setRevisionTarget(null)}
       />
 
       {/* Lecteur audio unique (spec 37) — piloté par useAudioReader via ref. */}
