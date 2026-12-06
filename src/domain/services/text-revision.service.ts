@@ -1,4 +1,10 @@
-import type { TextRevisionDiffOp } from '@/src/domain/entities';
+import type {
+  DatedTextRevision,
+  TextRevisionBook,
+  TextRevisionDiffOp,
+  TextRevisionJournal,
+  TextRevisionKind,
+} from '@/src/domain/entities';
 
 /**
  * Règles d'affichage des révisions du texte (spec 40) — pur, sans dépendance UI.
@@ -83,4 +89,58 @@ export function groupDiff(diff: readonly TextRevisionDiffOp[]): TextRevisionDiff
   }
   flush();
   return out;
+}
+
+// --- Repère « verset révisé » pendant la lecture (spec 41) -----------------------
+
+/** Un lot est « récent » pendant ce nombre de jours après sa date. */
+export const RECENT_REVISION_DAYS = 30;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Dates des lots récents (au plus `days` jours avant `today`, en UTC) qui contiennent le livre
+ * `osis`, de la plus récente à la plus ancienne.
+ */
+export function recentRevisionDates(
+  journal: TextRevisionJournal | undefined,
+  osis: string,
+  today: Date,
+  days: number = RECENT_REVISION_DAYS,
+): string[] {
+  if (!journal) return [];
+  const midnight = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const cutoff = new Date(midnight - days * DAY_MS).toISOString().slice(0, 10);
+  return journal.batches
+    .filter((b) => b.date >= cutoff && b.books.some((bk) => bk.osis === osis))
+    .map((b) => b.date)
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+}
+
+/** Révisions signalées pendant la lecture : changement de mots ou verset ajouté (pas la ponctuation). */
+export function isMarkedRevision(kind: TextRevisionKind): boolean {
+  return kind === 'texte' || kind === 'ajout';
+}
+
+/**
+ * Révisions signalées du chapitre, par numéro de verset, de la plus récente à la plus ancienne.
+ * `books` = versets révisés du livre dans chaque lot récent (ordre indifférent).
+ */
+export function chapterRevisions(
+  books: readonly TextRevisionBook[],
+  chapter: number,
+): Map<number, DatedTextRevision[]> {
+  const byVerse = new Map<number, DatedTextRevision[]>();
+  for (const book of books) {
+    for (const revision of book.verses) {
+      if (revision.chapter !== chapter || !isMarkedRevision(revision.kind)) continue;
+      const list = byVerse.get(revision.verse) ?? [];
+      list.push({ date: book.date, revision });
+      byVerse.set(revision.verse, list);
+    }
+  }
+  for (const list of byVerse.values()) {
+    list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  }
+  return byVerse;
 }

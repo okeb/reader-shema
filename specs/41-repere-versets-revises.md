@@ -1,6 +1,6 @@
 # Spec 41 — Repère « verset révisé » pendant la lecture
 
-> **Statut** : Proposé · **Priorité** : Moyenne · **Effort** : S · **Dépendances** : spec 40 (journal des révisions, `getTextRevisions` / `getTextRevisionBook`)
+> **Statut** : ✅ Implémenté · **Priorité** : Moyenne · **Effort** : S · **Dépendances** : spec 40 (journal des révisions, `getTextRevisions` / `getTextRevisionBook`)
 
 ## 1. Objectif
 La page « Révisions du texte » (spec 40) liste les versets révisés, mais le lecteur qui lit
@@ -96,12 +96,12 @@ Réutilise `GET /changes/bym` puis `GET /changes/bym/{date}/{osis}` pour chaque 
 contenant le livre. Pas de nouvel endpoint.
 
 ## 7. Critères d'acceptation
-- [ ] En BYM, un verset révisé dans les 30 derniers jours porte le repère ; un verset seulement
+- [x] En BYM, un verset révisé dans les 30 derniers jours porte le repère ; un verset seulement
   retouché en ponctuation n'en porte pas.
-- [ ] Le repère ouvre l'avant/après avec la date ; le lien mène à `/revisions`.
-- [ ] Réglage Toujours / Sélection / Jamais respecté ; masqué en mode focus.
-- [ ] Aucune requête de révision hors BYM ou avec « Jamais ».
-- [ ] `tsc`, `arch:check` (aucune nouvelle violation), `changelog:check` OK.
+- [x] Le repère ouvre l'avant/après avec la date ; le lien mène à `/revisions`.
+- [x] Réglage Toujours / Sélection / Jamais respecté ; masqué en mode focus.
+- [x] Aucune requête de révision hors BYM ou avec « Jamais ».
+- [x] `tsc`, `arch:check` (aucune nouvelle violation), `changelog:check` OK.
 
 ## 8. Risques & questions ouvertes
 - Un gros lot (1 305 versets le 5 décembre 2026) marque beaucoup de versets pendant 30 jours ;

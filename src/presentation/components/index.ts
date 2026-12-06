@@ -22,6 +22,7 @@ export { StrongVerse, type StrongVerseView } from './molecules/m-strong-verse';
 export { StrongPanel } from './molecules/m-strong-panel';
 export { StrongConcordance } from './molecules/m-strong-concordance';
 export { CrossRefs } from './molecules/m-cross-refs';
+export { VerseRevision } from './molecules/m-verse-revision';
 // Organisms
 export { ReaderTopbar } from './organisms/o-reader-topbar';
 export { ReaderContent } from './organisms/o-reader-content';
