@@ -7,7 +7,9 @@
 ## 1. Pourquoi Git Flow
 
 Le projet versionne via des **tags git** lus par `scripts/set-version.mjs`
-(`git describe --tags --abbrev=0` → `package.json` / `.next-version`). Le `CHANGELOG.md` suit
+(`git describe --tags --abbrev=0` → `package.json` / `.next-version`, en gardant la plus haute
+des deux versions : depuis develop, le tag de master n'est pas accessible et `package.json` fait
+foi — jamais de régression). Le `CHANGELOG.md` suit
 [Keep a Changelog](https://keepachangelog.com/fr/). Git Flow est donc le modèle le plus adapté :
 il isole chaque évolution, garde `master` exclusivement pour les releases taggées, et fait de
 `develop` le point de fusion de tout le travail en cours.
