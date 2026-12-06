@@ -5,6 +5,8 @@ import type {
   GetStrongsForVersesQuery as IGetStrongsForVersesQuery,
   GetStrongOccurrencesQuery as IGetStrongOccurrencesQuery,
   GetBookInfoQuery as IGetBookInfoQuery,
+  GetTextRevisionsQuery as IGetTextRevisionsQuery,
+  GetTextRevisionBookQuery as IGetTextRevisionBookQuery,
 } from '@/src/domain/use-cases/bible';
 import type { StrongFetchItem } from '@/src/domain/entities';
 
@@ -46,4 +48,20 @@ export class GetStrongOccurrencesQuery implements IGetStrongOccurrencesQuery {
 export class GetBookInfoQuery implements IGetBookInfoQuery {
   readonly queryType = 'GetBookInfo';
   constructor(readonly version: string, readonly bookId: string) {}
+}
+
+/** Requête : journal des révisions du texte (spec 40). */
+export class GetTextRevisionsQuery implements IGetTextRevisionsQuery {
+  readonly queryType = 'GetTextRevisions';
+  constructor(readonly version: string) {}
+}
+
+/** Requête : versets révisés d'un livre dans un lot (spec 40). */
+export class GetTextRevisionBookQuery implements IGetTextRevisionBookQuery {
+  readonly queryType = 'GetTextRevisionBook';
+  constructor(
+    readonly version: string,
+    readonly date: string,
+    readonly osis: string,
+  ) {}
 }

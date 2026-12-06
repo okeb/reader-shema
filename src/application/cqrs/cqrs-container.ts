@@ -8,6 +8,8 @@ import {
   GetStrongsForVersesQueryHandler,
   GetStrongOccurrencesQueryHandler,
   GetBookInfoQueryHandler,
+  GetTextRevisionsQueryHandler,
+  GetTextRevisionBookQueryHandler,
 } from '@/src/application/handlers/bible/handlers';
 import {
   PullAllSyncQueryHandler,
@@ -19,7 +21,7 @@ import {
 } from '@/src/application/handlers/sync/handlers';
 
 /**
- * Configurateur CQRS — branche les 6 query handlers Bible sur le bus.
+ * Configurateur CQRS — branche les 8 query handlers Bible sur le bus.
  * Miroir de `whatpass_web/src/application/cqrs/cqrs-container.ts`, sans les commandes auth
  * (TODO spec 22 : compte-sync).
  *
@@ -34,6 +36,8 @@ export function configureCQRS(repository: IBibleRepository): string[] {
     cqrsBus.registerQueryHandler('GetStrongsForVerses', new GetStrongsForVersesQueryHandler(repository));
     cqrsBus.registerQueryHandler('GetStrongOccurrences', new GetStrongOccurrencesQueryHandler(repository));
     cqrsBus.registerQueryHandler('GetBookInfo', new GetBookInfoQueryHandler(repository));
+    cqrsBus.registerQueryHandler('GetTextRevisions', new GetTextRevisionsQueryHandler(repository));
+    cqrsBus.registerQueryHandler('GetTextRevisionBook', new GetTextRevisionBookQueryHandler(repository));
   }
   return cqrsBus.getRegisteredQueries();
 }

@@ -5,6 +5,8 @@ import type {
   StrongFetchItem,
   StrongConcordance,
   BookInfo,
+  TextRevisionBook,
+  TextRevisionJournal,
 } from '@/src/domain/entities';
 import type { BookId, VersionId } from '@/src/domain/value-objects';
 
@@ -45,4 +47,13 @@ export interface IBibleRepository {
 
   /** Métadonnées d'un livre (endpoint /:version/:livre/info). null si introuvable. */
   getBookInfo(version: VersionId, book: BookId): Promise<BookInfo | null>;
+
+  /** Journal des révisions du texte (endpoint /changes/:version). Vide si indisponible. Spec 40. */
+  getTextRevisions(version: VersionId): Promise<TextRevisionJournal>;
+
+  /**
+   * Versets révisés d'un livre dans un lot (endpoint /changes/:version/:date/:osis).
+   * Liste vide si le livre n'a pas changé ou si le journal est indisponible. Spec 40.
+   */
+  getTextRevisionBook(version: VersionId, date: string, osis: string): Promise<TextRevisionBook>;
 }

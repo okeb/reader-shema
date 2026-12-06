@@ -119,6 +119,7 @@ export const INFO_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/credits", label: "Crédits" },
+  { href: "/revisions", label: "Révisions du texte" },
 ] as const;
 
 /**

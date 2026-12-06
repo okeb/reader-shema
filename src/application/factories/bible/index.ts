@@ -6,6 +6,8 @@ import {
   GetStrongsForVersesQuery,
   GetStrongOccurrencesQuery,
   GetBookInfoQuery,
+  GetTextRevisionsQuery,
+  GetTextRevisionBookQuery,
 } from '@/src/application/queries/bible/queries';
 
 /**
@@ -30,3 +32,8 @@ export const createGetStrongOccurrencesQuery = (code: string, page = 1, size = 2
 
 export const createGetBookInfoQuery = (version: string, bookId: string) =>
   new GetBookInfoQuery(version, bookId);
+
+export const createGetTextRevisionsQuery = (version: string) => new GetTextRevisionsQuery(version);
+
+export const createGetTextRevisionBookQuery = (version: string, date: string, osis: string) =>
+  new GetTextRevisionBookQuery(version, date, osis);
