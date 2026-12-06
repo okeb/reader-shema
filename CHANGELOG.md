@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.8.0] : 2026-12-06
+
 ### Ajouté
 
 - **Révisions du texte** : une nouvelle page liste, mise à jour par mise à jour, les versets de la Bible de Yéhoshoua ha Mashiah dont le texte a été révisé par ses traducteurs. Pour chaque verset, on voit ce qui a été retiré et ce qui a été ajouté, et un lien ouvre le verset dans le lecteur. Les retouches de ponctuation peuvent être masquées. Accessible depuis le pied de page et la page Nouveautés.
