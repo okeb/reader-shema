@@ -106,6 +106,11 @@ export function getBookById(id: string): BibleBook | undefined {
   return BIBLE_BOOKS.find((b) => b.id === id);
 }
 
+/** Recherche un livre par son code OSIS (ex. "Gen", "Matt"). */
+export function getBookByOsis(osis: string): BibleBook | undefined {
+  return BIBLE_BOOKS.find((b) => b.osis === osis);
+}
+
 /** Normalise une saisie : minuscules, sans accents, sans espaces/ponctuation. */
 function normalizeQuery(s: string): string {
   return s

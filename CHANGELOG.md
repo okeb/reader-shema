@@ -11,6 +11,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
+- **Révisions du texte** : une nouvelle page liste, mise à jour par mise à jour, les versets de la Bible de Yéhoshoua ha Mashiah dont le texte a été révisé par ses traducteurs. Pour chaque verset, on voit ce qui a été retiré et ce qui a été ajouté, et un lien ouvre le verset dans le lecteur. Les retouches de ponctuation peuvent être masquées. Accessible depuis le pied de page et la page Nouveautés.
 - **Sélecteur de passages** : on voit d'un coup d'œil ce que contient chaque chapitre. Les numéros des chapitres disposant de l'audio s'affichent en couleur, de petits points montrent les couleurs des versets surlignés, une icône signale les chapitres où tu as écrit une note, et un signet, à la couleur de son groupe, ceux où tu as placé des signets (dans la version active). Les livres contenant des surlignages, des notes ou des signets portent aussi ces repères dans la liste, et une légende rappelle leur signification. Valable dans le sélecteur du lecteur comme dans le lanceur de l'accueil.
 
 ### Modifié

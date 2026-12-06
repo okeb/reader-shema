@@ -7,6 +7,8 @@ import type {
   GetStrongsForVersesQuery,
   GetStrongOccurrencesQuery,
   GetBookInfoQuery,
+  GetTextRevisionsQuery,
+  GetTextRevisionBookQuery,
 } from '@/src/application/queries/bible/queries';
 import type {
   GetChapterResult,
@@ -15,6 +17,8 @@ import type {
   GetStrongsForVersesResult,
   GetStrongOccurrencesResult,
   GetBookInfoResult,
+  GetTextRevisionsResult,
+  GetTextRevisionBookResult,
 } from '@/src/domain/use-cases/bible';
 import { BookId, VersionId } from '@/src/domain/value-objects';
 
@@ -95,5 +99,29 @@ export class GetBookInfoQueryHandler implements IQueryHandler<GetBookInfoQuery, 
   async handle(query: GetBookInfoQuery): Promise<GetBookInfoResult> {
     const data = await this.repo.getBookInfo(VersionId.create(query.version), BookId.create(query.bookId));
     return ok(data ?? {});
+  }
+}
+
+/** Handler GetTextRevisions (spec 40). */
+export class GetTextRevisionsQueryHandler
+  implements IQueryHandler<GetTextRevisionsQuery, GetTextRevisionsResult>
+{
+  readonly queryType = 'GetTextRevisions';
+  constructor(private readonly repo: IBibleRepository) {}
+  async handle(query: GetTextRevisionsQuery): Promise<GetTextRevisionsResult> {
+    return ok(await this.repo.getTextRevisions(VersionId.create(query.version)));
+  }
+}
+
+/** Handler GetTextRevisionBook (spec 40). */
+export class GetTextRevisionBookQueryHandler
+  implements IQueryHandler<GetTextRevisionBookQuery, GetTextRevisionBookResult>
+{
+  readonly queryType = 'GetTextRevisionBook';
+  constructor(private readonly repo: IBibleRepository) {}
+  async handle(query: GetTextRevisionBookQuery): Promise<GetTextRevisionBookResult> {
+    return ok(
+      await this.repo.getTextRevisionBook(VersionId.create(query.version), query.date, query.osis),
+    );
   }
 }
