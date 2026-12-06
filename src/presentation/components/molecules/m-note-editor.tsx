@@ -185,7 +185,7 @@ export function NoteEditor({
     <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-label={`Note — ${title}`}>
       {/* En-tête */}
       <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-        <Icon icon="hugeicons:sticky-note-01" className="h-5 w-5 shrink-0 text-primary" />
+        <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-sm font-semibold">{title}</h2>
           <p className="text-[11px] text-muted-foreground">
