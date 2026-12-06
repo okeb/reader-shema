@@ -9,3 +9,4 @@ export * from './annotation.entity';
 export * from './reading-position.entity';
 export * from './nav-history.entity';
 export * from './cross-ref.entity';
+export * from './text-revision.entity';

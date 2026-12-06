@@ -21,6 +21,8 @@ export const routing = defineRouting({
     '/credits': { en: '/credits', fr: '/credits' },
     '/mentions-legales': { en: '/legal-notice', fr: '/mentions-legales' },
     '/nouveautes': { en: '/changelog', fr: '/nouveautes' },
+    // Journal des versets révisés de la BYM (spec 40).
+    '/revisions': { en: '/text-revisions', fr: '/revisions' },
     // /account reste identique dans les deux locales : le proxy (proxy.ts) matche le chemin
     // sans locale (`pathWithoutLocale(...).startsWith('/account)`) pour le gating auth.
     // Toute traduction (ex. /compte) casserait ce gating — à ne jamais faire. (spec 25)

@@ -11,6 +11,12 @@ import type {
   StrongLsj,
   StrongWikt,
   BookInfo,
+  TextRevisionBatch,
+  TextRevisionBook,
+  TextRevisionDiffOp,
+  TextRevisionJournal,
+  TextRevisionKind,
+  TextRevisionVerse,
 } from '@/src/domain/entities';
 import { compressVerses } from '@/src/domain/value-objects/verse-selection.vo';
 
@@ -419,5 +425,101 @@ export async function getAudioManifest(): Promise<AudioManifestGlobal | null> {
     const status = (err as { response?: { status?: number } })?.response?.status;
     if (status === 404) return null;
     return null;
+  }
+}
+
+// === Journal des révisions du texte (spec 40) ==================================
+//
+// L'API publie, à chaque mise à jour du texte, l'avant/après de chaque verset
+// modifié : `/changes/{version}` (lots datés) puis `/changes/{version}/{date}/{osis}`.
+// Best-effort : 404/erreur → journal vide, la page affiche un message neutre.
+// Normalisation tolérante : une entrée mal formée est ignorée, jamais propagée.
+
+const REVISION_KINDS: readonly TextRevisionKind[] = ['texte', 'ponctuation', 'ajout', 'retrait'];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isRevisionKind(value: unknown): value is TextRevisionKind {
+  return typeof value === 'string' && (REVISION_KINDS as readonly string[]).includes(value);
+}
+
+function toCount(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+function normalizeRevisionBatch(value: unknown): TextRevisionBatch | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.date !== 'string' || !ISO_DATE.test(raw.date)) return null;
+  const kinds: TextRevisionBatch['kinds'] = {};
+  if (raw.kinds && typeof raw.kinds === 'object') {
+    for (const [kind, n] of Object.entries(raw.kinds as Record<string, unknown>)) {
+      if (isRevisionKind(kind) && toCount(n)) kinds[kind] = toCount(n);
+    }
+  }
+  const books = Array.isArray(raw.books)
+    ? raw.books.flatMap((b) => {
+        if (!b || typeof b !== 'object') return [];
+        const book = b as Record<string, unknown>;
+        const count = toCount(book.count);
+        return typeof book.osis === 'string' && count ? [{ osis: book.osis, count }] : [];
+      })
+    : [];
+  return { date: raw.date, count: toCount(raw.count), kinds, books };
+}
+
+function normalizeDiff(value: unknown): TextRevisionDiffOp[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((op): TextRevisionDiffOp[] => {
+    if (!Array.isArray(op) || op.length !== 2) return [];
+    const [kind, text] = op;
+    if ((kind !== '=' && kind !== '-' && kind !== '+') || typeof text !== 'string') return [];
+    return [[kind, text]];
+  });
+}
+
+function normalizeRevisionVerse(value: unknown): TextRevisionVerse | null {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Record<string, unknown>;
+  const chapter = toCount(raw.chapter);
+  const verse = toCount(raw.verse);
+  if (!chapter || !verse || !isRevisionKind(raw.kind)) return null;
+  const before = typeof raw.before === 'string' ? raw.before : null;
+  const after = typeof raw.after === 'string' ? raw.after : null;
+  if (before === null && after === null) return null;
+  return { chapter, verse, kind: raw.kind, before, after, diff: normalizeDiff(raw.diff) };
+}
+
+/** Journal des révisions d'une version (`/changes/{version}`). Vide si 404 ou erreur. */
+export async function getTextRevisions(version: string): Promise<TextRevisionJournal> {
+  try {
+    const res = await apiClient.get<{ batches?: unknown }>(`/changes/${version}`);
+    const batches = Array.isArray(res.data?.batches)
+      ? res.data.batches.flatMap((b) => normalizeRevisionBatch(b) ?? [])
+      : [];
+    batches.sort((a, b) => b.date.localeCompare(a.date));
+    return { version, batches };
+  } catch {
+    return { version, batches: [] };
+  }
+}
+
+/** Versets révisés d'un livre dans un lot (`/changes/{version}/{date}/{osis}`). Vide si 404/erreur. */
+export async function getTextRevisionBook(
+  version: string,
+  date: string,
+  osis: string,
+): Promise<TextRevisionBook> {
+  const empty: TextRevisionBook = { date, osis, verses: [] };
+  if (!ISO_DATE.test(date)) return empty;
+  try {
+    const res = await apiClient.get<{ verses?: unknown }>(
+      `/changes/${version}/${date}/${encodeURIComponent(osis)}`,
+    );
+    const verses = Array.isArray(res.data?.verses)
+      ? res.data.verses.flatMap((v) => normalizeRevisionVerse(v) ?? [])
+      : [];
+    return { date, osis, verses };
+  } catch {
+    return empty;
   }
 }

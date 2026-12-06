@@ -6,6 +6,8 @@ import type {
   StrongFetchItem,
   StrongConcordance,
   BookInfo,
+  TextRevisionBook,
+  TextRevisionJournal,
 } from '@/src/domain/entities';
 import { BookId, VersionId } from '@/src/domain/value-objects';
 import * as api from '@/src/infrastructure/api/bible-api';
@@ -48,6 +50,14 @@ export class BibleRepositoryImpl implements IBibleRepository {
 
   async getBookInfo(version: VersionId, book: BookId): Promise<BookInfo | null> {
     return api.getBookInfo(version.value, book.value);
+  }
+
+  async getTextRevisions(version: VersionId): Promise<TextRevisionJournal> {
+    return api.getTextRevisions(version.value);
+  }
+
+  async getTextRevisionBook(version: VersionId, date: string, osis: string): Promise<TextRevisionBook> {
+    return api.getTextRevisionBook(version.value, date, osis);
   }
 }
 

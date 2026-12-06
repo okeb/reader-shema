@@ -13,3 +13,4 @@ export * from './use-scroll-lock';
 export * from './use-theme-cycle';
 export * from './use-book-cross-refs';
 export * from './use-strong-data';
+export * from './use-text-revisions';

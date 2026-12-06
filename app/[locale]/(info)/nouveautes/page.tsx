@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { InfoPage } from '@/src/presentation/components/templates/t-info-page';
 import { ProseSection } from '@/src/presentation/components/atoms/a-prose-section';
 import { APP_VERSION, BUG_EMAIL, type ChangelogEntry } from '@/src/shared/constants/legal';
@@ -37,6 +38,14 @@ export default async function NouveautesPage({ params }: Props) {
 
   return (
     <InfoPage title="Nouveautés">
+      <p className="rounded-lg border border-border/60 px-4 py-3 text-[13px] text-foreground/80">
+        Cette page présente les évolutions du lecteur. Le texte biblique est lui aussi révisé
+        régulièrement par ses traducteurs :{' '}
+        <Link href="/revisions" className="underline underline-offset-4 hover:text-primary">
+          voir les révisions du texte
+        </Link>
+        .
+      </p>
       {entries.map((entry, i) => (
         <ProseSection
           key={entry.version}
