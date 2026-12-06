@@ -47,7 +47,7 @@ export function DockOverflow({
       key: 'notes',
       label: 'Mes notes',
       hint: 'N',
-      icon: 'hugeicons:note-01',
+      icon: 'hugeicons:notebook-pen',
       active: notesPanelOpen,
       run: toggleNotesPanel,
     },

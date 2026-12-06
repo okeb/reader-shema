@@ -54,7 +54,7 @@ export function NotesPanel({ open, notes, activeId, onSelect, onRemoveNote, onCl
         {/* En-tête : titre + fermeture. */}
         <div className="mb-4 flex items-center justify-between pr-1">
           <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Icon icon="hugeicons:note-01" className="h-3.5 w-3.5 text-primary" />
+            <Icon icon="hugeicons:notebook-pen" className="h-3.5 w-3.5 text-primary" />
             Mes notes
           </span>
           <button

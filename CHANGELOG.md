@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Icône des notes** : les notes ont désormais une seule icône, un carnet avec un crayon, partout dans le lecteur : action « Noter » d'un verset, repère des versets annotés, éditeur et lecture d'une note, panneau « Mes notes », menu et sélecteur de passages. Le crayon seul reste réservé aux versets révisés.
+
 ## [0.9.1] : 2026-12-06
 
 ### Corrigé
