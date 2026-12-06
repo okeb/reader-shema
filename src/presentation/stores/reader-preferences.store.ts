@@ -20,6 +20,7 @@ import {
   type MeasureKey,
   type CrossRefsMode,
   type AudioVerseButtonMode,
+  type RevisionMarksMode,
   type LogoStyle,
   type AppIconKey,
   type AccentKey,
@@ -94,6 +95,7 @@ interface ReaderPrefsState extends ReaderPreferences {
   setMeasure: (measure: MeasureKey) => void;
   setCrossRefsMode: (mode: CrossRefsMode) => void;
   setAudioVerseButton: (mode: AudioVerseButtonMode) => void;
+  setRevisionMarks: (mode: RevisionMarksMode) => void;
   setLogoStyle: (style: LogoStyle) => void;
   setAppIcon: (icon: AppIconKey) => void;
   setAccent: (accent: AccentKey) => void;
@@ -120,6 +122,7 @@ function pickPrefs(s: ReaderPreferences): ReaderPreferences {
     focusMode: s.focusMode,
     crossRefsMode: s.crossRefsMode,
     audioVerseButton: s.audioVerseButton,
+    revisionMarks: s.revisionMarks,
     logoStyle: s.logoStyle,
     appIcon: s.appIcon,
     accent: s.accent,
@@ -149,6 +152,7 @@ export const useReaderPreferences = create<ReaderPrefsState>()(
       setMeasure: (measure) => set((s) => { s.measure = measure; }),
       setCrossRefsMode: (crossRefsMode) => set((s) => { s.crossRefsMode = crossRefsMode; }),
       setAudioVerseButton: (audioVerseButton) => set((s) => { s.audioVerseButton = audioVerseButton; }),
+      setRevisionMarks: (revisionMarks) => set((s) => { s.revisionMarks = revisionMarks; }),
       setLogoStyle: (logoStyle) => set((s) => { s.logoStyle = logoStyle; }),
       setAppIcon: (appIcon) => set((s) => { s.appIcon = appIcon; }),
       setAccent: (accent) => { applyAccentVar(accent); set((s) => { s.accent = accent; }); },

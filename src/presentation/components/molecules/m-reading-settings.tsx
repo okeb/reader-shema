@@ -15,6 +15,7 @@ import {
   MEASURE_OPTIONS,
   CROSS_REFS_OPTIONS,
   AUDIO_VERSE_BUTTON_OPTIONS,
+  REVISION_MARKS_OPTIONS,
   MIN_FONT_SIZE,
   MAX_FONT_SIZE,
   clampFontSize,
@@ -237,6 +238,10 @@ export function ReadingSettings({ showLayout = true }: { showLayout?: boolean })
               options={AUDIO_VERSE_BUTTON_OPTIONS}
               onChange={prefs.setAudioVerseButton}
             />
+          </Row>
+
+          <Row label="Versets révisés">
+            <Seg value={prefs.revisionMarks} options={REVISION_MARKS_OPTIONS} onChange={prefs.setRevisionMarks} />
           </Row>
 
           <div className="mx-2 my-1 h-px bg-border" />

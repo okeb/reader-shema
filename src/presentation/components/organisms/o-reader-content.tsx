@@ -5,7 +5,12 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { ChapterVerse, BookInfo, BookmarkVerse } from '@/src/domain/entities';
 import type { BibleVersion } from '@/src/shared/constants/bible-versions';
-import type { ReadingLayout, CrossRefsMode, AudioVerseButtonMode } from '@/src/shared/constants/reader-preferences';
+import type {
+  ReadingLayout,
+  CrossRefsMode,
+  AudioVerseButtonMode,
+  RevisionMarksMode,
+} from '@/src/shared/constants/reader-preferences';
 import type { VerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import type { HoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { VerseNumber } from '@/src/presentation/components/atoms/a-verse-number';
@@ -99,6 +104,12 @@ interface ReaderContentProps {
   crossRefsMode: CrossRefsMode;
   /** Ouvre le pop des renvois du verset. */
   onOpenRefs: (verseNumber: number) => void;
+  /** Vrai si le verset a été révisé récemment (spec 41). */
+  isRevised?: (verseNumber: number) => boolean;
+  /** Quand afficher le repère « verset révisé » : toujours, sélection seule, ou jamais. */
+  revisionMarksMode?: RevisionMarksMode;
+  /** Ouvre l'avant/après du verset révisé. */
+  onOpenRevision?: (verseNumber: number) => void;
   /** État du cluster d'actions au survol (vue paragraphe / desktop). */
   hover: HoverCluster;
   /** Faisceau de props du cluster d'actions (desktop hover + tactile dock). */
@@ -160,6 +171,9 @@ export function ReaderContent({
   refsCountFor,
   crossRefsMode,
   onOpenRefs,
+  isRevised,
+  revisionMarksMode = 'always',
+  onOpenRevision,
   hover,
   verseActions,
   currentAudioVerse = null,
@@ -189,6 +203,31 @@ export function ReaderContent({
   // sélectionnés, « never » jamais.
   const showRefsIndicator = (isSel: boolean) =>
     crossRefsMode === 'always' || (crossRefsMode === 'selection' && isSel);
+
+  // Repère « verset révisé » (spec 41) : même logique, masqué en mode focus.
+  const showRevision = (n: number, isSel: boolean) =>
+    !focusMode &&
+    onOpenRevision != null &&
+    isRevised?.(n) === true &&
+    (revisionMarksMode === 'always' || (revisionMarksMode === 'selection' && isSel));
+
+  const revisionButton = (n: number, spacing: string) => (
+    <button
+      type="button"
+      title="Verset révisé : voir l'avant/après"
+      aria-label="Verset révisé : voir l'avant/après"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpenRevision?.(n);
+      }}
+      className={cn(
+        spacing,
+        'inline-flex translate-y-0.5 align-baseline text-muted-foreground/60 transition-colors hover:text-primary',
+      )}
+    >
+      <Icon icon="hugeicons:pencil-edit-02" className="h-3.5 w-3.5" />
+    </button>
+  );
 
   return (
     <article className="mt-24 px-4 pb-28 pt-6">
@@ -315,6 +354,7 @@ export function ReaderContent({
                             <span className="text-[10px] font-semibold tabular-nums">{refsCount}</span>
                           </button>
                         )}
+                        {showRevision(v.number, isSel) && revisionButton(v.number, 'ml-1.5')}
                         {v.audio && onPlayAudioVerse && audioVerseMode !== 'never' && (
                           <AAudioVerseButton
                             verseNumber={v.number}
@@ -431,6 +471,7 @@ export function ReaderContent({
                           <span className="text-[10px] font-semibold tabular-nums">{refsCount}</span>
                         </button>
                       )}
+                      {showRevision(v.number, isSel) && revisionButton(v.number, 'ml-0.5')}
                       {v.audio && onPlayAudioVerse && audioVerseMode !== 'never' && (
                         <AAudioVerseButton
                           verseNumber={v.number}

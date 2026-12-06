@@ -102,6 +102,17 @@ export const AUDIO_VERSE_BUTTON_OPTIONS: { key: AudioVerseButtonMode; label: str
   { key: 'never', label: 'Jamais' },
 ];
 
+/**
+ * Repère « verset révisé » pendant la lecture (spec 41) : `always` = sur chaque verset révisé
+ * récemment, `selection` = sur les versets sélectionnés, `never` = masqué (aucune requête).
+ */
+export type RevisionMarksMode = 'always' | 'selection' | 'never';
+export const REVISION_MARKS_OPTIONS: { key: RevisionMarksMode; label: string }[] = [
+  { key: 'always', label: 'Toujours' },
+  { key: 'selection', label: 'Sélection' },
+  { key: 'never', label: 'Jamais' },
+];
+
 export type LineHeightKey = 'tight' | 'normal' | 'relaxed' | 'loose';
 export const LINE_HEIGHT_OPTIONS: { key: LineHeightKey; label: string; value: number }[] = [
   { key: 'tight', label: 'Serré', value: 1.5 },
@@ -237,6 +248,8 @@ export interface ReaderPreferences {
   followAudio: boolean;
   /** Affichage du bouton audio par verset : toujours / au survol / jamais (spec 37). */
   audioVerseButton: AudioVerseButtonMode;
+  /** Repère des versets révisés récemment : toujours / sélection / jamais (spec 41). */
+  revisionMarks: RevisionMarksMode;
 }
 
 export const READER_PREFS_DEFAULTS: ReaderPreferences = {
@@ -259,4 +272,5 @@ export const READER_PREFS_DEFAULTS: ReaderPreferences = {
   avatarHarmony: 'complementary',
   followAudio: true,
   audioVerseButton: 'always',
+  revisionMarks: 'always',
 };

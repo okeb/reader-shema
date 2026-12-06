@@ -46,3 +46,10 @@ export interface TextRevisionBook {
   osis: string;
   verses: TextRevisionVerse[];
 }
+
+/** Révision d'un verset rattachée à la date de sa mise à jour (repère de lecture, spec 41). */
+export interface DatedTextRevision {
+  /** Date ISO `AAAA-MM-JJ` du lot. */
+  date: string;
+  revision: TextRevisionVerse;
+}
