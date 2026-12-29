@@ -31,7 +31,7 @@ la doctrine gagne.
 | 14 | [Vignette de partage de lien (OG dynamique)](14-og-link-preview.md) | 🟠 Moyenne | M | ✅ Implémenté | — |
 | 15 | [Socle légal & informationnel](15-socle-legal-et-info.md) | 🔴 Haute | S–M | ✅ Implémenté | — |
 | 16 | [Écran d'accueil](16-ecran-accueil.md) | 🟠 Moyenne | S–M | ✅ Implémenté | ✅ levée (spec 04 + 13) |
-| 18 | [Doodles (logo d'occasion)](18-doodles.md) | 🟢 Basse | M | Proposé | `@rive-app/react-canvas` (lazy) ; option : conversion calendrier hébraïque |
+| 18 | [Doodles (logo d'occasion)](18-doodles.md) | 🟢 Basse | M | En cours | aucune (SVG dessiné en code) ; option : conversion calendrier hébraïque |
 | 19 | [Quiz « fun » de chapitre](19-bible-quiz.md) | 🟢 Basse | M | Proposé | `@rive-app/react-canvas` (optionnel, réutilise spec 18) ; doctrine spec 00 (pas de score) |
 | 20 | [Couleur principale au choix](20-accent-color.md) | 🟢 Basse | M | Proposé | — (runtime CSS + `localStorage`, pattern `useTheme`) |
 | 21 | [Éclairages (compléments contextuels au verset)](21-eclairages.md) | 🟠 Moyenne | M (technique) + éditorial | Proposé | doctrine 00 ; réutilise Strong (02) + Rive (18, option) ; aucune API |
