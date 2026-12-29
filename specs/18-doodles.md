@@ -90,11 +90,20 @@ L'ombre est un nuage de grain bleu **fixe**, avec un noyau sombre qui grossit et
 descend, rapetisse et pâlit quand il monte. Le dessin est identique en thème clair et sombre ;
 seules les couleurs de l'ombre suivent le thème.
 
-**Bible** — une Bible ouverte, couverture en cuir marron avec son épaisseur, tranches de pages en
-couches, pages crème bombées (ombre vers le pli), signet corail.
-- Repos : une page se tourne toutes les 3,6 s environ.
+**Bible** — une Bible ouverte, vue de face et légèrement de dessus : le bord haut (le plus
+éloigné) est **plus étroit** que le bord bas, en perspective. Couverture en cuir marron avec son
+épaisseur, tranches de pages en couches, pages crème bombées (ombre vers le pli), lignes de texte
+qui suivent la perspective, signet corail qui pend sous le livre. Les **pages sont la source de
+lumière**, comme un écran : elles s'allument (plus fort au centre), une lueur déborde un peu du
+livre, et un **faisceau** lisse en forme de cône monte de leur surface, traversé de poussières de
+grain. Le faisceau n'a pas de rayons : seule son intensité varie. Il est plus court que dans la
+démo pour tenir dans la topbar (sa pointe déborde un peu au-dessus du logo).
+- Repos : pages, lueur et faisceau respirent ensemble (intensité qui varie, ~2,8 s) ; les
+  poussières montent ; une page se tourne toutes les 3,6 s environ ; le signet se balance
+  doucement, comme un pendule, accroché au pli.
 - Entrée : le livre tombe en place.
-- Clic : une vingtaine de pages défilent en rafale, quelques éclats dorés s'échappent.
+- Clic : une vingtaine de pages défilent en rafale, la lumière s'intensifie, et le signet, secoué,
+  part en grand balancement qui s'amortit avant de reprendre son mouvement de repos.
 
 **Buisson ardent** — un buisson vert granuleux, éclairé de rouge sur le dessus, d'où sortent cinq
 flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange montent.
@@ -179,7 +188,7 @@ flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange 
 - [ ] Du 22 au 29 avril 2027 : le buisson ardent remplace le logo, y compris le dimanche 25.
 - [ ] Une occasion active sans dessin ne masque pas la Bible du dimanche.
 - [ ] Entrée jouée une seule fois par jour et par doodle.
-- [ ] Bible : une page tourne régulièrement ; clic → rafale de pages + éclats.
+- [ ] Bible : bord haut plus étroit que le bord bas (perspective) ; pages lumineuses et faisceau sans rayons dont seule l'intensité varie ; une page tourne régulièrement, le signet se balance ; clic → rafale de pages + lumière plus forte + grand balancement amorti du signet.
 - [ ] Buisson : flammes vivantes ; survol → flammes vers le curseur + grain avivé ; clic →
   embrasement puis retour.
 - [ ] Ombre : grain bleu fixe, noyau qui grossit à la descente et rapetisse à la montée.

@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Bible du dimanche** : le livre ouvert est maintenant dessiné en perspective. Ses pages s'illuminent comme une source de lumière, d'où monte un faisceau doux dont l'intensité varie, traversé de fines poussières. Le signet se balance comme un pendule, et s'agite quand un clic fait défiler les pages.
+
 ## [0.11.0] : 2026-12-29
 
 ### Ajouté
