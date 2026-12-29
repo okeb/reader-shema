@@ -322,3 +322,113 @@
     animation: none !important;
   }
 }
+
+/* === Doodles (spec 18 §4.4) ==============================================
+   Illustrations SVG dessinées en code (a-doodle-*) qui remplacent le logo. Les transformations
+   s'appliquent dans le repère local de chaque groupe (pivot `0 0` = pied de la flamme, etc.).
+   L'entrée (`.dd-enter`) ne joue qu'une fois par jour ; `.dd-still` fige tout (mode focus). */
+:root {
+  --dd-shd: #7b8bd6; /* grain bleu de l'ombre au sol */
+  --dd-shc: rgba(14, 20, 52, 0.55); /* noyau sombre de l'ombre */
+  --dd-spark: #f2b53a; /* éclats de la Bible */
+}
+.dark {
+  --dd-shd: #3c56c4;
+  --dd-shc: #03050d;
+}
+
+.dd-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Flottement de l'objet, et noyau de l'ombre qui grossit quand il descend (même rythme). */
+.dd-float {
+  animation: dd-float 3.2s ease-in-out infinite alternate;
+}
+@keyframes dd-float {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(5px); }
+}
+.dd-shk {
+  animation: dd-shk 3.2s ease-in-out infinite alternate;
+}
+@keyframes dd-shk {
+  from { transform: scale(0.7, 0.8); opacity: 0.65; }
+  to { transform: scale(1.12, 1.1); opacity: 1; }
+}
+
+/* Buisson ardent : flammes vivantes, penchées par le survol (JS), allumées à l'entrée. */
+.dd-lean,
+.dd-blow,
+.dd-ignite,
+.dd-spike {
+  transform-origin: 0 0;
+}
+.dd-lean {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dd-spike {
+  animation: dd-spike var(--fd) ease-in-out var(--dl) infinite alternate;
+}
+@keyframes dd-spike {
+  0% { transform: scaleY(1) skewX(0deg); }
+  40% { transform: scaleY(0.82) skewX(4deg); }
+  100% { transform: scaleY(1.1) skewX(-3deg); }
+}
+.dd-enter .dd-ignite {
+  animation: dd-ignite 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--gd) both;
+}
+@keyframes dd-ignite {
+  from { transform: scale(0.3, 0); opacity: 0; }
+}
+.dd-rise {
+  opacity: 0;
+  animation: dd-rise var(--d) ease-out var(--dl) infinite;
+}
+@keyframes dd-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--x), -30px); opacity: 0; }
+}
+
+/* Bible : entrée (le livre tombe en place) et page qui se tourne d'elle-même. */
+.dd-enter .dd-drop {
+  animation: dd-drop 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes dd-drop {
+  from { transform: translateY(-24px) scale(0.92); opacity: 0; }
+}
+.dd-page {
+  animation: dd-page 3.6s ease-in-out infinite;
+}
+@keyframes dd-page {
+  0%, 78% { transform: none; }
+  83% { transform: translateY(-4px) scaleX(0.45) skewY(-7deg); }
+  86% { transform: translateY(-5px) scaleX(0); }
+  89% { transform: translateY(-4px) scaleX(-0.45) skewY(7deg); }
+  94%, 100% { transform: scaleX(-1); }
+}
+.dd-pgs {
+  animation: dd-pgs 3.6s ease-in-out infinite;
+}
+@keyframes dd-pgs {
+  0%, 78% { opacity: 0; }
+  86% { opacity: 0.25; }
+  94%, 100% { opacity: 0; }
+}
+
+/* Figé : mode focus, réglage « réduire les animations », préférence OS. */
+.dd-still *,
+.reduce-motion .dd-art * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,8 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import dynamic from 'next/dynamic';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
@@ -12,19 +10,13 @@ import { BookChapterSelector } from '@/src/presentation/components/molecules/m-b
 import { ReferenceChips } from '@/src/presentation/components/molecules/m-reference-chips';
 import { AppearanceMenu } from '@/src/presentation/components/molecules/m-appearance-menu';
 import { DoodleLogo } from '@/src/presentation/components/molecules/m-doodle-logo';
+import { DoodleRenderer } from '@/src/presentation/components/molecules/m-doodle-renderer';
 import { useDoodle } from '@/src/presentation/hooks/use-doodle';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { appIconPath } from '@/src/shared/constants/brand-logos';
 import type { BiblicalVerse } from '@/src/domain/entities';
 import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
 import type { LogoStyle } from '@/src/shared/constants/reader-preferences';
-
-// Renderer Rive lourd (runtime WASM) — client-only (`ssr:false`), importé dynamiquement pour ne
-// pas alourdir le bundle initial ni le SSR. La topbar est client, donc `dynamic` est autorisé.
-const DoodleRenderer = dynamic(
-  () => import('@/src/presentation/components/molecules/m-doodle-renderer').then((m) => m.DoodleRenderer),
-  { ssr: false },
-);
 
 interface ReaderTopbarProps {
   mode: ReaderMode;
@@ -56,10 +48,9 @@ interface ReaderTopbarProps {
  * (centre), thème + aide (droite). Conteneur transparent aux clics ; seuls les éléments
  * interactifs les captent. En mode focus, le chrome se retire (translate-y + opacity).
  *
- * Doodles (Phase 7, spec 18) : un doodle actif remplace le logo par sa variante animée Rive. Hors
- * focus, le clic ouvre la carte d'explication (au lieu de naviguer vers `/accueil`) ; en focus, le
- * doodle est discret (pas d'animation, pas de carte), clic inchangé. Sur échec d'asset (404…),
- * repli silencieux sur le logo normal (spec §4.5).
+ * Doodles (spec 18) : un doodle dessiné actif remplace le logo par son illustration. Hors focus,
+ * le clic anime le dessin et l'icône d'info ouvre l'explication ; en focus, l'illustration est
+ * figée, sans carte, et le clic mène toujours à `/accueil` (spec §4.5).
  *
  * Porté de l'ancien `components/organisms/o-reader-topbar.tsx`.
  */
@@ -85,43 +76,23 @@ export function ReaderTopbar({
   // topbar ; `'auto'` conserve le `<Logo>` habituel. Les doodles restent prioritaires (plus bas).
   const appIcon = useReaderPreferences((s) => s.appIcon);
   const brandIconSrc = appIconPath(appIcon);
-  const [doodleFailed, setDoodleFailed] = useState(false);
-
-  // Un doodle ne s'affiche que s'il a une animation (asset `.riv`) et n'a pas échoué à charger.
-  const showDoodle = !!(doodle?.animate) && !doodleFailed;
-
-  // Réinitialise l'état local quand l'occasion change (changement de jour au passage minuit).
-  useEffect(() => {
-    setDoodleFailed(false);
-  }, [doodle?.id]);
+  // `useDoodle` ne retient que des occasions dessinées (cf. `resolveDoodle`).
+  const art = doodle?.art;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-4 z-40 px-4">
       <div className="relative mx-auto flex max-w-[1600px] items-center justify-between">
         {/* Logo du projet — mène à `/accueil`. En mode focus, persiste sans dim et bascule sur le
-            mark discret. Doodle actif : variante animée Rive (hors focus : clic → animation, icône
-            d'info → dropdown avec « Accueil » ; en focus, discret). Sur échec d'asset, repli sur le
-            logo normal. */}
-        {showDoodle && !focusMode ? (
+            mark discret. Doodle actif : son illustration (hors focus : clic → animation, icône
+            d'info → dropdown avec « Accueil » ; en focus, figée). */}
+        {doodle && art && !focusMode ? (
           <span className="pointer-events-auto inline-block">
-            <DoodleLogo
-              doodle={{ ...doodle!, animate: doodle!.animate! }}
-              coarse={coarse}
-              className="h-[4.5rem] md:h-20"
-              onError={() => setDoodleFailed(true)}
-            />
+            <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-[4.5rem] md:h-20" />
           </span>
-        ) : showDoodle && focusMode ? (
-          // Focus : doodle discret (autoplay=false), pas de carte, clic inchangé (spec §4.5).
+        ) : doodle && art && focusMode ? (
+          // Focus : illustration figée, pas de carte, clic → accueil (spec §4.5).
           <Link href="/accueil" title="Accueil" className="pointer-events-auto inline-block">
-            <DoodleRenderer
-              id={doodle!.id}
-              animate={doodle!.animate!}
-              label={doodle!.label}
-              focus
-              className="h-[4.5rem] md:h-20"
-              onError={() => setDoodleFailed(true)}
-            />
+            <DoodleRenderer id={doodle.id} art={art} label={doodle.label} focus className="h-[4.5rem] md:h-20" />
           </Link>
         ) : (
           <Link

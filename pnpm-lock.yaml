@@ -56,9 +56,6 @@ importers:
       '@react-email/tailwind':
         specifier: ^2.0.7
         version: 2.0.7(@react-email/body@0.3.0(react@19.2.0))(@react-email/button@0.2.1(react@19.2.0))(@react-email/code-block@0.2.1(react@19.2.0))(@react-email/code-inline@0.0.6(react@19.2.0))(@react-email/container@0.0.16(react@19.2.0))(@react-email/heading@0.0.16(react@19.2.0))(@react-email/hr@0.0.12(react@19.2.0))(@react-email/img@0.0.12(react@19.2.0))(@react-email/link@0.0.13(react@19.2.0))(@react-email/preview@0.0.14(react@19.2.0))(@react-email/text@0.1.6(react@19.2.0))(react@19.2.0)
-      '@rive-app/react-canvas':
-        specifier: ^4.30.0
-        version: 4.30.1(react@19.2.0)
       '@t3-oss/env-nextjs':
         specifier: ^0.9.2
         version: 0.9.2(typescript@5.9.3)(zod@3.25.76)
@@ -1197,14 +1194,6 @@ packages:
   '@resvg/resvg-wasm@2.4.0':
     resolution: {integrity: sha512-C7c51Nn4yTxXFKvgh2txJFNweaVcfUPQxwEUFw4aWsCmfiBDJsTSwviIF8EcwjQ6k8bPyMWCl1vw4BdxE569Cg==}
     engines: {node: '>= 10'}
-
-  '@rive-app/canvas@2.39.2':
-    resolution: {integrity: sha512-qC/Wc6gokYwxOD1TXX4hK9AKevLACQC04Xy0pkOseru45SzWxhqIUEWZLzM4LX5B5MQmWAbWhCVmTOTvYFTzHA==}
-
-  '@rive-app/react-canvas@4.30.1':
-    resolution: {integrity: sha512-P7ruFTKjKVULulTWck3nltYcJeWBp4QHuWsvxvhszTMd5uiPGyF7VKoNPt88+mTErCHFMlemWSJXoCQWhH8dXQ==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
@@ -4309,13 +4298,6 @@ snapshots:
       react: 19.2.0
 
   '@resvg/resvg-wasm@2.4.0': {}
-
-  '@rive-app/canvas@2.39.2': {}
-
-  '@rive-app/react-canvas@4.30.1(react@19.2.0)':
-    dependencies:
-      '@rive-app/canvas': 2.39.2
-      react: 19.2.0
 
   '@rtsao/scc@1.1.0': {}
 
