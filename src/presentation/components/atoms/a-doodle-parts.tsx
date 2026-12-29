@@ -30,14 +30,22 @@ export function GrainPath({ g }: { g: Grain }) {
   );
 }
 
-/** Ombre au sol : grain bleu fixe + noyau sombre animé (`dd-shk`) au rythme du flottement. */
-export function DoodleShadow({ s }: { s: ShadowGeom }) {
+/**
+ * Ombre au sol : grain bleu fixe + noyau sombre animé (`dd-shk`) au rythme du flottement.
+ * `grounded` : objet posé (ménorah), ombre de contact fixe et plus resserrée, sans animation.
+ */
+export function DoodleShadow({ s, grounded = false }: { s: ShadowGeom; grounded?: boolean }) {
+  const core = <ellipse cx={s.cx} cy={s.cy} rx={s.coreRx} ry={grounded ? 1.7 : 2.2} fill="var(--dd-shc)" />;
   return (
     <g>
       <GrainPath g={s.grain} />
-      <g className="dd-shk" style={{ transformOrigin: `${s.cx}px ${s.cy}px` }}>
-        <ellipse cx={s.cx} cy={s.cy} rx={s.coreRx} ry={2.2} fill="var(--dd-shc)" />
-      </g>
+      {grounded ? (
+        core
+      ) : (
+        <g className="dd-shk" style={{ transformOrigin: `${s.cx}px ${s.cy}px` }}>
+          {core}
+        </g>
+      )}
     </g>
   );
 }

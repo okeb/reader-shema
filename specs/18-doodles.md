@@ -8,6 +8,9 @@
 > **illustration SVG dessinée en code**, dans un style plat granuleux commun, qui **remplace
 > entièrement le logo**. Deux doodles livrés : **Bible** (chaque dimanche) et **Buisson ardent**
 > (pendant Pessah). L'interaction v2 (icône d'info + dropdown, clic qui anime) est conservée.
+>
+> **Hanoukka (2026-12-29)** : troisième doodle, la **ménorah** du Temple (pendant Hanoukka). Une
+> fête saisie en `hebrewManual` peut désormais finir l'année suivante.
 
 ## 1. Objectif
 
@@ -53,7 +56,8 @@ Règles de `when` (évaluées sur la date locale du visiteur) :
 - `fixed` : jour/mois grégorien fixe.
 - `season` : plage jour/mois → jour/mois, à cheval sur l'année possible.
 - `range` : plage `YYYY-MM-DD → YYYY-MM-DD`.
-- `hebrewManual` : table annuelle `{ année: { start, end } }` pour les fêtes mobiles.
+- `hebrewManual` : table `{ année de début: { start, end } }` pour les fêtes mobiles ; une plage
+  peut finir l'année suivante (Hanoukka, fin décembre → début janvier).
 - `weekly` : un jour de la semaine (`weekday`, 0 = dimanche … 6 = samedi), chaque semaine.
 
 Occasions dessinées :
@@ -62,14 +66,19 @@ Occasions dessinées :
 |---|---|---|---|
 | La Parole | `weekly`, dimanche | 10 | `bible` |
 | Pâque (Pessah) | `hebrewManual` 2026 : 2–9 avril · 2027 : 22–29 avril | 100 | `buisson-ardent` |
+| Hanoukka (fête de la Dédicace) | `hebrewManual` 2027 : 25 décembre 2027 – 1er janvier 2028 | 100 | `menorah` |
 
-Un dimanche de Pessah, la fête (priorité 100) l'emporte : le buisson ardent s'affiche.
+Un dimanche de fête, la fête (priorité 100) l'emporte : le buisson ardent s'affiche le dimanche
+25 avril 2027, la ménorah le dimanche 26 décembre 2027. Comme pour Pessah, la plage couvre les jours
+de fête : Hanoukka commence le 24 décembre 2027 au coucher du soleil.
 
 ### 4.2 Résolution
 
 `resolveDoodle(now)` retient, parmi les occasions **actives ce jour et pourvues d'un dessin**, celle
 de plus haute priorité (à égalité : la première déclarée). Une occasion sans dessin est ignorée —
 elle ne masque jamais une occasion dessinée de priorité plus basse. Aucune occasion → `null`.
+Pour `hebrewManual`, toutes les plages de la table sont testées (et non la seule entrée de l'année
+courante) : le 1er janvier 2028 reste dans Hanoukka 2027.
 
 `useDoodle()` calcule après montage (jamais pendant le SSR), puis recalcule au passage de minuit
 et au retour sur l'onglet (`visibilitychange`).
@@ -114,6 +123,23 @@ flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange 
 - Clic : **embrasement** — les flammes grandissent (~60 %) et virent au jaune-rouge, un halo
   s'élargit, des losanges jaillissent, puis tout revient au calme (~1,7 s).
 
+**Ménorah** — la ménorah du Temple : sept lampes (une au centre, trois de chaque côté) au sommet de
+branches en arc, toutes à la même hauteur, sur une tige à nœuds. Laiton granuleux (grain sombre en
+bas, clair en haut), coupes en fleur d'amandier sous chaque flamme. Elle est **posée** sur un socle à
+deux marches et **ne flotte pas** : son ombre de contact est fixe, sans noyau qui respire. Flammes
+triangulaires **jaunes** (jaune → orangé, base rouge), entourées chacune d'une **lueur marquée**
+(cœur presque blanc, puis doré et orangé), et un **halo** chaud commun baigne le haut de la ménorah.
+Des étincelles en losange montent.
+- Repos : les flammes vacillent chacune à son rythme ; lueurs et halo respirent.
+- Entrée : la lampe centrale s'allume, puis les paires de l'intérieur vers l'extérieur, chacune avec
+  sa lueur ; le halo apparaît avec elles.
+- Survol : aucune réaction.
+- Clic : **huile versée** — une goutte d'huile dorée tombe dans chaque lampe, d'abord au centre puis
+  par paires vers l'extérieur (Lévitique 24:2 : de l'huile pure pour que les lampes brûlent
+  continuellement). Chaque flamme se ravive en recevant sa goutte (elle s'élève, sa lueur grandit),
+  puis le halo s'élargit et s'apaise (~2,4 s). **Les lampes ne s'éteignent jamais** : une flamme
+  soufflée serait un mauvais signe (« garder sa lampe allumée »).
+
 ### 4.5 Cas limites
 
 - Aucune occasion dessinée active → logo normal.
@@ -142,19 +168,21 @@ flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange 
 - Contenu des cartes :
   - **La Parole** — versets : Psaumes 119:105.
   - **Pâque (Pessah)** — versets : Exode 3:1-14 (le buisson ardent), Exode 12:1-14 (l'agneau).
+  - **Hanoukka (fête de la Dédicace)** — versets : Jean 10:22-23 (Yéhoshoua au Temple à la
+    Dédicace), Jean 8:12 (la lumière du monde), Lévitique 24:2-4 (l'huile des lampes).
 
 ## 6. Spécification technique
 
 ### 6.1 Fichiers
 
 - `src/shared/constants/doodles.ts` — types (`DoodleWhen` dont `weekly`, `DoodleArt =
-  'bible' | 'buisson-ardent'`, `Doodle.art?`), registre `DOODLES`, `isDoodleActive`,
+  'bible' | 'buisson-ardent' | 'menorah'`, `Doodle.art?`), registre `DOODLES`, `isDoodleActive`,
   `resolveDoodle` (ignore les occasions sans `art`).
 - `src/presentation/lib/doodle-art.ts` — outils de dessin purs et déterministes (générateur
   pseudo-aléatoire à graine fixe, grain en un seul `<path>` de points, test point-dans-polygone,
   géométrie de l'ombre).
-- `src/presentation/components/atoms/a-doodle-bible.tsx` et `a-doodle-buisson-ardent.tsx` — les
-  illustrations (SVG en JSX). Chacune expose `trigger()` (réaction au clic) via `ref`, accepte
+- `src/presentation/components/atoms/a-doodle-bible.tsx`, `a-doodle-buisson-ardent.tsx` et
+  `a-doodle-menorah.tsx` — les illustrations (SVG en JSX). Chacune expose `trigger()` (réaction au clic) via `ref`, accepte
   `still` (figée) et `enter` (jouer l'entrée).
 - `src/presentation/components/molecules/m-doodle-renderer.tsx` — choisit l'illustration selon
   `art`, gère l'entrée 1×/jour, le clic et l'état figé (focus / réduction des animations).
@@ -191,7 +219,14 @@ flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange 
 - [ ] Bible : bord haut plus étroit que le bord bas (perspective) ; pages lumineuses et faisceau sans rayons dont seule l'intensité varie ; une page tourne régulièrement, le signet se balance ; clic → rafale de pages + lumière plus forte + grand balancement amorti du signet.
 - [ ] Buisson : flammes vivantes ; survol → flammes vers le curseur + grain avivé ; clic →
   embrasement puis retour.
-- [ ] Ombre : grain bleu fixe, noyau qui grossit à la descente et rapetisse à la montée.
+- [ ] Du 25 décembre 2027 au 1er janvier 2028 : la ménorah remplace le logo, y compris le dimanche
+  26 décembre et le 1er janvier ; le 2 janvier 2028 (dimanche), la Bible revient.
+- [ ] Ménorah : sept lampes sur des branches en arc, posée au sol (ni flottement ni ombre qui
+  respire) ; flammes jaunes avec lueur et halo marqués ; aucune réaction au survol ; clic → une
+  goutte d'huile par lampe, du centre vers l'extérieur, chaque flamme se ravive ; aucune lampe ne
+  s'éteint.
+- [ ] Ombre (Bible, buisson) : grain bleu fixe, noyau qui grossit à la descente et rapetisse à la
+  montée.
 - [ ] Icône d'info (survol desktop / toujours au tactile) → dropdown ; Échap / clic extérieur
   ferment ; le clic sur l'illustration n'ouvre pas le dropdown.
 - [ ] Mode focus et réduction des animations : illustration figée, aucune réaction.
@@ -202,7 +237,8 @@ flammes triangulaires (dégradé rouge → corail) ; des étincelles en losange 
 ## 8. Risques & questions ouvertes
 
 - **Calendrier hébraïque** : table annuelle `hebrewManual` à compléter chaque année (dates 2027
-  saisies le 2026-12-29 ; à vérifier sur un calendrier de référence). Auto-conversion
+  saisies le 2026-12-29 ; Hanoukka 2027 vérifiée sur hebcal : du 24 décembre 2027 au soir au
+  1er janvier 2028 ; Hanoukka 2026 était déjà passée). Auto-conversion
   (`@hebcal/core`) — **ouvert**.
 - **Lisibilité à petite taille** : à 72–80 px, le grain devient une texture fine plutôt qu'un
   pointillé visible. Acceptable ; à revoir si d'autres dessins plus détaillés arrivent.
