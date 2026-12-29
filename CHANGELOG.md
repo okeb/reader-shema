@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.11.0] : 2026-12-29
+
 ### Ajouté
 
 - **Logo d'occasion** : certains jours, le logo du lecteur et de l'accueil laisse place à une illustration animée. Chaque dimanche, une Bible ouverte flotte doucement et tourne ses pages ; un clic en fait défiler toute une liasse. Pendant Pessah, c'est le buisson ardent : ses flammes se penchent vers ta souris, et un clic les embrase. L'icône d'info, en coin, explique l'occasion et propose les versets liés. Les illustrations restent immobiles en mode focus et si tu as choisi de réduire les animations.
