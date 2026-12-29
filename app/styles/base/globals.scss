@@ -464,6 +464,33 @@
   94%, 100% { opacity: 0; }
 }
 
+/* Ménorah : lueur de chaque lampe et halo commun qui respirent ; à l'entrée, lueurs et halo
+   s'allument avec les flammes (lampe centrale puis paires vers l'extérieur, `--gd`). */
+.dd-lglow {
+  animation: dd-lglow 2.2s ease-in-out var(--gl) infinite alternate;
+}
+@keyframes dd-lglow {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+.dd-mhalo-b {
+  transform-origin: 50px 22px;
+  animation: dd-mhalo 2.6s ease-in-out infinite alternate;
+}
+@keyframes dd-mhalo {
+  from { opacity: 0.8; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+.dd-enter .dd-lamp {
+  animation: dd-fade 0.5s var(--gd) both;
+}
+.dd-enter .dd-mhalo {
+  animation: dd-fade 1.2s 0.3s both;
+}
+@keyframes dd-fade {
+  from { opacity: 0; }
+}
+
 /* Figé : mode focus, réglage « réduire les animations », préférence OS. */
 .dd-still *,
 .reduce-motion .dd-art * {

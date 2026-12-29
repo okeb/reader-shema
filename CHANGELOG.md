@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Hanoukka** : pendant la fête de la Dédicace, le logo laisse place à la ménorah du Temple, posée au sol, avec ses sept lampes allumées et leur halo chaud. Un clic y verse l'huile : une goutte tombe dans chaque lampe, du centre vers l'extérieur, et chaque flamme se ravive en la recevant. L'icône d'info explique la fête et propose les versets liés.
+
 ## [0.11.1] : 2026-12-29
 
 ### Modifié
