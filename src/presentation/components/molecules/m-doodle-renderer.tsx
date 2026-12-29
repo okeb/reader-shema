@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { cn } from '@/lib/utils';
 import { DoodleBible, BIBLE_ASPECT } from '@/src/presentation/components/atoms/a-doodle-bible';
 import { DoodleBuissonArdent, BUISSON_ASPECT } from '@/src/presentation/components/atoms/a-doodle-buisson-ardent';
+import { DoodleMenorah, MENORAH_ASPECT } from '@/src/presentation/components/atoms/a-doodle-menorah';
 import type { DoodleArtHandle, DoodleArtProps } from '@/src/presentation/components/atoms/a-doodle-parts';
 import { prefersReducedMotion } from '@/src/presentation/lib/doodle-art';
 import { useDoodleSeen } from '@/src/presentation/stores/doodle-seen.store';
@@ -13,6 +14,7 @@ import type { DoodleArt } from '@/src/shared/constants/doodles';
 const ARTS: Record<DoodleArt, { Component: ComponentType<DoodleArtProps>; aspect: number }> = {
   bible: { Component: DoodleBible, aspect: BIBLE_ASPECT },
   'buisson-ardent': { Component: DoodleBuissonArdent, aspect: BUISSON_ASPECT },
+  menorah: { Component: DoodleMenorah, aspect: MENORAH_ASPECT },
 };
 
 export interface DoodleRendererProps {

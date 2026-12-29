@@ -8,7 +8,7 @@
  */
 
 /** Illustrations disponibles (cf. `m-doodle-renderer`, spec §4.4). */
-export type DoodleArt = "bible" | "buisson-ardent";
+export type DoodleArt = "bible" | "buisson-ardent" | "menorah";
 
 /** Verset lié à l'occasion — ouvre la lecture en contexte via la route `/read` existante. */
 export interface DoodleVerseRef {
@@ -42,8 +42,9 @@ export type DoodleWhen =
   | {
       kind: "hebrewManual";
       /**
-       * Fêtes mobiles (Pâque, Shavouot, Souccot, Roch Hachana, Yom Kippour) saisies éditorialement par
-       * année grégorienne : `{ <année>: { start, end } }`. MVP sans conversion automatique (spec §8).
+       * Fêtes mobiles (Pâque, Shavouot, Souccot, Roch Hachana, Yom Kippour, Hanoukka) saisies
+       * éditorialement : `{ <année de début>: { start, end } }`. La plage peut finir l'année suivante
+       * (Hanoukka : fin décembre → début janvier). MVP sans conversion automatique (spec §8).
        */
       years: Record<number, { start: string; end: string }>;
     };
@@ -98,7 +99,7 @@ export const DOODLES: Doodle[] = [
   // jours de fête eux-mêmes). Priorité 100 : une fête bat une saison. À mettre à jour chaque année
   // (ajouter l'année N+1 dans `years`, ou éditer les plages si passage en `range`).
   // Sources : hebcal / jcal 2026 ; Pessah 2027 saisi le 2026-12-29.
-  // Seul Pessah a un dessin pour l'instant (buisson ardent) ; les autres attendent le leur.
+  // Pessah (buisson ardent) et Hanoukka (ménorah) ont un dessin ; les autres attendent le leur.
   {
     id: "pessah",
     label: "Pâque (Pessah)",
@@ -118,6 +119,22 @@ export const DOODLES: Doodle[] = [
     },
     priority: 100,
     art: "buisson-ardent",
+  },
+  {
+    // Fête de la Dédicace : du soir du 24/12/2027 à la nuit du 01/01/2028 (hebcal), à cheval sur
+    // deux années. Saisie le 2026-12-29 (Hanoukka 2026 était déjà passée).
+    id: "hanoukka",
+    label: "Hanoukka (fête de la Dédicace)",
+    description:
+      "La fête de la Dédicace rappelle le Temple purifié et sa ménorah rallumée ; Yéhoshoua marche au Temple pendant cette fête, lui qui est la lumière du monde.",
+    verses: [
+      { ref: { bookId: "jean", chapter: 10, v: "22-23" } },
+      { ref: { bookId: "jean", chapter: 8, v: "12" } },
+      { ref: { bookId: "levitique", chapter: 24, v: "2-4" } },
+    ],
+    when: { kind: "hebrewManual", years: { 2027: { start: "2027-12-25", end: "2028-01-01" } } },
+    priority: 100,
+    art: "menorah",
   },
   {
     id: "shavouot",
@@ -213,13 +230,15 @@ export function isDoodleActive(doodle: Doodle, now: Date): boolean {
     case "weekly":
       return now.getDay() === w.weekday;
     case "hebrewManual": {
-      const entry = w.years[now.getFullYear()];
-      if (!entry) return false;
-      const from = parseYmd(entry.start);
-      const end = parseYmd(entry.end);
+      // Toutes les plages sont testées : une fête peut finir l'année suivante (Hanoukka), on ne
+      // peut donc pas la chercher par l'année du jour courant.
       const cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const endInclusive = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
-      return cur >= from && cur <= endInclusive;
+      return Object.values(w.years).some((entry) => {
+        const from = parseYmd(entry.start);
+        const end = parseYmd(entry.end);
+        const endInclusive = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
+        return cur >= from && cur <= endInclusive;
+      });
     }
   }
 }
