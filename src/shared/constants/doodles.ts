@@ -1,40 +1,14 @@
 /**
- * Registre éditorial des doodles (spec 18) — logo d'occasion animé dans la topbar.
+ * Registre éditorial des doodles (spec 18) — illustration d'occasion qui remplace le logo.
  *
- * Source éditoriale versionnée en code (comme la liste du verset du jour, spec 06) : aucune API, aucun
- * endpoint. `resolveDoodle(now)` décide, côté client, quelle occasion (le cas échéant) est active
- * pour une date donnée. Le moteur d'animation est **Rive** (cf. spec §4.4) : chaque occasion pointe
- * vers un fichier `.riv` unique sous `public/doodle/<id>.riv` (thème runtime, pas de doublon clair/
- * sombre).
- *
- * Limites honnêtes :
- * - Les `.riv` se créent dans l'éditeur `rive.app` (dessin vectoriel + state machine + variables de
- *   couleur). Ce fichier ne contient que la logique de résolution ; l'art est livré à part.
- * - Tant qu'un `.riv` manque, le renderer repli silencieusement sur le logo normal (spec §4.5) —
- *   aucune erreur visible.
+ * Source éditoriale versionnée en code : aucune API, aucun endpoint. `resolveDoodle(now)` décide,
+ * côté client, quelle occasion (le cas échéant) est active pour une date donnée. Chaque occasion
+ * peut porter un dessin (`art`) : une illustration SVG dessinée en code (cf. spec §4.4). Une
+ * occasion sans dessin reste inscrite pour mémoire mais n'est jamais affichée (spec §4.2).
  */
 
-/** Moteur d'animation : Rive (cf. spec §4.4). */
-export interface DoodleAnimation {
-  /** Chemin de l'asset `.riv` (servi depuis `public/`). Ex. "/doodle/pessah.riv". */
-  file: string;
-  /** State machine d'entrée à jouer au montage (défaut : la 1ʳᵉ state machine du fichier). */
-  stateMachine?: string;
-  /** État joué au survol (desktop), optionnel. */
-  hoverState?: string;
-  /**
-   * Animation de clic (spec §4.6) — entrée booléenne de la state machine, mise à `true` au
-   * `pointerdown` et `false` au `pointerup` (réaction « press »). Ex. "isPressed".
-   */
-  clickState?: string;
-  /** Animation de clic — trigger de la state machine tiré une fois au clic. Ex. "onTap". */
-  clickTrigger?: string;
-  /**
-   * Suivi de souris (spec §4.6) — entrées nombre de la state machine nourries à chaque
-   * `pointermove` avec la position du pointeur dans le repère de l'artboard. Inactif si absent.
-   */
-  trackMouse?: { pointerX: string; pointerY: string };
-}
+/** Illustrations disponibles (cf. `m-doodle-renderer`, spec §4.4). */
+export type DoodleArt = "bible" | "buisson-ardent";
 
 /** Verset lié à l'occasion — ouvre la lecture en contexte via la route `/read` existante. */
 export interface DoodleVerseRef {
@@ -61,6 +35,11 @@ export type DoodleWhen =
       to: string;
     }
   | {
+      kind: "weekly";
+      /** Jour de la semaine, comme `Date#getDay()` : 0 = dimanche … 6 = samedi. */
+      weekday: number;
+    }
+  | {
       kind: "hebrewManual";
       /**
        * Fêtes mobiles (Pâque, Shavouot, Souccot, Roch Hachana, Yom Kippour) saisies éditorialement par
@@ -71,7 +50,7 @@ export type DoodleWhen =
 
 /** Une occasion de doodle. */
 export interface Doodle {
-  /** Slug unique (sert aussi de nom d'asset : `public/doodle/<id>.riv`). */
+  /** Slug unique (sert aussi de clé de persistance `bym:doodle-seen`). */
   id: string;
   /** Titre affiché dans la carte (ex. « Pâque (Pessah) »). */
   label: string;
@@ -86,8 +65,8 @@ export interface Doodle {
   when: DoodleWhen;
   /** Priorité : la plus haute gagne en cas de chevauchement (une fête bat une saison). */
   priority: number;
-  /** Animation Rive. Si absente, le mark d'occasion reste statique (pas d'animation d'entrée). */
-  animate?: DoodleAnimation;
+  /** Illustration qui remplace le logo. Sans dessin, l'occasion n'est jamais retenue (spec §4.2). */
+  art?: DoodleArt;
 }
 
 /* ------------------------------------------------------------------ */
@@ -95,44 +74,50 @@ export interface Doodle {
 /* ------------------------------------------------------------------ */
 
 /**
- * Table des occasions. À alimenter au fur et à mesure (art `.riv` livré dans `public/doodle/`).
+ * Table des occasions. Seules celles qui portent un `art` s'affichent (spec §4.2) ; les autres sont
+ * gardées pour mémoire, en attendant leur dessin.
  *
- * Pour tester localement : ajoutez (ou modifiez) une occasion couvrant « aujourd'hui » — ex. un
- * `range` sur la date du jour, ou un `fixed` au jour courant. Le renderer tente alors de charger le
- * `.riv` ; s'il est absent, repli silencieux sur le logo normal (spéc §4.5) — sans `.riv` livré, le
- * chemin Rive n'est pas visuellement exercé.
- *
- * Cible raisonnable : ~10–15 occasions/an (cf. spec §8 — trop banalise, trop peu invisibilise).
+ * Pour tester localement : changez le `when` d'une occasion dessinée pour couvrir aujourd'hui (ex.
+ * un `range` sur la date du jour), sans le committer.
  */
 export const DOODLES: Doodle[] = [
-  // ── Démo (désactivé : plage passée) ──────────────────────────────────────────────────────
-  // Doodle de test pour vérifier le rendu Rive en local. Pour le réactiver temporairement,
-  // rebasculez `from`/`to` sur la plage couvrant aujourd'hui, puis remettez une plage passée
-  // avant de committer. Priorité 0 = plus basse (une fête ou une saison l'emporterait).
+  // ── Jour du Seigneur ─────────────────────────────────────────────────────────────────────
+  // Chaque dimanche. Priorité basse : une fête (100) l'emporte, ex. un dimanche de Pessah.
   {
-    id: "demo",
-    label: "Doodle démo",
-    description: "Occasion de test — remplacez sa plage par aujourd'hui pour vérifier le rendu.",
-    verseRef: { bookId: "jean", chapter: 3, v: "16" },
-    when: { kind: "range", from: "2024-01-01", to: "2024-01-02" },
-    priority: 0,
-    animate: { file: "/doodle/demo.riv" },
+    id: "bible-dimanche",
+    label: "La Parole",
+    description: "Le jour du Seigneur : prendre le temps d'ouvrir les Écritures.",
+    verses: [{ ref: { bookId: "psaumes", chapter: 119, v: "105" } }],
+    when: { kind: "weekly", weekday: 0 },
+    priority: 10,
+    art: "bible",
   },
 
   // ── Fêtes hébraïques majeures (2026 — saisie éditoriale annuelle, cf. spec §8) ─────────────
   // Dates grégorienne 2026 (les fêtes commencent la veille au coucher du soleil ; on couvre les
   // jours de fête eux-mêmes). Priorité 100 : une fête bat une saison. À mettre à jour chaque année
   // (ajouter l'année N+1 dans `years`, ou éditer les plages si passage en `range`).
-  // Sources : hebcal / jcal 2026.
+  // Sources : hebcal / jcal 2026 ; Pessah 2027 saisi le 2026-12-29.
+  // Seul Pessah a un dessin pour l'instant (buisson ardent) ; les autres attendent le leur.
   {
     id: "pessah",
     label: "Pâque (Pessah)",
     description:
-      "Délivrance d'Égypte : l'Agneau mis à mort préfigure la rédemption accomplie en Yéhoshoua ha Mashiah.",
+      "Au buisson ardent, Elohîm se révèle à Moshé et annonce la délivrance d'Égypte ; l'Agneau de la Pâque préfigure la rédemption accomplie en Yéhoshoua ha Mashiah.",
     verseRef: { bookId: "exode", chapter: 12, v: "1-14" },
-    when: { kind: "hebrewManual", years: { 2026: { start: "2026-04-02", end: "2026-04-09" } } },
+    verses: [
+      { ref: { bookId: "exode", chapter: 3, v: "1-14" } },
+      { ref: { bookId: "exode", chapter: 12, v: "1-14" } },
+    ],
+    when: {
+      kind: "hebrewManual",
+      years: {
+        2026: { start: "2026-04-02", end: "2026-04-09" },
+        2027: { start: "2027-04-22", end: "2027-04-29" },
+      },
+    },
     priority: 100,
-    animate: { file: "/doodle/pessah.riv" },
+    art: "buisson-ardent",
   },
   {
     id: "shavouot",
@@ -142,7 +127,6 @@ export const DOODLES: Doodle[] = [
     verseRef: { bookId: "exode", chapter: 20, v: "1-17" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-05-22", end: "2026-05-23" } } },
     priority: 100,
-    animate: { file: "/doodle/shavouot.riv" },
   },
   {
     id: "roch-hachana",
@@ -152,7 +136,6 @@ export const DOODLES: Doodle[] = [
     verseRef: { bookId: "levitique", chapter: 23, v: "23-25" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-12", end: "2026-09-13" } } },
     priority: 100,
-    animate: { file: "/doodle/roch-hachana.riv" },
   },
   {
     id: "yom-kippour",
@@ -162,7 +145,6 @@ export const DOODLES: Doodle[] = [
     verseRef: { bookId: "levitique", chapter: 16, v: "29-34" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-21", end: "2026-09-21" } } },
     priority: 100,
-    animate: { file: "/doodle/yom-kippour.riv" },
   },
   {
     id: "souccot",
@@ -172,7 +154,6 @@ export const DOODLES: Doodle[] = [
     verseRef: { bookId: "levitique", chapter: 23, v: "33-44" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-26", end: "2026-10-02" } } },
     priority: 100,
-    animate: { file: "/doodle/souccot.riv" },
   },
 ];
 
@@ -229,6 +210,8 @@ export function isDoodleActive(doodle: Doodle, now: Date): boolean {
       const end = new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999);
       return cur >= from && cur <= end;
     }
+    case "weekly":
+      return now.getDay() === w.weekday;
     case "hebrewManual": {
       const entry = w.years[now.getFullYear()];
       if (!entry) return false;
@@ -242,8 +225,9 @@ export function isDoodleActive(doodle: Doodle, now: Date): boolean {
 }
 
 /**
- * Résout l'occasion active pour `now` (priorité la plus haute gagne ; à priorité égale, la première
- * déclarée l'emporte). Retourne `null` si aucune occasion n'est active ce jour.
+ * Résout l'occasion active pour `now`, parmi celles qui ont un dessin (priorité la plus haute gagne ;
+ * à priorité égale, la première déclarée l'emporte). Une occasion sans `art` est ignorée : elle ne
+ * masque jamais une occasion dessinée (spec §4.2). Retourne `null` si aucune ne convient.
  *
  * Pure: aucun effet de bord, déterministe pour une date donnée — appelable côté client après montage
  * (jamais pendant le SSR, cf. `useDoodle`).
@@ -251,7 +235,7 @@ export function isDoodleActive(doodle: Doodle, now: Date): boolean {
 export function resolveDoodle(now: Date, doodles: Doodle[] = DOODLES): Doodle | null {
   let best: Doodle | null = null;
   for (const d of doodles) {
-    if (!isDoodleActive(d, now)) continue;
+    if (!d.art || !isDoodleActive(d, now)) continue;
     if (!best || d.priority > best.priority) best = d;
   }
   return best;

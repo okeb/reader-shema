@@ -1,6 +1,6 @@
 # Spec 18 — Doodles (logo d'occasion)
 
-> **Statut** : En cours (v3 — moteur SVG dessiné en code) · **Priorité** : Basse · **Effort** : M ·
+> **Statut** : Livré (2026-12-29) — v3, moteur SVG dessiné en code · **Priorité** : Basse · **Effort** : M ·
 > **Dépendances** : aucune (SVG + CSS + Web Animations API natifs)
 >
 > **v3 (2026-12-29)** : le moteur Rive est abandonné (aucun fichier `.riv` n'a pu être produit —

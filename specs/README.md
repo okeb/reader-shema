@@ -31,7 +31,7 @@ la doctrine gagne.
 | 14 | [Vignette de partage de lien (OG dynamique)](14-og-link-preview.md) | 🟠 Moyenne | M | ✅ Implémenté | — |
 | 15 | [Socle légal & informationnel](15-socle-legal-et-info.md) | 🔴 Haute | S–M | ✅ Implémenté | — |
 | 16 | [Écran d'accueil](16-ecran-accueil.md) | 🟠 Moyenne | S–M | ✅ Implémenté | ✅ levée (spec 04 + 13) |
-| 18 | [Doodles (logo d'occasion)](18-doodles.md) | 🟢 Basse | M | En cours | aucune (SVG dessiné en code) ; option : conversion calendrier hébraïque |
+| 18 | [Doodles (logo d'occasion)](18-doodles.md) | 🟢 Basse | M | Livré (2026-12-29) | aucune (SVG dessiné en code) ; option : conversion calendrier hébraïque |
 | 19 | [Quiz « fun » de chapitre](19-bible-quiz.md) | 🟢 Basse | M | Proposé | `@rive-app/react-canvas` (optionnel, réutilise spec 18) ; doctrine spec 00 (pas de score) |
 | 20 | [Couleur principale au choix](20-accent-color.md) | 🟢 Basse | M | Proposé | — (runtime CSS + `localStorage`, pattern `useTheme`) |
 | 21 | [Éclairages (compléments contextuels au verset)](21-eclairages.md) | 🟠 Moyenne | M (technique) + éditorial | Proposé | doctrine 00 ; réutilise Strong (02) + Rive (18, option) ; aucune API |
@@ -68,9 +68,9 @@ Déjà livré : `02`, `03`, `04`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`
    voyage) — zéro dépendance serveur, mais gros chantier (L).
 2. **Engagement / rétention** : `07 Partage image` (M), `06 Verset du jour` (S, liste éditoriale locale).
 3. **Plus lourd / données** : `05 Plans de lecture` (L, attend le contenu des plans).
-4. **Identité / warmth** : `18 Doodles` (M, `@rive-app/react-canvas` lazy) — logo de topbar vivant aux
-   occasions (fêtes, saisons, anniversaire du projet), animation Rive (thème runtime = 1 `.riv`,
-   state machine d'entrée + survol) + carte d'explication → verset.
+4. **Identité / warmth** : `18 Doodles` (M, SVG dessiné en code) — logo de topbar vivant aux
+   occasions (Bible le dimanche, buisson ardent pendant Pessah), illustrations SVG animées
+   (entrée 1×/jour, réaction au clic) + carte d'explication → versets.
 5. **Fun pédagogique** : `19 Quiz de chapitre` (M) — encart opt-in (bouton, pas de popup auto) sur
    certains chapitres ; question à choix multiples + explication + verset d'appui, illustration
    Rive optionnelle (réutilise spec 18). Toggle on/off dans les réglages (défaut activé). **Pas de

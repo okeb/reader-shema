@@ -201,10 +201,10 @@ Modelée sur `m-note-editor` (modale desktop / bottom sheet mobile via `coarse`)
 
 # Spec 18 — Doodles v2 (interaction redessinée)
 
-> Statut : **À implémenter quand tokens disponibles** (consigné 2026-07-25). Référence :
-> [`specs/18-doodles.md`](specs/18-doodles.md) §4.6. Le scaffolding Rive v1 est livré (démo
-> désactivée) ; cette section planifie l'évolution de l'interaction, sans toucher au code pour
-> l'instant.
+> Statut : **Livré le 2026-12-29 (v3)**. Référence : [`specs/18-doodles.md`](specs/18-doodles.md).
+> L'interaction ci-dessous (icône d'info, dropdown, clic qui anime) est livrée, mais le moteur Rive
+> est abandonné au profit d'illustrations SVG dessinées en code (Bible le dimanche, buisson ardent
+> pendant Pessah). Les mentions de Rive ci-dessous sont historiques.
 
 ## Contexte
 
