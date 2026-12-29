@@ -66,18 +66,11 @@ export function HomeScreen() {
         ? BRAND_ICON_LOGOS[randomIdx]
         : null;
 
-  // Doodle (spec 18) : un doodle actif remplace l'icône du bloc marque par sa variante animée Rive.
-  // Même montage que la topbar (`o-reader-topbar`) : résolution client (`useDoodle`), repli sur
-  // l'icône normale si l'asset `.riv` échoue ; clic → animation, icône d'info → dropdown (v2).
+  // Doodle (spec 18) : un doodle dessiné actif remplace l'icône du bloc marque par son illustration.
+  // Même montage que la topbar (`o-reader-topbar`) : clic → animation, icône d'info → dropdown.
   const { doodle } = useDoodle();
   const coarse = useCoarsePointer();
-  const [doodleFailed, setDoodleFailed] = useState(false);
-  const showDoodle = !!(doodle?.animate) && !doodleFailed;
-
-  // (Re)joue le doodle quand l'occasion change : réarme l'affichage.
-  useEffect(() => {
-    setDoodleFailed(false);
-  }, [doodle?.id]);
+  const art = doodle?.art;
 
   // Raccourcis : « Échap » reprend la lecture (auto-reprise), « ? » affiche l'aide (miroir favoris).
   useEffect(() => {
@@ -117,16 +110,11 @@ export function HomeScreen() {
         </div>
 
         {/* Bloc marque — icône carrée themed sur tuile, logotype, tagline serif. Un doodle actif
-            (spec 18) remplace l'icône par sa variante animée Rive (clic → animation, icône d'info →
+            (spec 18) remplace l'icône par son illustration (clic → animation, icône d'info →
             dropdown d'explication). */}
         <header className="flex flex-col items-center pt-16 text-center">
-          {showDoodle ? (
-            <DoodleLogo
-              doodle={{ ...doodle!, animate: doodle!.animate! }}
-              coarse={coarse}
-              className="h-28"
-              onError={() => setDoodleFailed(true)}
-            />
+          {doodle && art ? (
+            <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-28" />
           ) : (
             <div className="flex h-28 w-28 items-center justify-center">
               {/* Icône carrée colorée (cf. favicon `/brand-icon`) : variante choisie par

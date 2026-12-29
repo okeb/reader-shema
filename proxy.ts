@@ -37,9 +37,8 @@ export default async function middleware(request: NextRequest): Promise<NextResp
 }
 
 export const config = {
-  // `data` et `doodle` exclus : les assets statiques `public/data/**` (cross-refs) et
-  // `public/doodle/**` (animations `.riv`) doivent être servis tels quels, sans être réécrits par
-  // next-intl en `/${locale}/data/…` ou `/${locale}/doodle/…` (ce qui 404).
+  // `data` exclu : les assets statiques `public/data/**` (cross-refs) doivent être servis tels
+  // quels, sans être réécrits par next-intl en `/${locale}/data/…` (ce qui 404).
   // `sitemap.xml` (et tout `.xml`) exclu : next-intl réécrirait `/sitemap.xml` → `/${locale}/sitemap.xml`
   // (404). Servi tel quel par `app/sitemap.ts`. `api` exclu : les routes `app/api/*` (auth, sync) se
   // gèrent elles-mêmes (handler Better Auth + requireUser() dans les routes sync).
@@ -48,6 +47,6 @@ export const config = {
   // exclusion, next-intl réécrirait `/brand-icon` → `/${locale}/brand-icon` (307), qui 404 car
   // aucune route n'existe sous `[locale]/brand-icon` — le favicon ne s'affichait plus.
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|data|doodle|brand-icon|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map|riv|xml)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|data|brand-icon|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map|xml)$).*)',
   ],
 };

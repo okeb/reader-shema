@@ -12,9 +12,9 @@ interface DoodleSeenState {
   /** Map `doodleId → "YYYY-MM-DD"` (dernier jour où l'entrée a joué avec succès). */
   seen: Record<string, string>;
   hydrated: boolean;
-  /** Marque l'entrée d'un doodle comme jouée aujourd'hui (persistant). Appeler au succès du `.riv`. */
+  /** Marque l'entrée d'un doodle comme jouée aujourd'hui (persistant). Appelé au montage du dessin. */
   markSeen: (doodleId: string) => void;
-  /** Vrai si l'entrée du doodle a déjà joué aujourd'hui (réservé au câblage futur 1×/jour, spec §6.2). */
+  /** Vrai si l'entrée du doodle a déjà joué aujourd'hui (spec §6.2). */
   isSeenToday: (doodleId: string) => boolean;
 }
 
@@ -22,9 +22,8 @@ interface DoodleSeenState {
  * Mémorise les doodles dont l'animation d'entrée a **joué avec succès** (clé historique
  * `bym:doodle-seen`), pour ne pas rejouer l'entrée à chaque navigation dans la même journée.
  *
- * Subtilité (spec 18 §6.2) : `markSeen` n'est appelé que si le `.riv` a chargé et l'entrée a joué
- * (cf. `m-doodle-renderer`). En cas d'échec d'asset, on ne marque pas — un deploy correctif plus
- * tard dans la journée rejouera l'entrée. Suit le pattern des autres stores (Zustand + persist +
+ * `m-doodle-renderer` lit `isSeenToday` au montage (jouer l'entrée ou non), puis appelle
+ * `markSeen` (spec 18 §6.2). Suit le pattern des autres stores (Zustand + persist +
  * immer + `hydrated`), remplaçant l'ancien hook maison `useDoodleSeen` de `lib/doodle-seen.ts`.
  */
 export const useDoodleSeen = create<DoodleSeenState>()(
@@ -44,6 +43,12 @@ export const useDoodleSeen = create<DoodleSeenState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.seen,
+      // L'état persisté est la table `seen` elle-même : la fusion par défaut (`{...état, ...persisté}`)
+      // poserait ses clés à la racine au lieu de les remettre sous `seen`.
+      merge: (persisted, current) => ({
+        ...current,
+        seen: persisted && typeof persisted === 'object' ? (persisted as Record<string, string>) : {},
+      }),
       onRehydrateStorage: () => (state) => {
         if (state) {
           if (state.seen && typeof state.seen === 'object') {
