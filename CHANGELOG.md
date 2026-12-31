@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Barre du haut** : elle est collée tout en haut de l'écran, sans marge au-dessus.
+
 ## [0.18.2] : 2026-12-31
 
 ### Modifié

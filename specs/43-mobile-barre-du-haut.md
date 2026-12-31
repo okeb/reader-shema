@@ -73,3 +73,5 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 - La pastille de version a les mêmes proportions (hauteur, taille du texte) que le sélecteur de livre du centre.
 - Le choix de version s'ouvre dans une feuille du bas (`m-bottom-sheet`). Le verset cité est le premier visible sous la barre, ou le verset 1.
 - Le contenu de la roue passe dans « Texte et affichage » ([spec 51](51-mobile-reglages.md)), et les flèches dans le dock ([spec 44](44-mobile-dock-trois-zones.md)).
+
+- **Collée en haut (2026-12-31)** : à la demande de l'utilisateur, la barre n'a plus de marge au-dessus (`top-0`, seule la zone sûre du téléphone). Logo, livre et version s'alignent en haut ; un doodle plus haut déborde vers le bas. Voile ramené à 72 px.
