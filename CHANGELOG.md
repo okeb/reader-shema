@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Changement de chapitre** : le texte du nouveau chapitre apparaît de nouveau en fondu, verset après verset, un peu plus vite qu'avant.
+
 ## [0.19.3] : 2026-12-31
 
 ### Modifié
