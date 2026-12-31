@@ -19,6 +19,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **Questions et versions** : avec la Segond et la Darby, les questions emploient les noms usuels.
 - **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
 
+## [0.19.4] : 2026-12-31
+
 ### Corrigé
 
 - **Changement de chapitre** : le texte du nouveau chapitre apparaît de nouveau en fondu, verset après verset, un peu plus vite qu'avant.
