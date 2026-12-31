@@ -204,6 +204,7 @@ export function DoodleBuissonArdent({ ref, still = false, enter = false }: Doodl
       ref={svgRef}
       className={cn('dd-art', enter && 'dd-enter', still && 'dd-still')}
       viewBox={BUISSON_VIEWBOX}
+      preserveAspectRatio="xMinYMid meet"
       aria-hidden="true"
       onPointerMove={onPointerMove}
       onPointerLeave={() => heat(null)}

@@ -3,7 +3,7 @@
 import { type CSSProperties, type RefObject, useMemo } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import type { ChapterVerse, BookInfo, BookmarkVerse } from '@/src/domain/entities';
+import type { ChapterVerse, BookInfo } from '@/src/domain/entities';
 import type { BibleVersion } from '@/src/shared/constants/bible-versions';
 import type {
   ReadingLayout,
@@ -17,6 +17,8 @@ import { VerseNumber } from '@/src/presentation/components/atoms/a-verse-number'
 import { AAudioVerseButton } from '@/src/presentation/components/atoms/a-audio-verse-button';
 import { BookInfoPanel } from '@/src/presentation/components/molecules/m-book-info-panel';
 import { VersionCredits } from '@/src/presentation/components/molecules/m-version-credits';
+import { NextChapterCard } from '@/src/presentation/components/molecules/m-next-chapter-card';
+import type { ChapterRef } from '@/src/presentation/lib/reader-helpers';
 import { VerseActions, type VerseActionsBundle } from '@/src/presentation/components/molecules/m-verse-actions';
 import { HoverCluster as HoverClusterView } from '@/src/presentation/components/molecules/m-hover-cluster';
 
@@ -88,10 +90,8 @@ interface ReaderContentProps {
   handleVerseClick: (id: string) => void;
   /** Construit l'id stable d'un signet/annotation pour un verset du chapitre courant. */
   bmIdFor: (b: string, c: number, n: number) => string;
-  /** Couleur d'un groupe de signets par id (soulignement ondulé). */
-  groupColorById: Map<string, string>;
-  /** Signet associé à un id stable, s'il existe. */
-  bookmarkOf: (id: string) => BookmarkVerse | undefined;
+  /** Couleur de la première étude qui contient ce verset (soulignement ondulé), sinon rien. */
+  studyColorOf: (id: string) => string | undefined;
   /** Couleur de feutre d'un verset (annotation), sinon undefined. */
   highlightOf: (id: string) => string | undefined;
   /** Vrai si le verset porte une note. */
@@ -126,6 +126,10 @@ interface ReaderContentProps {
   onToggleListen?: () => void;
   /** Affichage du bouton audio par verset : toujours / au survol / jamais (spec 37). */
   audioVerseMode?: AudioVerseButtonMode;
+  /** Fin de chapitre sur téléphone (spec 45) : chapitres voisins et navigation. */
+  nextChapter?: ChapterRef | null;
+  prevChapter?: ChapterRef | null;
+  onGoChapter?: (to: ChapterRef) => void;
 }
 
 /**
@@ -163,8 +167,7 @@ export function ReaderContent({
   dimmed,
   handleVerseClick,
   bmIdFor,
-  groupColorById,
-  bookmarkOf,
+  studyColorOf,
   highlightOf,
   hasNote,
   onOpenNote,
@@ -182,6 +185,9 @@ export function ReaderContent({
   onToggleAudio,
   onToggleListen,
   audioVerseMode = 'always',
+  nextChapter = null,
+  prevChapter = null,
+  onGoChapter,
 }: ReaderContentProps) {
   const blocks = useMemo(() => buildBlocks(verses), [verses]);
 
@@ -268,8 +274,7 @@ export function ReaderContent({
                   const id = verseId(bookId, chapter, v.number);
                   const isSel = selection.isSelected(id);
                   const annId = bmIdFor(bookId, chapter, v.number);
-                  const bm = bookmarkOf(annId);
-                  const bmColor = bm ? groupColorById.get(bm.groupId) : undefined;
+                  const bmColor = studyColorOf(annId);
                   const hlColor = highlightOf(annId);
                   const noted = hasNote(annId);
                   const refsCount = refsCountFor(v.number);
@@ -283,6 +288,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       className={cn(
                         'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
@@ -316,7 +322,7 @@ export function ReaderContent({
                         className={cn(
                           'flex-1 select-text font-reader antialiased',
                           (isHl || isSel) && !focusMode ? 'text-primary' : 'text-foreground',
-                          bm && 'underline decoration-wavy underline-offset-4',
+                          bmColor && 'underline decoration-wavy underline-offset-4',
                         )}
                       >
                         <span
@@ -386,8 +392,7 @@ export function ReaderContent({
                   // Desktop : survol prolongé. Tactile : masqué — le dock mute en cluster à la place.
                   const canHover = !coarse && isSel;
                   const annId = bmIdFor(bookId, chapter, v.number);
-                  const bm = bookmarkOf(annId);
-                  const bmColor = bm ? groupColorById.get(bm.groupId) : undefined;
+                  const bmColor = studyColorOf(annId);
                   const hlColor = highlightOf(annId);
                   const noted = hasNote(annId);
                   const refsCount = refsCountFor(v.number);
@@ -398,6 +403,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       onMouseEnter={isSel ? () => hover.startHoverCluster(id) : undefined}
                       onMouseLeave={isSel ? hover.endHoverCluster : undefined}
@@ -412,7 +418,7 @@ export function ReaderContent({
                         canHover && 'relative',
                         (isSel || isHl) && !focusMode && 'box-decoration-clone rounded bg-primary/10 px-0.5 text-primary',
                         showHl && 'verse-highlight box-decoration-clone px-0.5',
-                        bm && 'underline decoration-wavy underline-offset-4',
+                        bmColor && 'underline decoration-wavy underline-offset-4',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
                     >
@@ -489,6 +495,16 @@ export function ReaderContent({
             ),
           )}
         </div>
+
+        {onGoChapter && (
+          <NextChapterCard
+            version={primary.id}
+            bookId={bookId}
+            next={nextChapter}
+            prev={prevChapter}
+            onGo={onGoChapter}
+          />
+        )}
 
         <VersionCredits versions={[primary]} />
       </div>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { DockPanel } from '@/src/presentation/components/molecules/m-dock-panel';
 import { parseReference } from '@/src/presentation/lib/parse-reference';
 import { runQuery } from '@/src/presentation/hooks/use-cqrs';
 import { createGetVersesTextQuery } from '@/src/application/factories/bible';
@@ -32,7 +33,7 @@ export interface NoteEditorProps {
 }
 
 /**
- * Éditeur de note plein écran (multi-versets). Une note peut référencer plusieurs versets et un
+ * Éditeur de note (multi-versets), au style du dock (`DockPanel`, ancré en haut sur téléphone). Une note peut référencer plusieurs versets et un
  * verset peut porter plusieurs notes. La fenêtre affiche :
  *  - le verset ancre (titre) ;
  *  - la liste des versets associés à la note courante (chacun détachable via ✕) ;
@@ -181,183 +182,169 @@ export function NoteEditor({
     onClose();
   };
 
+  const chip = 'flex h-9 items-center gap-1 rounded-full bg-foreground/[0.08] pl-3.5 pr-1 font-sans text-[13px] text-foreground';
+  const sectionTitle = 'mb-2 font-sans text-[13px] text-muted-foreground';
+  const context = verses.length > 0 ? verses : anchorVerse ? [anchorVerse] : [];
+
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-background" role="dialog" aria-label={`Note — ${title}`}>
-      {/* En-tête */}
-      <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-        <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">{title}</h2>
-          <p className="text-[11px] text-muted-foreground">
-            {editingNoteId ? 'Modifier la note' : 'Nouvelle note'} · {verses.length} verset{verses.length > 1 ? 's' : ''} associé{verses.length > 1 ? 's' : ''}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          title="Fermer (Échap)"
-          aria-label="Fermer la note"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
-        >
-          <Icon icon="ph:x" className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Corps */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-        {/* Versets associés */}
-        <div className="mb-4">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-            Versets associés
-          </p>
-          {empty ? (
-            <p className="text-[12px] leading-snug text-muted-foreground/70">
-              Aucun verset associé. La note sera supprimée à l’enregistrement.
-            </p>
-          ) : (
-            <ul className="flex flex-wrap gap-1.5">
-              {verses.map((v) => (
-                <li
-                  key={v.verseId}
-                  className="group/v flex items-center gap-1 rounded-full bg-foreground/[0.05] py-1 pl-2.5 pr-1 text-[12px]"
-                >
-                  <span className="truncate text-foreground/90">{v.reference}</span>
-                  <button
-                    type="button"
-                    title="Détacher ce verset"
-                    onClick={() => detach(v.verseId)}
-                    className="flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <Icon icon="hugeicons:cancel-01" className="h-3 w-3" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* Associer un verset (saisie de référence) */}
-          {adding ? (
-            <div className="mt-2 flex flex-col gap-1.5">
-              <div className="flex items-center gap-1.5">
-                <input
-                  autoFocus
-                  value={refInput}
-                  onChange={(e) => setRefInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      if (!refBusy) void addVerse();
-                    } else if (e.key === 'Escape') {
-                      setAdding(false);
-                      setRefInput('');
-                      setRefError(null);
-                    }
-                  }}
-                  placeholder="ex. « jean 3 16 »"
-                  disabled={refBusy}
-                  className="w-full rounded-lg border border-input bg-background px-2.5 py-1.5 text-[13px] outline-none focus:border-primary"
-                />
-                <button
-                  type="button"
-                  onClick={() => void addVerse()}
-                  disabled={refBusy}
-                  className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
-                >
-                  {refBusy ? '…' : 'Ajouter'}
-                </button>
-              </div>
-              {refError && <p className="text-[11px] text-destructive">{refError}</p>}
-            </div>
-          ) : (
+    <DockPanel
+      open={open}
+      title={title}
+      ariaLabel={`Note — ${title}`}
+      subtitle={editingNoteId ? 'Modifier la note' : 'Nouvelle note'}
+      onClose={onClose}
+      closeLabel="Fermer la note"
+      closeOnEscape={false}
+      footer={
+        <>
+          {editingNoteId ? (
             <button
               type="button"
-              onClick={() => setAdding(true)}
-              className="mt-2 inline-flex items-center gap-1 text-[12px] font-medium text-primary transition-colors hover:opacity-80"
+              onClick={handleDelete}
+              className="flex h-11 items-center gap-1.5 rounded-full px-3 font-sans text-[14px] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             >
-              <Icon icon="hugeicons:add-01" className="h-3.5 w-3.5" />
-              Associer un verset
+              <Icon icon="hugeicons:delete-02" aria-hidden className="h-[18px] w-[18px]" />
+              Supprimer
             </button>
+          ) : (
+            <span />
           )}
-        </div>
-
-        {/* Autres notes sur ce verset */}
-        {otherNotes.length > 0 && (
-          <div className="mb-4">
-            <div className="mb-2 flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                Autres notes sur ce verset
-              </p>
-              <button
-                type="button"
-                onClick={startNew}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary transition-colors hover:opacity-80"
-              >
-                <Icon icon="hugeicons:add-01" className="h-3 w-3" />
-                Nouvelle note
-              </button>
-            </div>
-            <ul className="space-y-1.5">
-              {otherNotes.map((n) => {
-                const isActive = editingNoteId === n.id;
-                return (
-                  <li key={n.id}>
-                    <button
-                      type="button"
-                      onClick={() => loadNote(n)}
-                      className={cn(
-                        'flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent/60',
-                        isActive && 'bg-accent/60',
-                      )}
-                    >
-                      <span className="text-[11px] font-medium text-muted-foreground">
-                        {n.verses.map((v) => v.reference).join(' · ')}
-                      </span>
-                      <span className="line-clamp-2 text-[13px] leading-snug text-foreground/85">
-                        {n.text || <span className="italic text-muted-foreground/50">Note vide</span>}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-
-        {/* Textarea */}
-        <textarea
-          ref={textRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Votre réflexion…"
-          aria-label={`Note pour ${title}`}
-          className="h-48 w-full resize-none rounded-lg border border-input bg-background px-3 py-2.5 text-sm leading-relaxed outline-none focus:border-primary"
-        />
-      </div>
-
-      {/* Pied : suppression (si édition) + enregistrement */}
-      <div className="flex items-center justify-between gap-2 border-t border-input/60 px-4 py-3">
-        {editingNoteId ? (
           <button
             type="button"
-            onClick={handleDelete}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+            onClick={handleSave}
+            disabled={!editingNoteId && empty}
+            className="ml-auto h-11 rounded-full bg-primary px-5 font-sans text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Icon icon="ph:trash" className="h-4 w-4" />
-            Supprimer
+            {empty && editingNoteId ? 'Supprimer la note' : 'Enregistrer'}
           </button>
-        ) : (
-          <span />
+        </>
+      }
+    >
+      {/* Le passage, pour écrire en l'ayant sous les yeux. */}
+      {context[0]?.text && (
+        <p className="mb-3 line-clamp-4 font-reader text-[14px] leading-[1.55] text-muted-foreground">
+          {context.map((v) => v.text).filter(Boolean).join(' ')}
+        </p>
+      )}
+
+      <textarea
+        ref={textRef}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ta réflexion…"
+        aria-label={`Note pour ${title}`}
+        className="min-h-40 w-full resize-none rounded-[18px] border-0 bg-foreground/[0.06] px-4 py-3 font-sans text-[16px] leading-relaxed text-foreground outline-none ring-2 ring-transparent transition-shadow placeholder:text-muted-foreground/70 focus:ring-primary/80"
+      />
+
+      {/* Versets associés */}
+      <div className="mt-4">
+        <p className={sectionTitle}>Versets de la note</p>
+        {empty && (
+          <p className="mb-2 font-sans text-[13px] leading-snug text-muted-foreground">
+            Aucun verset : la note sera supprimée à l'enregistrement.
+          </p>
         )}
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!editingNoteId && empty}
-          className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {empty && editingNoteId ? 'Supprimer la note' : 'Enregistrer'}
-        </button>
+        <ul className="flex flex-wrap gap-2">
+          {verses.map((v) => (
+            <li key={v.verseId} className={chip}>
+              <span className="truncate">{v.reference}</span>
+              <button
+                type="button"
+                title="Détacher ce verset"
+                aria-label={`Détacher ${v.reference}`}
+                onClick={() => detach(v.verseId)}
+                className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Icon icon="hugeicons:cancel-01" aria-hidden className="h-3.5 w-3.5" />
+              </button>
+            </li>
+          ))}
+          {!adding && (
+            <li>
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="flex h-9 items-center gap-1.5 rounded-full px-3 font-sans text-[14px] font-medium text-primary transition-colors hover:bg-primary/10"
+              >
+                <Icon icon="hugeicons:add-01" aria-hidden className="h-4 w-4" />
+                Verset
+              </button>
+            </li>
+          )}
+        </ul>
+        {adding && (
+          <div className="mt-2 flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <input
+                autoFocus
+                value={refInput}
+                onChange={(e) => setRefInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!refBusy) void addVerse();
+                  } else if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    setAdding(false);
+                    setRefInput('');
+                    setRefError(null);
+                  }
+                }}
+                placeholder="ex. « jean 3 16 »"
+                aria-label="Référence du verset à ajouter"
+                disabled={refBusy}
+                className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+              <button
+                type="button"
+                onClick={() => void addVerse()}
+                disabled={refBusy}
+                className="h-11 shrink-0 rounded-full bg-primary/10 px-4 font-sans text-[14px] font-semibold text-primary transition-colors hover:bg-primary/20 disabled:opacity-50"
+              >
+                {refBusy ? '…' : 'Ajouter'}
+              </button>
+            </div>
+            {refError && <p className="font-sans text-[13px] text-destructive">{refError}</p>}
+          </div>
+        )}
       </div>
-    </div>
+
+      {/* Autres notes sur ce verset */}
+      {otherNotes.length > 0 && (
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="font-sans text-[13px] text-muted-foreground">Autres notes sur ce verset</p>
+            <button
+              type="button"
+              onClick={startNew}
+              className="flex h-9 items-center gap-1 rounded-full px-2 font-sans text-[13px] font-medium text-primary transition-colors hover:bg-primary/10"
+            >
+              <Icon icon="hugeicons:add-01" aria-hidden className="h-3.5 w-3.5" />
+              Nouvelle note
+            </button>
+          </div>
+          <ul className="flex flex-col gap-1">
+            {otherNotes.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  onClick={() => loadNote(n)}
+                  className={cn(
+                    'flex w-full flex-col gap-0.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-primary/10',
+                    editingNoteId === n.id && 'bg-foreground/[0.08]',
+                  )}
+                >
+                  <span className="font-sans text-[12px] font-semibold text-primary">{n.verses.map((v) => v.reference).join(' · ')}</span>
+                  <span className="line-clamp-2 font-sans text-[14px] leading-snug text-foreground">
+                    {n.text || <span className="italic text-muted-foreground">Note vide</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </DockPanel>
   );
 }
 

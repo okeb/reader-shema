@@ -248,3 +248,18 @@ Des étincelles en losange montent.
   être produit) ; Lottie écarté (même problème d'outil de création) ; 3D (three.js, Spline) écartée
   (perd le style, poids, invisible à 80 px). Le SVG en code permet d'itérer sur le dessin sans
   outil externe.
+
+## Hanoukka à date fixe (2026-12-31)
+
+À la demande de l'utilisateur, le doodle de Hanoukka (ménorah) revient chaque année du 25 décembre au 1er janvier (`kind: "season"`), sans suivre les dates hébraïques. Il l'emporte sur le doodle du dimanche (priorité 100).
+
+## Doodle puis logo, et feuille du doodle (2026-12-31)
+
+À la demande de l'utilisateur, sur le modèle de Google et YouTube :
+- **Rythme** (`m-doodle-logo.tsx`) : le doodle joue 6,5 s puis se fond dans le logo habituel, qui reste. Il revient à l'arrivée sur la page et, dans le lecteur, à chaque changement de chapitre. Pas de boucle pendant la lecture. En mode focus, le logo seul. Avec « Réduire les animations », le passage se fait sans fondu.
+- **Point de couleur** sur le coin du logo pendant l'occasion ; le logo garde son lien vers l'accueil.
+- **Feuille du doodle** (`m-doodle-sheet.tsx`, remplace le menu de l'icône d'info, retirée) : toucher le doodle ou le point l'ouvre. Le dessin en grand (il rejoue son entrée et réagit au toucher), le nom, l'explication, les versets en pastilles, puis « Source » avec le lien Wikipédia (`source` des occasions). La Bible du dimanche n'a pas de source.
+- **Ménorah** : cadre élargi (`-14 -12 128 134`), elle occupe environ 80 % de la hauteur.
+- **Correctif iPhone (0.18.1)** : dans un `<button>`, Safari calculait mal la largeur du dessin (`aspect-ratio`) et le centrait au milieu de la barre. Le doodle du logo est maintenant un bloc `role="button"`, et chaque dessin est calé à gauche de son cadre (`preserveAspectRatio="xMinYMid meet"`).
+
+- **Taille et point (2026-12-31)** : à la demande de l'utilisateur, le point de couleur sur le coin du logo est retiré : la feuille du doodle s'ouvre en touchant le dessin pendant qu'il joue. Le doodle prend la hauteur du logo (barre du lecteur `h-10 md:h-11`, accueils `h-11`, grand accueil inchangé) : il remplace le logo à la même taille, sans déborder de la barre.

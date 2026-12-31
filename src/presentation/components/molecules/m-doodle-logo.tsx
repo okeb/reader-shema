@@ -1,69 +1,87 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Icon } from '@iconify/react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { DoodleCard } from '@/src/presentation/components/molecules/m-doodle-card';
 import { DoodleRenderer } from '@/src/presentation/components/molecules/m-doodle-renderer';
+import { DoodleSheet } from '@/src/presentation/components/molecules/m-doodle-sheet';
 import type { Doodle, DoodleArt } from '@/src/shared/constants/doodles';
 
+/** Durée du doodle avant de revenir au logo (ms) : le temps de son entrée et d'un regard. */
+const DOODLE_MS = 6500;
+
 export interface DoodleLogoProps {
-  /** Occasion active (doit porter un dessin). */
-  doodle: Doodle & { art: DoodleArt };
-  /** Tactile : icône d'info toujours visible (pas de survol). */
-  coarse?: boolean;
-  /** Hauteur du doodle (ex. `h-[4.5rem] md:h-20`). */
+  /** Occasion active (avec dessin) ; null : le logo seul. */
+  doodle: (Doodle & { art: DoodleArt }) | null;
+  /** Le logo habituel, rendu tel quel (lien vers l'accueil dans le lecteur). */
+  logo: ReactNode;
+  /** Hauteur du doodle : celle du logo, à peine plus pour les marges du dessin (ex. `h-10`). */
   className?: string;
+  /** Aligne le logo en haut du doodle (barre du lecteur collée en haut) au lieu de le centrer. */
+  alignTop?: boolean;
+  /** Quand cette clé change (changement de chapitre), le doodle revient. */
+  replayKey?: string;
 }
 
 /**
- * Doodle interactif v2 (spec 18 §4.6), partagé par la topbar et l'accueil.
- *
- * - **Clic sur le doodle** : déclenche la réaction du dessin (gérée par le renderer) — il n'ouvre
- *   rien et ne navigue pas.
- * - **Icône d'info** en surimpression (coin haut-droit) : apparaît au survol sur desktop, toujours
- *   visible au tactile. Son clic ouvre le dropdown d'explication (`DoodleCard`) ; ✕, Échap et clic
- *   extérieur le ferment.
- *
- * Le mode focus n'utilise pas ce composant (doodle discret, sans info ni animation de clic).
+ * Doodle d'occasion à la place du logo (spec 18, refonte du 2026-12-31), à la façon de Google et
+ * YouTube : à l'arrivée sur la page (et à chaque `replayKey`), le doodle joue quelques secondes puis
+ * se fond dans le logo habituel, qui reste. On finit toujours sur le logo, pour qu'on ne prenne pas
+ * le doodle pour lui. Pendant ce temps, toucher le doodle ouvre sa feuille ; ensuite le logo
+ * reste seul, sans repère (il revient au chapitre suivant). Le logo garde son rôle (lien vers
+ * l'accueil). Le doodle a la hauteur du logo : il le remplace à la même taille, sans déborder. Avec « Réduire les animations », le passage se fait sans fondu.
  */
-export function DoodleLogo({ doodle, coarse = false, className }: DoodleLogoProps) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLSpanElement>(null);
+export function DoodleLogo({ doodle, logo, className, replayKey, alignTop = false }: DoodleLogoProps) {
+  const [phase, setPhase] = useState<'doodle' | 'logo'>('doodle');
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const id = doodle?.id;
 
-  // Changement d'occasion (passage minuit) : on referme le dropdown.
   useEffect(() => {
-    setOpen(false);
-  }, [doodle.id]);
+    if (!id) return;
+    setPhase('doodle');
+    const t = setTimeout(() => setPhase('logo'), DOODLE_MS);
+    return () => clearTimeout(t);
+  }, [id, replayKey]);
 
-  // Clic extérieur → fermeture (le doodle, l'icône et le dropdown sont dans `wrapRef`).
-  useEffect(() => {
-    if (!open) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [open]);
+  if (!doodle) return <>{logo}</>;
+  const showDoodle = phase === 'doodle';
 
   return (
-    <span ref={wrapRef} className="group/doodle relative inline-block">
-      <DoodleRenderer id={doodle.id} art={doodle.art} label={doodle.label} className={className} />
-      <button
-        type="button"
-        title={`En savoir plus sur ${doodle.label}`}
-        aria-label={`En savoir plus sur ${doodle.label}`}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          'absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-background/80 text-muted-foreground shadow-sm backdrop-blur transition-opacity duration-200 hover:text-foreground focus-visible:opacity-100',
-          coarse || open ? 'opacity-100' : 'opacity-0 group-hover/doodle:opacity-100',
-        )}
-      >
-        <Icon icon="hugeicons:information-circle" className="h-4 w-4" />
-      </button>
-      {open && <DoodleCard doodle={doodle} coarse={coarse} onClose={() => setOpen(false)} />}
-    </span>
+    <>
+      <span className={cn('relative inline-grid justify-items-start [&>*]:[grid-area:1/1]', alignTop ? 'items-start' : 'items-center')}>
+        <span
+          className={cn(
+            'relative inline-block transition-[opacity,transform] duration-500 ease-out',
+            showDoodle ? 'pointer-events-none scale-90 opacity-0' : 'scale-100 opacity-100',
+          )}
+          aria-hidden={showDoodle || undefined}
+        >
+          {logo}
+        </span>
+        {/* Le dessin est remonté (clé) à chaque retour, pour rejouer son entrée. Un bloc et non un
+            <button> : Safari (iPhone) calcule mal la largeur d'un dessin à `aspect-ratio` dans un
+            bouton, l'étire et centre l'illustration au milieu de la barre. */}
+        <span
+          role="button"
+          tabIndex={showDoodle ? 0 : -1}
+          aria-hidden={!showDoodle || undefined}
+          aria-label={`${doodle.label} : en savoir plus`}
+          onClick={() => setSheetOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSheetOpen(true);
+            }
+          }}
+          className={cn(
+            'inline-block w-max cursor-pointer origin-left transition-[opacity,transform] duration-500 ease-out',
+            showDoodle ? 'pointer-events-auto scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0',
+          )}
+        >
+          <DoodleRenderer key={`${doodle.id}:${replayKey ?? ''}`} id={doodle.id} art={doodle.art} label={doodle.label} replay reactive={false} className={className} />
+        </span>
+      </span>
+      <DoodleSheet open={sheetOpen} doodle={doodle} onClose={() => setSheetOpen(false)} />
+    </>
   );
 }
 

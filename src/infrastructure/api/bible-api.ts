@@ -17,6 +17,8 @@ import type {
   TextRevisionJournal,
   TextRevisionKind,
   TextRevisionVerse,
+  SearchHit,
+  WordSearchResult,
 } from '@/src/domain/entities';
 import { compressVerses } from '@/src/domain/value-objects/verse-selection.vo';
 
@@ -238,6 +240,32 @@ export async function getVersesText(
   );
 
   return result;
+}
+
+/** Forme brute d'un résultat de `GET /search`. */
+interface ApiSearchHit {
+  livre?: string;
+  chapitre?: number;
+  verset?: number;
+  ecrit?: string;
+}
+
+/**
+ * Recherche par mot (spec 46) : `GET /search?q=&version=&limit=`. L'API lit une référence
+ * (`mode: "reference"`) ou cherche par mots-clés et par sens. Le livre arrive abrégé (« Mc. ») :
+ * il est ramené à notre identifiant ; un résultat dont le livre est inconnu est écarté.
+ */
+export async function searchVerses(version: string, text: string, limit: number): Promise<WordSearchResult> {
+  const { data } = await apiClient.get<{ mode?: string; resultats?: ApiSearchHit[] }>('/search', {
+    params: { q: text, version, limit },
+  });
+  const hits: SearchHit[] = [];
+  for (const r of data?.resultats ?? []) {
+    const bookId = r.livre ? resolveBookId(r.livre) : undefined;
+    if (!bookId || typeof r.chapitre !== 'number' || typeof r.verset !== 'number' || !r.ecrit) continue;
+    hits.push({ bookId, chapter: r.chapitre, verse: r.verset, text: r.ecrit });
+  }
+  return { mode: data?.mode ?? 'keyword', hits };
 }
 
 /**

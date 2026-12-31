@@ -9,6 +9,7 @@ import type {
   GetBookInfoQuery,
   GetTextRevisionsQuery,
   GetTextRevisionBookQuery,
+  SearchVersesQuery,
 } from '@/src/application/queries/bible/queries';
 import type {
   GetChapterResult,
@@ -19,6 +20,7 @@ import type {
   GetBookInfoResult,
   GetTextRevisionsResult,
   GetTextRevisionBookResult,
+  SearchVersesResult,
 } from '@/src/domain/use-cases/bible';
 import { BookId, VersionId } from '@/src/domain/value-objects';
 
@@ -123,5 +125,15 @@ export class GetTextRevisionBookQueryHandler
     return ok(
       await this.repo.getTextRevisionBook(VersionId.create(query.version), query.date, query.osis),
     );
+  }
+}
+
+/** Handler SearchVerses (spec 46). */
+export class SearchVersesQueryHandler implements IQueryHandler<SearchVersesQuery, SearchVersesResult> {
+  readonly queryType = 'SearchVerses';
+  constructor(private readonly repo: IBibleRepository) {}
+  async handle(query: SearchVersesQuery): Promise<SearchVersesResult> {
+    const data = await this.repo.searchVerses(VersionId.create(query.version), query.text, query.limit);
+    return ok(data);
   }
 }

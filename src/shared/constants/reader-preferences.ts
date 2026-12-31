@@ -271,6 +271,7 @@ export const READER_PREFS_DEFAULTS: ReaderPreferences = {
   strongOriginalText: false,
   avatarHarmony: 'complementary',
   followAudio: true,
-  audioVerseButton: 'always',
+  // « Sélection » par défaut (spec 47) : l'audio d'un verset ne s'affiche que sur le verset touché.
+  audioVerseButton: 'selection',
   revisionMarks: 'always',
 };

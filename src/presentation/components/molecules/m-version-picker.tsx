@@ -4,9 +4,26 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import {
+  DOCK_PILL,
+  DOCK_PILL_ACTIVE,
+  DOCK_PILL_IDLE,
+  DOCK_SHEET,
+  GLASS_PILL,
+} from '@/src/presentation/components/atoms/a-floating-button';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
-import { BIBLE_VERSIONS, otherVersions } from '@/src/shared/constants/bible-versions';
+import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
+import { BIBLE_VERSIONS, otherVersions, type BibleVersion } from '@/src/shared/constants/bible-versions';
+import { getVersionImage } from '@/src/shared/constants/version-images';
+import { BottomSheet } from './m-bottom-sheet';
+
+interface VersionPickerProps {
+  /**
+   * `dock` (défaut, ordinateur) : pastille du dock et menu flottant. `sheet` (mobile, spec 43) :
+   * pastille de la barre du haut, qui ouvre une feuille montrant le même verset dans chaque version.
+   */
+  variant?: 'dock' | 'sheet';
+}
 
 /**
  * Pastille libellée du dock : choisit la version primaire et active la vue parallèle
@@ -16,7 +33,13 @@ import { BIBLE_VERSIONS, otherVersions } from '@/src/shared/constants/bible-vers
  *
  * Porté de l'ancien `components/molecules/m-version-picker.tsx`.
  */
-export function VersionPicker() {
+export function VersionPicker({ variant = 'dock' }: VersionPickerProps = {}) {
+  if (variant === 'sheet') return <VersionSheetPicker />;
+  return <VersionMenuPicker />;
+}
+
+/** Variante ordinateur : pastille du dock + menu flottant (comportement d'origine). */
+function VersionMenuPicker() {
   const { primary, compare, setPrimary, setCompare } = useActiveVersion();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ left: number; bottom: number } | null>(null);
@@ -185,6 +208,172 @@ export function VersionPicker() {
           </div>,
           document.body,
         )}
+    </>
+  );
+}
+
+/** Une version dans la feuille : nom, sigle, le verset cité dans cette version, coche si active. */
+function VersionRow({
+  version,
+  active,
+  onPick,
+}: {
+  version: BibleVersion;
+  active: boolean;
+  onPick: () => void;
+}) {
+  const image = getVersionImage(version.id);
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onPick}
+      className={cn(
+        'flex w-full items-start gap-3.5 rounded-[14px] px-2.5 py-3 text-left transition-colors hover:bg-primary/10',
+        active && 'bg-primary/10',
+      )}
+    >
+      {/* Couverture de la Bible à gauche, sa présentation à droite (spec 57). Sans image, un
+          rectangle gris de même taille garde la même mise en page pour toutes les versions. */}
+      {image ? (
+        <img
+          src={image}
+          alt={`Couverture : ${version.label}`}
+          width={72}
+          height={104}
+          loading="lazy"
+          className="h-[104px] w-[72px] shrink-0 rounded-md object-cover shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
+      ) : (
+        <span aria-hidden className="h-[104px] w-[72px] shrink-0 rounded-md bg-foreground/[0.08]" />
+      )}
+      {/* Hiérarchie : le nom domine, le sigle et la présentation restent discrets. */}
+      <span className="min-w-0 flex-1 pt-0.5">
+        <span className={cn('block text-[17px] font-semibold leading-snug', active && 'text-primary')}>
+          {version.label}
+        </span>
+        <span className="mt-0.5 block font-sans text-[11px] font-medium tracking-wide text-muted-foreground">
+          {version.shortLabel}
+        </span>
+        <span className="mt-2 block space-y-0.5 font-sans text-[13px] leading-snug text-muted-foreground">
+          {version.about.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </span>
+      </span>
+      <Icon
+        icon="hugeicons:tick-02"
+        aria-hidden
+        className={cn('mt-0.5 h-[22px] w-[22px] shrink-0 text-primary', !active && 'opacity-0')}
+      />
+    </button>
+  );
+}
+
+/**
+ * Variante mobile (specs 43 et 51) : la version lue s'affiche en haut à droite ; la toucher ouvre
+ * une feuille où chaque version montre sa couverture et sa présentation (spec 57), avec une coche
+ * sur la version active, puis « Comparer avec… ».
+ */
+function VersionSheetPicker() {
+  const { primary, compare, setPrimary, setCompare } = useActiveVersion();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const usable = BIBLE_VERSIONS.filter((v) => !v.comingSoon);
+
+  // Pendant le choix de la version, le dock du bas s'efface et la feuille prend sa place (spec 57).
+  // À l'ouverture, le dock descend d'abord, puis la feuille monte ; à la fermeture, la feuille
+  // glisse vers le bas, puis le dock remonte (onExited).
+  const openTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
+  const openSheet = () => {
+    if (open) return;
+    window.clearTimeout(openTimer.current);
+    openTimer.current = openAfterDock(() => setOpen(true));
+  };
+  useEffect(() => () => dockAway(false), []);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Version : ${primary.label}${compare ? `, comparée avec ${compare.label}` : ''}`}
+        onClick={openSheet}
+        className="glass group flex shrink-0 items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl"
+      >
+        {/* Mêmes proportions que le sélecteur de livre du centre (hauteur, taille du texte). */}
+        <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 transition-colors group-hover:bg-primary/5">
+          <span className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+            {primary.shortLabel}
+          </span>
+          {compare && <span className="text-xs font-semibold text-primary">+{compare.shortLabel}</span>}
+          <Icon
+            icon="hugeicons:arrow-down-01"
+            aria-hidden
+            className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-180')}
+          />
+        </span>
+      </button>
+
+      <BottomSheet
+        open={open}
+        onClose={close}
+        title="Version"
+        onExited={() => dockAway(false)}
+        className={DOCK_SHEET}
+      >
+        <div className="flex flex-col gap-y-2">
+          {usable.map((v) => (
+            <VersionRow
+              key={v.id}
+              version={v}
+              active={v.id === primary.id}
+              onPick={() => {
+                setPrimary(v.id);
+                close();
+              }}
+            />
+          ))}
+        </div>
+
+        <hr className="mx-2.5 mt-1 border-0 border-t border-white/[8%]" />
+        <p className="mx-2.5 mb-2 mt-4 text-[15px] font-semibold">Comparer avec…</p>
+        <div className="mx-2.5 flex flex-wrap gap-2">
+          {otherVersions(primary.id).map((v) => {
+            const active = compare?.id === v.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setCompare(active ? null : v.id);
+                  close();
+                }}
+                className={cn(DOCK_PILL, active ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
+              >
+                {v.label}
+              </button>
+            );
+          })}
+        </div>
+        {compare && (
+          <button
+            type="button"
+            onClick={() => {
+              setCompare(null);
+              close();
+            }}
+            className="mx-2.5 mt-3 min-h-11 rounded-full font-semibold text-primary transition-colors"
+          >
+            Arrêter la comparaison
+          </button>
+        )}
+      </BottomSheet>
     </>
   );
 }

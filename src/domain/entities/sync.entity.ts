@@ -19,7 +19,8 @@ export type SyncKind =
   | 'readingPosition'
   | 'readerPrefs' // opt-in (phase 2)
   | 'themeAccent' // opt-in (phase 2)
-  | 'history'; // historique de navigation (fusion par id au pull — pas de replace pur)
+  | 'history' // historique de navigation (fusion par id au pull — pas de replace pur)
+  | 'studies'; // études (spec 56) : fusion par étude, suppressions et reprises additionnées
 
 /** Liste des kinds acceptés par l'API. */
 export const SYNC_KINDS: SyncKind[] = [
@@ -32,6 +33,7 @@ export const SYNC_KINDS: SyncKind[] = [
   'readerPrefs',
   'themeAccent',
   'history',
+  'studies',
 ];
 
 /** Blob synchronisé : JSON sérialisé par l'adapter + horloge LWW. */

@@ -7,6 +7,7 @@ import type {
   GetBookInfoQuery as IGetBookInfoQuery,
   GetTextRevisionsQuery as IGetTextRevisionsQuery,
   GetTextRevisionBookQuery as IGetTextRevisionBookQuery,
+  SearchVersesQuery as ISearchVersesQuery,
 } from '@/src/domain/use-cases/bible';
 import type { StrongFetchItem } from '@/src/domain/entities';
 
@@ -64,4 +65,10 @@ export class GetTextRevisionBookQuery implements IGetTextRevisionBookQuery {
     readonly date: string,
     readonly osis: string,
   ) {}
+}
+
+/** Requête : recherche par mot dans une version (spec 46). */
+export class SearchVersesQuery implements ISearchVersesQuery {
+  readonly queryType = 'SearchVerses';
+  constructor(readonly version: string, readonly text: string, readonly limit: number) {}
 }

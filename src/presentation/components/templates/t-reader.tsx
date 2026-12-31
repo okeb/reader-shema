@@ -1,5 +1,6 @@
 'use client';
 
+import { showToast } from '@/src/presentation/stores/toast.store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
@@ -18,16 +19,18 @@ import { useActiveVersion } from '@/src/presentation/stores/active-version.store
 import { useReadingPosition } from '@/src/presentation/stores/reading-position.store';
 import { useStrongResume } from '@/src/presentation/stores/strong-resume.store';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
-import { useFavorites } from '@/src/presentation/stores/favorites.store';
-import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
+import { useStudies } from '@/src/presentation/stores/studies.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useQuizSeen } from '@/src/presentation/stores/quiz-seen.store';
 
 import { useReaderData } from '@/src/presentation/hooks/use-reader-data';
 import { useAudioReader } from '@/src/presentation/hooks/use-audio-reader';
+import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
+import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
+import { useChapterSwipe } from '@/src/presentation/hooks/use-chapter-swipe';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
 import { useBookCrossRefs } from '@/src/presentation/hooks/use-book-cross-refs';
 import { useChapterRevisions } from '@/src/presentation/hooks/use-chapter-revisions';
@@ -35,7 +38,13 @@ import { useStrongData } from '@/src/presentation/hooks/use-strong-data';
 import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
-import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
+import {
+  firstVisibleVerse,
+  nextChapterOf,
+  prevChapterOf,
+  type ChapterRef,
+  type ReaderMode,
+} from '@/src/presentation/lib/reader-helpers';
 import { COLUMN_WRAP, contentMaxClass } from '@/src/presentation/lib/reader-layout';
 import type { CrossRef } from '@/src/presentation/lib/cross-refs-format';
 import type { Note, VerseRef, BookmarkVerse, StrongOccurrence, DatedTextRevision } from '@/src/domain/entities';
@@ -47,15 +56,20 @@ import { ReaderContent } from '@/src/presentation/components/organisms/o-reader-
 import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-bible-reader-skeleton';
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
+import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
+import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
+import { VerseCompare } from '@/src/presentation/components/molecules/m-verse-compare';
+import { StudyPicker } from '@/src/presentation/components/molecules/m-study-picker';
 import { FocusControl } from '@/src/presentation/components/molecules/m-focus-control';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
 import { StrongConcordance } from '@/src/presentation/components/molecules/m-strong-concordance';
 import { CrossRefs } from '@/src/presentation/components/molecules/m-cross-refs';
 import { VerseRevision } from '@/src/presentation/components/molecules/m-verse-revision';
-import { BookmarkPanel } from '@/src/presentation/components/molecules/m-bookmark-panel';
 import { HistoryPanel } from '@/src/presentation/components/molecules/m-history-panel';
-import { NotesPanel } from '@/src/presentation/components/molecules/m-notes-panel';
+import { NotebookSheet, type NotebookTarget } from '@/src/presentation/components/organisms/o-notebook-sheet';
+import { StudyPresenter } from '@/src/presentation/components/organisms/o-study-presenter';
+import type { StudyVerse } from '@/src/domain/entities/study.entity';
 import { NoteViewer } from '@/src/presentation/components/molecules/m-note-viewer';
 import { NoteEditor } from '@/src/presentation/components/molecules/m-note-editor';
 
@@ -71,8 +85,8 @@ export interface TReaderProps {
   explicitTarget: boolean;
   /** Version imposée par l'URL `?version=` (appliquée une fois, non persistée). */
   initialVersionId?: string;
-  /** `?signets=1` — ouvre le panneau signets au montage. */
-  openBookmarksOnMount?: boolean;
+  /** `?carnet=` — ouvre le carnet au montage : un onglet (`etudes`, `surlignes`, `notes`) ou une étude. */
+  openCarnetOnMount?: string;
 }
 
 /**
@@ -95,17 +109,16 @@ export function TReader({
   highlight,
   explicitTarget,
   initialVersionId,
-  openBookmarksOnMount,
+  openCarnetOnMount,
 }: TReaderProps) {
   const router = useRouter();
   const locale = useLocale();
 
   const prefs = useReaderPreferences();
   const { primary, primaryId, compare, hydrated: versionHydrated, setPrimary } = useActiveVersion();
-  const { position, hydrated: posHydrated, save } = useReadingPosition();
+  const { position, hydrated: posHydrated, save, saveVerse } = useReadingPosition();
   const { history, push, remove: removeHistoryEntry, clear: clearHistory } = useNavigationHistory();
-  const favorites = useFavorites();
-  const bookmarks = useBookmarks();
+  const studies = useStudies();
   const annotations = useAnnotations();
   const selection = useVerseSelection();
   const coarse = useCoarsePointer();
@@ -113,6 +126,8 @@ export function TReader({
 
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Feuille « Texte et affichage » du téléphone (spec 51).
+  const [textSettingsOpen, setTextSettingsOpen] = useState(false);
   const [strongsOpen, setStrongsOpen] = useState(false);
   // Token Strong à réactiver au montage (reprise après retour d'une fiche /strong/[code]). Spec 29.
   const [resumeActiveToken, setResumeActiveToken] = useState<{ verseId: string; strongCode: string } | null>(null);
@@ -125,10 +140,14 @@ export function TReader({
   );
 
   // --- Panneaux Signets / Notes + éditeur & lecteur de note (Phase 5) ------------
-  const [bookmarkPanelOpen, setBookmarkPanelOpen] = useState(false);
+  // Carnet (spec 48) : études, surlignés, notes. Remplace les panneaux Signets, Mes notes, Favoris.
+  const [carnet, setCarnet] = useState<NotebookTarget | null>(null);
+  // Étude présentée en plein écran (spec 50).
+  const [presenting, setPresenting] = useState<string | null>(null);
+  // Une note modifiée depuis le carnet y ramène à la fermeture de l'éditeur.
+  // Après l'éditeur ouvert depuis le carnet, le carnet revient là où il était (spec 48, 49).
+  const noteFromCarnetRef = useRef<NotebookTarget | null>(null);
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
-  const [activeBookmarkId, setActiveBookmarkId] = useState<string | null>(null);
-  const [notesPanelOpen, setNotesPanelOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   // Éditeur de note plein écran : verset ancre + versets à associer + note éditée (ou nouvelle).
   const [noteEditor, setNoteEditor] = useState<{
@@ -148,6 +167,7 @@ export function TReader({
   } | null>(null);
 
   const highlightRef = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const appliedVersionRef = useRef(false);
   const resumedRef = useRef(false);
   const strongResumeRef = useRef(false);
@@ -162,28 +182,19 @@ export function TReader({
     [router, locale],
   );
 
-  const bookIndex = BIBLE_BOOKS.findIndex((b) => b.id === bookId);
   const book = getBookById(bookId);
-  const canPrev = bookIndex > 0 || chapter > 1;
-  const canNext = bookIndex < BIBLE_BOOKS.length - 1 || (book ? chapter < book.chapters : false);
+  const nextChapter = useMemo(() => nextChapterOf(BIBLE_BOOKS, bookId, chapter), [bookId, chapter]);
+  const prevChapter = useMemo(() => prevChapterOf(BIBLE_BOOKS, bookId, chapter), [bookId, chapter]);
+  const canPrev = prevChapter != null;
+  const canNext = nextChapter != null;
 
+  const goChapter = useCallback((to: ChapterRef) => navigate(to.bookId, to.chapter), [navigate]);
   const goPrev = useCallback(() => {
-    if (chapter > 1) {
-      navigate(bookId, chapter - 1);
-    } else if (bookIndex > 0) {
-      const prev = BIBLE_BOOKS[bookIndex - 1];
-      navigate(prev.id, prev.chapters);
-    }
-  }, [chapter, bookId, bookIndex, navigate]);
-
+    if (prevChapter) goChapter(prevChapter);
+  }, [prevChapter, goChapter]);
   const goNext = useCallback(() => {
-    if (book && chapter < book.chapters) {
-      navigate(bookId, chapter + 1);
-    } else if (bookIndex < BIBLE_BOOKS.length - 1) {
-      const next = BIBLE_BOOKS[bookIndex + 1];
-      navigate(next.id, 1);
-    }
-  }, [book, chapter, bookId, bookIndex, navigate]);
+    if (nextChapter) goChapter(nextChapter);
+  }, [nextChapter, goChapter]);
 
   const cycleLayout = useCallback(() => {
     const order = ['flowing', 'verses', 'plain'] as const;
@@ -209,6 +220,8 @@ export function TReader({
   // couvre le chapitre (+ titre) ; en mode « références » elle se limite aux versets
   // audio de la carte active (pas de titre, pas de saut vers une autre carte).
   const activeCard = mode === 'refs' ? (cards?.find((c) => c.id === activeCardId) ?? null) : null;
+  const continueNext = useAudioPlayer((s) => s.continueNext);
+  const toggleContinue = useAudioPlayer((s) => s.toggleContinue);
   const audio = useAudioReader(
     mode === 'read' ? verses ?? [] : activeCard?.verses ?? [],
     mode === 'read' ? bookId : (activeCard?.bookId ?? bookId),
@@ -221,6 +234,13 @@ export function TReader({
           : activeCard
             ? `card:${activeCard.id}`
             : 'refs:none',
+      loading,
+      // Fin du chapitre lu : enchaîner le suivant si c'est le choix du lecteur (mode lecture seul).
+      onEnd: () => {
+        if (mode !== 'read' || !continueNext || !nextChapter) return;
+        audio.playWhenReady();
+        goNext();
+      },
     },
   );
 
@@ -246,8 +266,8 @@ export function TReader({
       version: primaryId,
     });
 
-  // Actions sur la sélection (copier/favori/signet/surlignage/note) + valeurs dérivées partagées
-  // par le rendu (`selectionData`, `bmIdFor`, `groupColorById`) et le panneau Strong.
+  // Actions sur la sélection (copier, études, surlignage, note) + valeurs dérivées partagées
+  // par le rendu (`selectionData`, `bmIdFor`, `studyColorOf`) et le panneau Strong.
   const bookName = book?.name ?? bookId;
   const verseActions = useVerseActions({
     mode,
@@ -258,11 +278,14 @@ export function TReader({
     bookName,
     version: primaryId,
     selection,
-    favorites,
-    bookmarks,
+    studies,
     annotations,
   });
-  const { selectionData, groupColorById, bmIdFor } = verseActions;
+  const { selectionData, studyColorOf, bmIdFor } = verseActions;
+
+  // Feuilles « Comparer » et « Étude » du panneau du verset (spec 47) : le dock s'efface d'abord.
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [studyPickerOpen, setStudyPickerOpen] = useState(false);
 
   // Cluster d'actions au survol prolongé (vue paragraphe / ligne, desktop).
   const hover = useHoverCluster(selection.isSelected);
@@ -294,7 +317,7 @@ export function TReader({
   // liste interne (cf. useScrollLock). Sur desktop, les panneaux coexistent avec la lecture → pas
   // de verrou.
   const anyOverlayOpen =
-    strongsOpen || bookmarkPanelOpen || notesPanelOpen || historyPanelOpen || noteEditor != null || refsTarget != null ||
+    strongsOpen || historyPanelOpen || noteEditor != null || refsTarget != null ||
     revisionTarget != null;
   useScrollLock(coarse && anyOverlayOpen);
 
@@ -303,42 +326,24 @@ export function TReader({
     setStrongsOpen((v) => {
       const next = !v;
       if (next) {
-        setBookmarkPanelOpen(false);
-        setNotesPanelOpen(false);
         setHistoryPanelOpen(false);
       }
       return next;
     });
   }, []);
-  const toggleBookmarkPanel = useCallback(() => {
-    setBookmarkPanelOpen((v) => {
-      const next = !v;
-      if (next) {
-        setStrongsOpen(false);
-        setNotesPanelOpen(false);
-        setHistoryPanelOpen(false);
-      }
-      return next;
-    });
+  // Ouvre le carnet (le dock du téléphone s'efface d'abord). Raccourcis : B (études), N (notes).
+  const openCarnet = useCallback((target: NotebookTarget) => {
+    setStrongsOpen(false);
+    setHistoryPanelOpen(false);
+    openAfterDock(() => setCarnet(target));
   }, []);
-  const toggleNotesPanel = useCallback(() => {
-    setNotesPanelOpen((v) => {
-      const next = !v;
-      if (next) {
-        setStrongsOpen(false);
-        setBookmarkPanelOpen(false);
-        setHistoryPanelOpen(false);
-      }
-      return next;
-    });
-  }, []);
+  const toggleBookmarkPanel = useCallback(() => openCarnet({ tab: 'etudes' }), [openCarnet]);
+  const toggleNotesPanel = useCallback(() => openCarnet({ tab: 'notes' }), [openCarnet]);
   const toggleHistoryPanel = useCallback(() => {
     setHistoryPanelOpen((v) => {
       const next = !v;
       if (next) {
         setStrongsOpen(false);
-        setBookmarkPanelOpen(false);
-        setNotesPanelOpen(false);
       }
       return next;
     });
@@ -395,6 +400,46 @@ export function TReader({
     });
   }, [mode, verses, bookId, chapter, primaryId, locale, save, push]);
 
+  // Verset lu (spec 56) : le premier verset visible, noté au fil du défilement, pour que
+  // « Reprendre » rouvre le chapitre à cet endroit, avec l'intertitre de sa section.
+  useEffect(() => {
+    if (mode !== 'read' || !verses || verses.length === 0) return;
+    let timer: number | undefined;
+    const note = () => {
+      timer = undefined;
+      const n = firstVisibleVerse();
+      if (n == null) return;
+      let heading: string | undefined;
+      for (const v of verses) {
+        if (v.number > n) break;
+        if (v.titre) heading = v.titre;
+      }
+      saveVerse(bookId, chapter, n, heading);
+    };
+    const onScroll = () => {
+      if (timer === undefined) timer = window.setTimeout(note, 600);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [mode, verses, bookId, chapter, saveVerse]);
+
+  // Le texte remonte si le panneau du verset (téléphone) cache le verset touché (spec 47).
+  useEffect(() => {
+    if (!coarse || mode !== 'read' || !selection.anchorId) return;
+    const n = selection.anchorId.split(':').pop();
+    const id = window.setTimeout(() => {
+      const verseEl = document.querySelector<HTMLElement>(`[data-verse="${n}"]`);
+      const panel = document.querySelector<HTMLElement>('[data-verse-panel]');
+      if (!verseEl || !panel) return;
+      const overlap = verseEl.getBoundingClientRect().bottom - (panel.getBoundingClientRect().top - 16);
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
+    }, 320);
+    return () => window.clearTimeout(id);
+  }, [coarse, mode, selection.anchorId, prefs.reduceMotion]);
+
   // Vide la sélection quand on change de passage.
   useEffect(() => {
     selection.clear();
@@ -409,15 +454,15 @@ export function TReader({
     }
   }, [mode, cards, activeCardId]);
 
-  // `?signets=1` — ouvre le panneau signets au montage (respecte l'exclusivité du coin gauche).
+  // `?carnet=` (ou l'ancien `?signets=1`) — ouvre le carnet au montage, sur un onglet ou une étude.
   useEffect(() => {
-    if (bookmarksOpenedRef.current || !openBookmarksOnMount) return;
+    if (bookmarksOpenedRef.current || !openCarnetOnMount) return;
     bookmarksOpenedRef.current = true;
-    setStrongsOpen(false);
-    setNotesPanelOpen(false);
-    setBookmarkPanelOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openBookmarksOnMount]);
+    const v = openCarnetOnMount;
+    openCarnet(
+      v === 'etudes' || v === 'surlignes' || v === 'notes' ? { tab: v } : v === '1' ? { tab: 'etudes' } : { tab: 'etudes', studyId: v },
+    );
+  }, [openCarnetOnMount, openCarnet]);
 
   // Reprise Strong : au retour d'une fiche /strong/[code] (bouton retour), restaure la sélection,
   // rouvre le panneau Strong et réactive le token mémorisé avant la navigation. One-shot, consomme
@@ -439,9 +484,8 @@ export function TReader({
 
   // --- Raccourcis clavier ----------------------------------------------------- @nolint
 
-  const openFavorites = useCallback(() => {
-    router.push(`/${locale}/favoris`);
-  }, [router, locale]);
+  // F : l'étude « Favoris », qui reprend les anciens favoris (spec 56).
+  const openFavorites = useCallback(() => openCarnet({ tab: 'etudes', studyId: 'favoris' }), [openCarnet]);
 
   // Clic sur une entrée d'historique : bascule la lecture sur la référence (préserve la sélection
   // `?v=` éventuelle). Tactile : on referme le tiroir pour révéler le verset derrière.
@@ -582,15 +626,35 @@ export function TReader({
 
   // --- Signets & notes (Phase 5) ---------------------------------------------- @nolint
 
-  // Clic sur un signet : la lecture bascule sur ce verset (surbrillance `?v=` + scroll).
-  const goToBookmark = useCallback(
-    (b: BookmarkVerse) => {
-      setActiveBookmarkId(b.id);
+  // Carnet : ouvrir un passage (le carnet se ferme, la lecture va au verset, signalé par `?v=`).
+  const openPassageFromCarnet = useCallback(
+    (b: string, c: number, v?: number) => {
+      setCarnet(null);
       setInfoOpen(false);
-      router.replace(`/${locale}/read?livre=${b.bookId}&chap=${b.chapter}&v=${b.verse}`, { scroll: false });
+      router.replace(`/${locale}/read?livre=${b}&chap=${c}${v ? `&v=${v}` : ''}`, { scroll: false });
     },
     [router, locale],
   );
+  // Carnet : modifier une note, puis revenir à la liste des notes.
+  const editNoteFromCarnet = useCallback(
+    (id: string, returnTo: NotebookTarget) => {
+      const n = annotations.getNote(id);
+      if (!n || !n.verses[0]) return;
+      noteFromCarnetRef.current = returnTo;
+      setCarnet(null);
+      setNoteEditor({ anchorVerse: n.verses[0], initialVerses: n.verses, initialNoteId: n.id });
+    },
+    [annotations],
+  );
+
+  // Nouvelle note sur un verset d'une étude (spec 49).
+  const addNoteFromCarnet = useCallback((v: StudyVerse, returnTo: NotebookTarget) => {
+    if (!v.bookId || v.chapter == null || v.verse == null) return;
+    const ref: VerseRef = { verseId: v.id, bookId: v.bookId, chapter: v.chapter, verse: v.verse, reference: v.reference, text: v.text };
+    noteFromCarnetRef.current = returnTo;
+    setCarnet(null);
+    setNoteEditor({ anchorVerse: ref, initialVerses: [ref], initialNoteId: null });
+  }, []);
 
   // Construit un VerseRef depuis un id de sélection (via selectionData).
   const verseRefFromSelId = useCallback(
@@ -628,6 +692,11 @@ export function TReader({
       .filter((v): v is VerseRef => v !== null);
     const verses = selected.length > 0 ? selected : [anchorVerse];
     const notes = annotations.notesForVerses(verses.map((v) => v.verseId));
+    // Aucune note encore : on écrit tout de suite, sans écran intermédiaire.
+    if (notes.length === 0) {
+      setNoteEditor({ anchorVerse, initialVerses: verses, initialNoteId: null });
+      return;
+    }
     setNoteViewer({
       anchorVerse,
       notes,
@@ -704,7 +773,6 @@ export function TReader({
       router.replace(`/${locale}/read?livre=${anchor.bookId}&chap=${anchor.chapter}&v=${anchor.verse}`, {
         scroll: false,
       });
-      if (coarse) setNotesPanelOpen(false);
       // Ouvre le viewer pour cette note (et les autres notes du même verset).
       const allNotes = annotations.notesForVerse(anchor.verseId);
       setNoteViewer({
@@ -720,41 +788,43 @@ export function TReader({
 
   const strongsAvailable = primary.hasStrongs !== false;
 
+  const testamentLang: 'Grec' | 'Hébreu' = book?.section === 'messie' ? 'Grec' : 'Hébreu';
+  const firstSelected = verseActions.selectionStudyItems[0];
+  const selectionRefs =
+    mode === 'read' && verseActions.selectionStudyItems.length === 1 && firstSelected?.verse != null
+      ? crossRefs.getForVerse(firstSelected.verse)
+      : [];
+
   const verseActionsBundle: VerseActionsBundle = {
     count: selection.count,
     reference: verseActions.selectionReference,
-    linkCopied: verseActions.linkCopied,
-    onCopyLink: verseActions.copyLink,
-    verseCopied: verseActions.verseCopied,
-    onCopyVerse: verseActions.copyVerse,
-    shared: verseActions.shared,
-    onShare: verseActions.shareSelected,
-    favorited: verseActions.favorited,
-    onToggleFavorite: verseActions.favoriteSelected,
+    onCopy: verseActions.copyPassage,
     onClear: clearSelection,
+    // Comprendre
+    originalLanguage: testamentLang,
     onStrongs: strongsAvailable ? toggleStrongs : undefined,
     strongsOpen,
-    groups: bookmarks.groups,
-    bookmarkGroupId: verseActions.selectionBookmarkGroupId,
-    isBookmarked: verseActions.selectionBookmarked,
-    onBookmark: verseActions.bookmarkSelected,
-    onCreateBookmarkGroup: verseActions.createBookmarkGroupForSelection,
-    onRemoveBookmark: verseActions.removeBookmarkForSelection,
-    // Surligner / retirer : on désélectionne ensuite pour révéler aussitôt le feutre (le feutre est
-    // masqué tant que le verset est sélectionné, pour éviter le double fond avec la surbrillance).
+    onCompare:
+      verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setCompareOpen(true)) : undefined,
+    onCrossRefs:
+      selectionRefs.length > 0 && firstSelected?.verse != null
+        ? () => openAfterDock(() => openRefsForVerse(firstSelected.verse!))
+        : undefined,
+    // Surligner : la couleur choisie surligne puis ferme le panneau (la surbrillance de la
+    // sélection masquerait le feutre) ; la couleur déjà active retire le surlignage.
     onHighlight: (color) => {
       verseActions.highlightSelected(color);
       clearSelection();
     },
     highlightColor: verseActions.selectionHighlightColor,
-    highlighted: verseActions.selectionHighlighted,
-    onRemoveHighlight: () => {
-      verseActions.removeHighlightForSelection();
-      clearSelection();
-    },
-    onNote: openNoteForSelection,
+    // Garder
+    onNote: verseActions.selectionContiguous ? openNoteForSelection : undefined,
     hasNote: verseActions.selectionHasNote,
+    onStudy:
+      verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setStudyPickerOpen(true)) : undefined,
+    studyCount: verseActions.selectionStudyCount,
   };
+
 
   // --- Mise en page ----------------------------------------------------------- @nolint
 
@@ -763,6 +833,14 @@ export function TReader({
     (isSel: boolean, isHl: boolean) => focusActive && !isSel && !isHl,
     [focusActive],
   );
+
+  // Balayage horizontal sur le texte → chapitre voisin (spec 45). Tactile, lecture continue seule,
+  // jamais pendant une sélection ni en vue parallèle (les panneaux sont hors de <main>).
+  useChapterSwipe(mainRef, {
+    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen,
+    onNext: goNext,
+    onPrev: goPrev,
+  });
 
   const wrapCls = COLUMN_WRAP[prefs.columns];
   const maxWCls = contentMaxClass(prefs.columns, prefs.measure);
@@ -791,7 +869,7 @@ export function TReader({
         onOpenHelp={() => setHelpOpen(true)}
       />
 
-      <main className="reader-scroll min-h-screen bg-background">
+      <main ref={mainRef} className="reader-scroll min-h-screen bg-background">
         {error ? (
           <div className="mx-auto mt-32 max-w-md px-4 text-center text-sm text-muted-foreground">
             Impossible de charger ce passage. Vérifiez votre connexion puis réessayez.
@@ -843,8 +921,7 @@ export function TReader({
               dimmed={dimmed}
               handleVerseClick={handleVerseClick}
               bmIdFor={bmIdFor}
-              groupColorById={groupColorById}
-              bookmarkOf={bookmarks.bookmarkOf}
+              studyColorOf={studyColorOf}
               highlightOf={annotations.highlightOf}
               hasNote={(id) => annotations.hasNote(id)}
               onOpenNote={openNoteForVerse}
@@ -862,6 +939,9 @@ export function TReader({
               onToggleAudio={audio.toggle}
               onToggleListen={audio.toggle}
               audioVerseMode={prefs.audioVerseButton}
+              nextChapter={nextChapter}
+              prevChapter={prevChapter}
+              onGoChapter={goChapter}
             />
           ) : (
             <div className="mx-auto mt-32 max-w-md px-4 text-center text-sm text-muted-foreground">
@@ -905,11 +985,19 @@ export function TReader({
         verseActions={verseActionsBundle}
         historyPanelOpen={historyPanelOpen}
         toggleHistoryPanel={toggleHistoryPanel}
-        bookmarkPanelOpen={bookmarkPanelOpen}
-        toggleBookmarkPanel={toggleBookmarkPanel}
-        notesPanelOpen={notesPanelOpen}
-        toggleNotesPanel={toggleNotesPanel}
-        onOpenFavorites={openFavorites}
+        carnetOpen={carnet != null}
+        onOpenCarnet={toggleBookmarkPanel}
+        onOpenTextSettings={() => openAfterDock(() => setTextSettingsOpen(true))}
+        canPrev={canPrev}
+        canNext={canNext}
+        goPrev={goPrev}
+        goNext={goNext}
+      />
+
+      <TextSettingsSheet
+        open={textSettingsOpen}
+        onClose={() => setTextSettingsOpen(false)}
+        showLayout={mode === 'read'}
       />
 
       <FocusControl
@@ -954,26 +1042,32 @@ export function TReader({
         />
       )}
 
-      {/* Panneau des signets (rail gauche). */}
-      <BookmarkPanel
-        open={bookmarkPanelOpen}
-        groups={bookmarks.groups}
-        bookmarks={bookmarks.bookmarks}
-        activeId={activeBookmarkId}
-        onSelect={(id) => {
-          const b = bookmarks.bookmarks.find((x) => x.id === id);
-          if (b) goToBookmark(b);
-          // Tactile : on referme le tiroir pour révéler le verset derrière.
-          if (coarse) setBookmarkPanelOpen(false);
+      {/* Carnet (spec 48). */}
+      <NotebookSheet
+        target={carnet}
+        onClose={() => setCarnet(null)}
+        onExited={() => dockAway(false)}
+        version={primaryId}
+        onOpenPassage={openPassageFromCarnet}
+        onEditNote={editNoteFromCarnet}
+        onAddNote={addNoteFromCarnet}
+        onPresent={(id) => {
+          setCarnet(null);
+          setPresenting(id);
         }}
-        onRemoveBookmark={(id) => {
-          bookmarks.remove(id);
-          if (activeBookmarkId === id) setActiveBookmarkId(null);
+        onOpenHistory={() => {
+          setCarnet(null);
+          setHistoryPanelOpen(true);
         }}
-        onRenameGroup={bookmarks.renameGroup}
-        onSetGroupColor={bookmarks.setGroupColor}
-        onRemoveGroup={bookmarks.removeGroup}
-        onClose={() => setBookmarkPanelOpen(false)}
+      />
+
+      <StudyPresenter
+        studyId={presenting}
+        onClose={() => {
+          const id = presenting;
+          setPresenting(null);
+          if (id) setCarnet({ tab: 'etudes', studyId: id });
+        }}
       />
 
       {/* Panneau de l'historique de navigation (rail gauche). */}
@@ -984,19 +1078,6 @@ export function TReader({
         onRemove={removeHistoryEntry}
         onClear={clearHistory}
         onClose={() => setHistoryPanelOpen(false)}
-      />
-
-      {/* Panneau « Mes notes » (rail gauche). */}
-      <NotesPanel
-        open={notesPanelOpen}
-        notes={annotations.notesList()}
-        activeId={activeNoteId}
-        onSelect={goToNote}
-        onRemoveNote={(id) => {
-          annotations.removeNote(id);
-          if (activeNoteId === id) setActiveNoteId(null);
-        }}
-        onClose={() => setNotesPanelOpen(false)}
       />
 
       {/* Lecteur de note (lecture seule). */}
@@ -1031,12 +1112,24 @@ export function TReader({
             : []
         }
         version={primaryId}
-        onSave={(noteId, vrs, text) => annotations.saveNote(noteId, vrs, text)}
+        onSave={(noteId, vrs, text) => {
+          const saved = annotations.saveNote(noteId, vrs, text);
+          if (saved) showToast(noteId ? 'Note enregistrée' : 'Note ajoutée', 'hugeicons:notebook-pen');
+          else if (noteId) showToast('Note supprimée', 'hugeicons:delete-02');
+        }}
         onDelete={(noteId) => {
           annotations.removeNote(noteId);
+          showToast('Note supprimée', 'hugeicons:delete-02');
           if (activeNoteId === noteId) setActiveNoteId(null);
         }}
-        onClose={() => setNoteEditor(null)}
+        onClose={() => {
+          setNoteEditor(null);
+          if (noteFromCarnetRef.current) {
+            const back = noteFromCarnetRef.current;
+            noteFromCarnetRef.current = null;
+            setCarnet(back);
+          }
+        }}
       />
 
       {/* Renvois d'un verset (cross-references). */}
@@ -1047,6 +1140,32 @@ export function TReader({
         version={primaryId}
         onNavigate={goToCrossRef}
         onClose={() => setRefsTarget(null)}
+        onExited={() => dockAway(false)}
+      />
+
+      {/* Panneau du verset (spec 47) : Comparer et Étude. */}
+      <VerseCompare
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        onExited={() => dockAway(false)}
+        reference={verseActions.selectionReference}
+        items={verseActions.selectionStudyItems.map((v) => ({
+          id: `${v.bookId}:${v.chapter}:${v.verse}`,
+          bookId: v.bookId!,
+          chapter: v.chapter!,
+          verse: v.verse!,
+        }))}
+        primaryId={primaryId}
+      />
+      <StudyPicker
+        open={studyPickerOpen}
+        onClose={() => setStudyPickerOpen(false)}
+        onExited={() => dockAway(false)}
+        reference={verseActions.selectionReference}
+        studies={studies.studies}
+        verseIds={verseActions.selectedBookmarkIds}
+        onToggle={verseActions.toggleStudyForSelection}
+        onCreate={verseActions.createStudyForSelection}
       />
 
       {/* Avant/après d'un verset révisé récemment (spec 41). */}
@@ -1055,6 +1174,26 @@ export function TReader({
         reference={`${book?.name ?? bookId} ${chapter}:${revisionTarget?.verse ?? ''}`}
         revisions={revisionTarget?.revisions ?? []}
         onClose={() => setRevisionTarget(null)}
+      />
+
+      <AudioPlayer
+        open={audio.isActive}
+        isPlaying={audio.isPlaying}
+        title={
+          mode === 'read'
+            ? `${book?.name ?? ''} ${chapter}`
+            : activeCard
+              ? `${getBookById(activeCard.bookId ?? "")?.name ?? ''} ${activeCard.chapter ?? ''}`
+              : ''
+        }
+        currentVerse={audio.currentVerse}
+        onToggle={audio.toggle}
+        onStop={audio.stop}
+        nextLabel={
+          mode === 'read' && nextChapter ? `${getBookById(nextChapter.bookId)?.name ?? ''} ${nextChapter.chapter}` : null
+        }
+        continueNext={continueNext}
+        onToggleContinue={toggleContinue}
       />
 
       {/* Lecteur audio unique (spec 37) — piloté par useAudioReader via ref. */}

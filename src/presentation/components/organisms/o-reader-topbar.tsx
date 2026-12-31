@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
@@ -9,8 +10,8 @@ import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-butto
 import { BookChapterSelector } from '@/src/presentation/components/molecules/m-book-chapter-selector';
 import { ReferenceChips } from '@/src/presentation/components/molecules/m-reference-chips';
 import { AppearanceMenu } from '@/src/presentation/components/molecules/m-appearance-menu';
+import { VersionPicker } from '@/src/presentation/components/molecules/m-version-picker';
 import { DoodleLogo } from '@/src/presentation/components/molecules/m-doodle-logo';
-import { DoodleRenderer } from '@/src/presentation/components/molecules/m-doodle-renderer';
 import { useDoodle } from '@/src/presentation/hooks/use-doodle';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { appIconPath } from '@/src/shared/constants/brand-logos';
@@ -48,9 +49,8 @@ interface ReaderTopbarProps {
  * (centre), thème + aide (droite). Conteneur transparent aux clics ; seuls les éléments
  * interactifs les captent. En mode focus, le chrome se retire (translate-y + opacity).
  *
- * Doodles (spec 18) : un doodle dessiné actif remplace le logo par son illustration. Hors focus,
- * le clic anime le dessin et l'icône d'info ouvre l'explication ; en focus, l'illustration est
- * figée, sans carte, et le clic mène toujours à `/accueil` (spec §4.5).
+ * Doodles (spec 18) : un doodle d'occasion joue quelques secondes puis se fond dans le logo, et
+ * revient à chaque chapitre (`DoodleLogo`). En focus, le logo seul.
  *
  * Porté de l'ancien `components/organisms/o-reader-topbar.tsx`.
  */
@@ -79,110 +79,137 @@ export function ReaderTopbar({
   // `useDoodle` ne retient que des occasions dessinées (cf. `resolveDoodle`).
   const art = doodle?.art;
 
-  return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-40 px-4">
-      <div className="relative mx-auto flex max-w-[1600px] items-center justify-between">
-        {/* Logo du projet — mène à `/accueil`. En mode focus, persiste sans dim et bascule sur le
-            mark discret. Doodle actif : son illustration (hors focus : clic → animation, icône
-            d'info → dropdown avec « Accueil » ; en focus, figée). */}
-        {doodle && art && !focusMode ? (
-          <span className="pointer-events-auto inline-block">
-            <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-[4.5rem] md:h-20" />
-          </span>
-        ) : doodle && art && focusMode ? (
-          // Focus : illustration figée, pas de carte, clic → accueil (spec §4.5).
-          <Link href="/accueil" title="Accueil" className="pointer-events-auto inline-block">
-            <DoodleRenderer id={doodle.id} art={art} label={doodle.label} focus className="h-[4.5rem] md:h-20" />
-          </Link>
-        ) : (
-          <Link
-            href="/accueil"
-            title="Accueil"
-            className={cn(
-              'pointer-events-auto inline-block transition-opacity duration-200',
-              !focusMode && 'hover:opacity-80',
-            )}
-          >
-            {brandIconSrc ? (
-              // Variante d'icône-app choisie (spec 32 §5.5) : PNG coloré à la place du logo themed.
-              <Image
-                src={brandIconSrc}
-                alt=""
-                width={1254}
-                height={1254}
-                className="h-9 w-9 md:h-10 md:w-10"
-              />
-            ) : (
-              <Logo className="h-9 md:h-10" logoStyle={logoStyle} focus={focusMode} coarse={coarse} />
-            )}
-          </Link>
-        )}
+  // Voile derrière la barre, dès qu'on a fait défiler : le texte qui passe dessous ne se mélange
+  // plus aux boutons. Rien au repos, en haut de page.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-        {/* Sélecteur / chips — centré. La retraite (translate-y + opacity) vit sur la pilule interne. */}
-        <div className="pointer-events-auto absolute left-1/2 top-1/2 flex max-w-[92vw] -translate-x-1/2 -translate-y-1/2 justify-center">
+  return (
+    <>
+      <div
+        aria-hidden
+        className={cn(
+          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[72px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[80px]',
+          scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
+        )}
+      />
+      {/* Collée tout en haut de l'écran, sans marge (seule la zone sûre du téléphone, s'il en a une).
+          Les éléments s'alignent en haut : un doodle plus haut que la barre déborde vers le bas. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-[env(safe-area-inset-top,0px)]">
+        <div className="relative mx-auto flex max-w-[1600px] items-start justify-between">
+          {/* Logo du projet — mène à `/accueil`. En mode focus, persiste sans dim et bascule sur le
+              mark discret. */}
+          {/* Doodle d'occasion : il joue quelques secondes puis se fond dans le logo, qui reste (cf.
+              `DoodleLogo`). Il revient à chaque changement de chapitre. En mode focus : le logo seul. */}
+          <DoodleLogo
+            doodle={doodle && art && !focusMode ? { ...doodle, art } : null}
+            className="h-10 md:h-11"
+            alignTop
+            replayKey={mode === 'read' ? `${bookId}:${chapter}` : 'refs'}
+            logo={
+              <Link
+                href="/accueil"
+                title="Accueil"
+                className={cn(
+                  'pointer-events-auto inline-block transition-opacity duration-200',
+                  !focusMode && 'hover:opacity-80',
+                )}
+              >
+                {brandIconSrc ? (
+                  // Variante d'icône-app choisie (spec 32 §5.5) : PNG coloré à la place du logo themed.
+                  <Image
+                    src={brandIconSrc}
+                    alt=""
+                    width={1254}
+                    height={1254}
+                    className="h-9 w-9 md:h-10 md:w-10"
+                  />
+                ) : (
+                  <Logo className="h-9 md:h-10" logoStyle={logoStyle} focus={focusMode} coarse={coarse} />
+                )}
+              </Link>
+            }
+          />
+
+          {/* Sélecteur / chips — centré. La retraite (translate-y + opacity) vit sur la pilule interne. */}
+          <div className="pointer-events-auto absolute left-1/2 top-0 flex max-w-[92vw] max-md:max-w-[calc(100vw-12rem)] -translate-x-1/2 justify-center">
+            <div
+              className={cn(
+                'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',
+                focusMode && '-translate-y-2 opacity-0',
+              )}
+            >
+              {mode === 'refs' ? (
+                <div className="max-w-[86vw] overflow-hidden">
+                  <ReferenceChips
+                    items={cards.map((c) => ({ id: c.id, reference: c.reference }))}
+                    activeId={activeId}
+                    onSelect={onSelectChip}
+                  />
+                </div>
+              ) : (
+                <BookChapterSelector
+                  bookId={bookId}
+                  chapter={chapter}
+                  canPrev={canPrev}
+                  canNext={canNext}
+                  onPrev={goPrev}
+                  onNext={goNext}
+                  onSelect={navigate}
+                  mobileArrows={false}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Réglages à droite : recherche (desktop) + menu Apparence (couleur d'accent, variante du
+              logo, thème, réduire les animations, questions, raccourcis clavier). En focus, se
+              retirent (translate-y + opacity) ; l'indicateur + sortie vivent dans m-focus-control. */}
           <div
             className={cn(
-              'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',
+              'flex items-center gap-2 transition-[opacity,transform] duration-200 ease-out',
               focusMode && '-translate-y-2 opacity-0',
             )}
           >
-            {mode === 'refs' ? (
-              <div className="max-w-[86vw] overflow-hidden">
-                <ReferenceChips
-                  items={cards.map((c) => ({ id: c.id, reference: c.reference }))}
-                  activeId={activeId}
-                  onSelect={onSelectChip}
-                />
+            {/* Recherche — desktop only (sur mobile, la loupe vit en fin de dock, plus accessible
+                au pouce). Pastille glass avec libellé + raccourci ⌘K. Dispatche l'event
+                `bym:open-search` écouté par la command palette (o-command-palette.tsx). */}
+            <button
+              type="button"
+              title="Rechercher (⌘K)"
+              aria-label="Rechercher"
+              onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
+              className={cn(
+                GLASS_PILL,
+                'pointer-events-auto hidden items-center justify-center gap-2 rounded-full text-muted-foreground transition-colors hover:text-foreground md:inline-flex',
+                'md:justify-start md:py-2 md:pl-3 md:pr-2.5 md:text-sm',
+              )}
+            >
+              <Icon icon="hugeicons:search-01" className="h-5 w-5 text-primary md:h-4 md:w-4" />
+              <span className="hidden md:inline">Rechercher…</span>
+              <kbd className="pointer-events-none ml-1 hidden h-5 select-none items-center gap-0.5 rounded-full border border-input bg-foreground/15 px-1.5 font-mono text-[10px] font-medium text-foreground md:inline-flex">
+                <span className="text-xs">⌘</span>K
+              </kbd>
+            </button>
+            {/* Mobile (spec 43) : la version lue remplace la roue, dont le contenu passe dans la
+                feuille « Texte et affichage » du dock (spec 51). Ordinateur : roue inchangée. */}
+            {mode === 'read' && (
+              <div className="pointer-events-auto md:hidden">
+                <VersionPicker variant="sheet" />
               </div>
-            ) : (
-              <BookChapterSelector
-                bookId={bookId}
-                chapter={chapter}
-                canPrev={canPrev}
-                canNext={canNext}
-                onPrev={goPrev}
-                onNext={goNext}
-                onSelect={navigate}
-              />
             )}
-          </div>
-        </div>
-
-        {/* Réglages à droite : recherche (desktop) + menu Apparence (couleur d'accent, variante du
-            logo, thème, réduire les animations, questions, raccourcis clavier). En focus, se
-            retirent (translate-y + opacity) ; l'indicateur + sortie vivent dans m-focus-control. */}
-        <div
-          className={cn(
-            'flex items-center gap-2 transition-[opacity,transform] duration-200 ease-out',
-            focusMode && '-translate-y-2 opacity-0',
-          )}
-        >
-          {/* Recherche — desktop only (sur mobile, la loupe vit en fin de dock, plus accessible
-              au pouce). Pastille glass avec libellé + raccourci ⌘K. Dispatche l'event
-              `bym:open-search` écouté par la command palette (o-command-palette.tsx). */}
-          <button
-            type="button"
-            title="Rechercher (⌘K)"
-            aria-label="Rechercher"
-            onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
-            className={cn(
-              GLASS_PILL,
-              'pointer-events-auto hidden items-center justify-center gap-2 rounded-full text-muted-foreground transition-colors hover:text-foreground md:inline-flex',
-              'md:justify-start md:py-2 md:pl-3 md:pr-2.5 md:text-sm',
-            )}
-          >
-            <Icon icon="hugeicons:search-01" className="h-5 w-5 text-primary md:h-4 md:w-4" />
-            <span className="hidden md:inline">Rechercher…</span>
-            <kbd className="pointer-events-none ml-1 hidden h-5 select-none items-center gap-0.5 rounded-full border border-input bg-foreground/15 px-1.5 font-mono text-[10px] font-medium text-foreground md:inline-flex">
-              <span className="text-xs">⌘</span>K
-            </kbd>
-          </button>
-          <div className="pointer-events-auto">
-            <AppearanceMenu onOpenHelp={onOpenHelp} />
+            <div className="pointer-events-auto hidden md:block">
+              <AppearanceMenu onOpenHelp={onOpenHelp} />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -19,6 +19,7 @@ import { ThemeProvider } from '@/src/presentation/providers/theme-provider';
 import { QueryProvider } from '@/src/presentation/providers/query-client-provider';
 import { StoreHydrationProvider } from '@/src/presentation/providers/store-hydration-provider';
 import { CommandPalette } from '@/src/presentation/components/organisms/o-command-palette';
+import { ToastHost } from '@/src/presentation/components/molecules/m-toast-host';
 import { FaviconSync } from '@/src/presentation/components/atoms/a-favicon-sync';
 import { AccountProvider } from '@/src/presentation/components/organisms/o-account-provider';
 import { isAuthConfigured } from '@/lib/auth/server';
@@ -73,7 +74,12 @@ export async function generateMetadata({
     // différent parmi les 5 déclinaisons colorées (or, laine, pelouse, plume, sable) à chaque
     // requête navigateur (`Cache-Control: no-store`). Cf. `app/brand-icon/route.ts`. L'icône
     // d'accueil (`o-home.tsx`) suit le même tirage côté client.
-    icons: { icon: '/brand-icon' },
+    // Écran d'accueil iOS : icône dorée sur fond sombre (iOS noircit la transparence) et nom
+    // « ShemaBible ». Android lit le nom et les icônes dans `app/manifest.ts`.
+    icons: { icon: '/brand-icon', apple: '/icons/apple-touch-icon.png' },
+    applicationName: 'ShemaBible',
+    appleWebApp: { title: 'ShemaBible' },
+    manifest: '/manifest.webmanifest',
     // OG **par défaut** (spec 35) : carte de marque (logo aléatoire + « Shema Reader » + tagline,
     // fond sombre) servie par la route dynamique `/api/og/brand`. Les pages `/read` et `/strong`
     // surchargent `openGraph`/`images` dans leur propre `generateMetadata` ; les pages qui ne le
@@ -114,6 +120,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                   <CommandPalette />
                   {/* Sync du favicon avec la préférence `appIcon` (spec 32 §5.5). */}
                   <FaviconSync />
+                  {/* Petit message de fin d'action (copié, note enregistrée…), en haut de l'écran. */}
+                  <ToastHost />
                 </AccountProvider>
               </StoreHydrationProvider>
             </QueryProvider>

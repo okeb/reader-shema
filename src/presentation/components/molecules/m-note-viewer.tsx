@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
-import { cn } from '@/lib/utils';
+import { DockPanel } from '@/src/presentation/components/molecules/m-dock-panel';
 import type { Note, VerseRef } from '@/src/domain/entities';
 
 export interface NoteViewerProps {
@@ -25,6 +25,11 @@ export interface NoteViewerProps {
   selectionVerses?: VerseRef[];
 }
 
+/**
+ * Notes d'un verset ou d'une sélection, au style du dock (`DockPanel`). Plusieurs notes : la
+ * liste, puis le détail d'une note (retour à la liste) ; une seule : son détail. Le détail montre
+ * le passage, la note et « Modifier ». Avec `onCreate`, « Nouvelle note » est proposé.
+ */
 export function NoteViewer({
   open,
   anchorVerse,
@@ -38,241 +43,95 @@ export function NoteViewer({
   selectionVerses,
 }: NoteViewerProps) {
   const [selectedId, setSelectedId] = useState<string | null>(activeNoteId);
-  const [view, setView] = useState<'index' | 'detail'>(
-    forceIndex || notes.length > 1 ? 'index' : 'detail',
-  );
+  const hasIndex = forceIndex || notes.length > 1;
+  const [view, setView] = useState<'index' | 'detail'>(hasIndex && !activeNoteId ? 'index' : 'detail');
 
   if (!open) return null;
-  // 0 note + pas de création → rien (comportement spec 24, flux marge).
   if (notes.length === 0 && !onCreate) return null;
 
-  // Titre du header : références de la sélection jointes par « · », sinon l'ancre.
   const headerTitle =
     selectionVerses && selectionVerses.length > 0
       ? selectionVerses.map((v) => v.reference).join(' · ')
       : anchorVerse?.reference ?? 'Note';
+  const active = notes.find((n) => n.id === selectedId) ?? notes[0];
+  const showIndex = hasIndex && (view === 'index' || !active);
+  const countLabel = `${notes.length} note${notes.length > 1 ? 's' : ''}`;
 
-  const closeButton = (
+  const newBtn = onCreate && (
     <button
       type="button"
-      onClick={onClose}
-      title="Fermer (Échap)"
-      aria-label="Fermer la note"
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
+      onClick={onCreate}
+      className="flex h-11 items-center gap-1.5 rounded-full bg-foreground/[0.08] px-4 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
     >
-      <Icon icon="ph:x" className="h-4 w-4" />
+      <Icon icon="hugeicons:add-01" aria-hidden className="h-4 w-4" />
+      Nouvelle note
     </button>
   );
 
-  // --- État vide (0 note liée, flux sélection) -------------------------------
-  if (notes.length === 0) {
-    const plural = selectionCount >= 2;
-    return (
-      <div
-        className="fixed inset-0 z-[60] flex flex-col bg-background"
-        role="dialog"
-        aria-label={`Notes de la sélection — ${anchorVerse?.reference ?? ''}`}
-      >
-        <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
-          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{headerTitle}</h2>
-          {closeButton}
-        </div>
-        <div className="flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
-          <p className="text-sm text-muted-foreground">
-            {plural
-              ? 'Aucune note n’est associée à ces versets.'
-              : 'Aucune note n’est associée à ce verset.'}
-          </p>
-          <button
-            type="button"
-            onClick={onCreate}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <Icon icon="ph:plus" className="h-4 w-4" />
-            Créer une note
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const active = notes.find((n) => n.id === selectedId) ?? notes[0];
-
-  // --- Flux marge (spec 24) : liste + détail inline, inchangé ----------------
-  if (!forceIndex) {
-    const multiple = notes.length > 1;
-    return (
-      <div
-        className="fixed inset-0 z-[60] flex flex-col bg-background"
-        role="dialog"
-        aria-label={`Note — ${headerTitle}`}
-      >
-        <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-sm font-semibold">
-              {multiple ? `Notes sur ${headerTitle}` : headerTitle}
-            </h2>
-            {active && (
-              <p className="text-[11px] text-muted-foreground">
-                {active.verses.map((v) => v.reference).join(' · ')}
-              </p>
-            )}
-          </div>
-          {closeButton}
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 py-4">
-          {multiple && (
-            <div className="mb-4">
-              <ul className="space-y-1.5">
-                {notes.map((n) => {
-                  const isActive = n.id === (selectedId ?? activeNoteId);
-                  return (
-                    <li key={n.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(n.id)}
-                        className={cn(
-                          'flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent/60',
-                          isActive && 'bg-accent/60',
-                        )}
-                      >
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {n.verses.map((v) => v.reference).join(' · ')}
-                        </span>
-                        <span className="line-clamp-2 text-[13px] leading-snug text-foreground/85">
-                          {n.text || (
-                            <span className="italic text-muted-foreground/50">Note vide</span>
-                          )}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-
-          {active && (
-            <div>
-              {active.verses[0]?.text && (
-                <p className="mb-3 text-[13px] italic leading-relaxed text-muted-foreground/70">
-                  {active.verses[0].text}
-                </p>
-              )}
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                {active.text || <span className="italic text-muted-foreground/50">Note vide</span>}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-input/60 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => onEdit(active.id)}
-            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Modifier
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // --- Flux sélection (forceIndex) : index / détail basculable ----------------
-  const showIndex = view === 'index';
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex flex-col bg-background"
-      role="dialog"
-      aria-label={`Notes de la sélection — ${anchorVerse?.reference ?? ''}`}
-    >
-      <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-        {showIndex ? (
-          <Icon icon="hugeicons:notebook-pen" className="h-5 w-5 shrink-0 text-primary" />
+    <DockPanel
+      open={open}
+      title={headerTitle}
+      ariaLabel={forceIndex ? `Notes de la sélection — ${anchorVerse?.reference ?? ''}` : `Note — ${headerTitle}`}
+      subtitle={notes.length === 0 ? (selectionCount > 1 ? 'Aucune note sur ces versets' : 'Aucune note sur ce verset') : countLabel}
+      onClose={onClose}
+      closeLabel="Fermer la note"
+      onBack={!showIndex && hasIndex ? () => setView('index') : undefined}
+      backLabel="Retour à la liste"
+      footer={
+        showIndex ? (
+          newBtn
         ) : (
-          <button
-            type="button"
-            onClick={() => setView('index')}
-            title="Retour à la liste"
-            aria-label="Retour à la liste"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
-          >
-            <Icon icon="ph:arrow-left" className="h-4 w-4" />
-          </button>
-        )}
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{headerTitle}</h2>
-        {closeButton}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-        {showIndex ? (
-          <div>
-            {onCreate && (
+          <>
+            {newBtn}
+            <button
+              type="button"
+              onClick={() => onEdit(active.id)}
+              className="ml-auto h-11 rounded-full bg-primary px-5 font-sans text-[14px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Modifier
+            </button>
+          </>
+        )
+      }
+    >
+      {showIndex ? (
+        <ul className="flex flex-col gap-1 pb-1">
+          {notes.map((n) => (
+            <li key={n.id}>
               <button
                 type="button"
-                onClick={onCreate}
-                className="mb-4 flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-input/60 px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent/60"
+                onClick={() => {
+                  setSelectedId(n.id);
+                  setView('detail');
+                }}
+                className="flex min-h-11 w-full flex-col gap-0.5 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-primary/10"
               >
-                <Icon icon="ph:plus" className="h-4 w-4 text-primary" />
-                Créer une nouvelle note
+                <span className="font-sans text-[12px] font-semibold text-primary">{n.verses.map((v) => v.reference).join(' · ')}</span>
+                <span className="line-clamp-2 font-sans text-[14px] leading-snug text-foreground">
+                  {n.text || <span className="italic text-muted-foreground">Note vide</span>}
+                </span>
               </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        active && (
+          <div className="pb-1">
+            {active.verses.length > 1 && (
+              <p className="mb-1 font-sans text-[12px] font-semibold text-primary">{active.verses.map((v) => v.reference).join(' · ')}</p>
             )}
-            <ul className="space-y-1.5">
-              {notes.map((n) => (
-                <li key={n.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedId(n.id);
-                      setView('detail');
-                    }}
-                    className="flex min-h-[44px] w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-accent/60"
-                  >
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      {n.verses.map((v) => v.reference).join(' · ')}
-                    </span>
-                    <span className="line-clamp-2 text-[13px] leading-snug text-foreground/85">
-                      {n.text || (
-                        <span className="italic text-muted-foreground/50">Note vide</span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div>
             {active.verses[0]?.text && (
-              <p className="mb-3 text-[13px] italic leading-relaxed text-muted-foreground/70">
-                {active.verses[0].text}
+              <p className="mb-3 line-clamp-4 font-reader text-[14px] leading-[1.55] text-muted-foreground">
+                {active.verses.map((v) => v.text).filter(Boolean).join(' ')}
               </p>
             )}
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-              {active.text || <span className="italic text-muted-foreground/50">Note vide</span>}
+            <p className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-foreground">
+              {active.text || <span className="italic text-muted-foreground">Note vide</span>}
             </p>
           </div>
-        )}
-      </div>
-
-      {!showIndex && (
-        <div className="flex items-center justify-end gap-2 border-t border-input/60 px-4 py-3">
-          <button
-            type="button"
-            onClick={() => onEdit(active.id)}
-            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Modifier
-          </button>
-        </div>
+        )
       )}
-    </div>
+    </DockPanel>
   );
 }
-
-export default NoteViewer;

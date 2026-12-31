@@ -47,6 +47,6 @@ export const config = {
   // exclusion, next-intl réécrirait `/brand-icon` → `/${locale}/brand-icon` (307), qui 404 car
   // aucune route n'existe sous `[locale]/brand-icon` — le favicon ne s'affichait plus.
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|data|brand-icon|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map|xml)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt|data|brand-icon|.*\\.(?:js|css|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map|xml|webmanifest)$).*)',
   ],
 };

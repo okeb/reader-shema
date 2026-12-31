@@ -18,7 +18,7 @@ function first(v: string | string[] | undefined): string | undefined {
 
 /**
  * Page serveur du lecteur. Parse les searchParams (`livre`, `chap`, `refs`, `v`, `version`,
- * `signets`) et passe le résultat au template client `<TReader>`. La présence de `refs` déclenche
+ * `signets`, `carnet`) et passe le résultat au template client `<TReader>`. La présence de `refs` déclenche
  * le mode "références" (cartes) ; sinon mode "lecture" (chapitre continu).
  *
  * Cf. spec 04 — URL & partage, spec 14 — version non persistée via `?version=`.
@@ -45,11 +45,13 @@ export default async function ReadPage({ params, searchParams }: Props) {
 
   const v = first(sp.v);
   const signets = first(sp.signets);
+  const carnet = first(sp.carnet);
   const version = first(sp.version);
 
   const explicitTarget = Boolean(livre || chapRaw || refsRaw || v);
   const initialVersionId = version && isSelectableId(version) ? version : undefined;
-  const openBookmarksOnMount = signets === '1';
+  // `?carnet=` (onglet ou id d'étude) ouvre le carnet ; l'ancien `?signets=1` y mène aussi (spec 48).
+  const openCarnetOnMount = carnet || (signets === '1' ? 'etudes' : undefined);
 
   return (
     <TReader
@@ -60,7 +62,7 @@ export default async function ReadPage({ params, searchParams }: Props) {
       highlight={v}
       explicitTarget={explicitTarget}
       initialVersionId={initialVersionId}
-      openBookmarksOnMount={openBookmarksOnMount}
+      openCarnetOnMount={openCarnetOnMount}
     />
   );
 }

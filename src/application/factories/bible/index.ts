@@ -8,6 +8,7 @@ import {
   GetBookInfoQuery,
   GetTextRevisionsQuery,
   GetTextRevisionBookQuery,
+  SearchVersesQuery,
 } from '@/src/application/queries/bible/queries';
 
 /**
@@ -37,3 +38,6 @@ export const createGetTextRevisionsQuery = (version: string) => new GetTextRevis
 
 export const createGetTextRevisionBookQuery = (version: string, date: string, osis: string) =>
   new GetTextRevisionBookQuery(version, date, osis);
+
+export const createSearchVersesQuery = (version: string, text: string, limit = 50) =>
+  new SearchVersesQuery(version, text, limit);

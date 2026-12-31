@@ -130,8 +130,11 @@ export const INFO_LINKS = [
  */
 export const STORAGE_KEYS: { key: string; label: string }[] = [
   { key: "bymFavorites", label: "Versets favoris (sync)" },
-  { key: "bymBookmarkGroups / bymBookmarks", label: "Signets et groupes de signets (sync)" },
+  { key: "bymStudies", label: "Études : versets rangés par sujet, dont les favoris (sync)" },
+  { key: "bymBookmarkGroups / bymBookmarks", label: "Signets et groupes de signets, avant leur reprise en études (sync)" },
   { key: "bymHighlights / bymNotes", label: "Surlignages et notes personnelles (sync)" },
+  { key: "bym:presenter", label: "Taille du texte en mode Présenter" },
+  { key: "bym:audio", label: "Lecture audio : enchaîner ou non le chapitre suivant" },
   { key: "bym:version / bym:compare-version", label: "Version de lecture active et comparaison" },
   { key: "reader-preferences", label: "Réglages de lecture (police, taille, thème, disposition) (sync opt-in)" },
   { key: "reading-position", label: "Dernière position de lecture, reprise (sync)" },

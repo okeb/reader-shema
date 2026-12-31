@@ -9,9 +9,155 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
+
 ### Modifié
 
 - **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
+- **Fin de chapitre** : deux tuiles côte à côte remplacent la grande carte orange : « Précédent » à gauche, « Suivant » à droite avec l'intertitre du chapitre.
+- **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.
+
+### Corrigé
+
+- **Défilement** : la page ne reste plus bloquée après avoir ouvert puis fermé certains menus.
+
+## [0.19.1] : 2026-12-31
+
+### Modifié
+
+- **Doodles** : le dessin a désormais la taille du logo et ne déborde plus ; le point de couleur sur le logo est retiré.
+
+## [0.19.0] : 2026-12-31
+
+### Ajouté
+
+- **Études** : dans « Modifier », choisis une icône pour ton étude parmi des suggestions, ou cherche-la dans toute la collection d'icônes ; elle remplace la pastille de couleur dans les listes.
+
+### Modifié
+
+- **Carnet** : chaque bouton a son icône à côté du libellé (Études, Surlignés, Notes, Créer, Modifier, Supprimer).
+- **Carnet** : Études, Surlignés et Notes deviennent de vrais onglets ; le contenu glisse depuis la gauche ou la droite selon l'onglet choisi.
+- **Listes vides** : le carnet, l'historique et le choix d'étude montrent une icône, un titre et le geste à faire.
+- **Barre du haut** : elle est collée tout en haut de l'écran, sans marge au-dessus.
+
+## [0.18.2] : 2026-12-31
+
+### Modifié
+
+- **Menus** : le titre et la croix restent en haut de chaque feuille ; seul le contenu défile dessous.
+
+## [0.18.1] : 2026-12-31
+
+### Corrigé
+
+- **Doodle sur iPhone** : le doodle reprend sa place en haut à gauche, au lieu de s'afficher au milieu de la barre.
+
+## [0.18.0] : 2026-12-31
+
+### Modifié
+
+- **Doodles** : comme sur Google ou YouTube, le doodle joue quelques secondes puis laisse la place au logo, qui reste ; il revient à l'arrivée sur l'accueil et à chaque chapitre. Un point de couleur sur le logo rappelle l'occasion. Toucher le doodle ou ce point ouvre une feuille avec le dessin en grand, son explication, les versets à lire et un lien « En savoir plus » vers Wikipédia. La ménorah est un peu plus petite.
+- **Comparer** : une ligne par version, avec sa pastille ; les mots qui changent par rapport à ta version sont surlignés.
+- **Passages liés** : chaque passage tient en deux lignes ; touche-le pour l'ouvrir.
+- **Barre du haut** : quand tu fais défiler, un voile discret passe derrière elle pour que le texte ne se mélange plus aux boutons.
+- **Blocs** : les menus et les feuilles n'ont plus de bordure.
+
+## [0.17.1] : 2026-12-31
+
+### Corrigé
+
+- **Doodle de Hanoukka** : la ménorah remplace le logo chaque année, du 25 décembre au 1er janvier.
+
+## [0.17.0] : 2026-12-31
+
+### Ajouté
+
+- **Lecture audio** : pendant l'écoute, un petit lecteur flotte au-dessus du dock pour mettre en pause, reprendre ou arrêter. Choisis d'enchaîner le chapitre suivant ou de t'arrêter à la fin du chapitre ; ton choix est gardé.
+- **Écran d'accueil du téléphone** : quand tu ajoutes le site à l'écran d'accueil sur iPhone ou Android, il apparaît avec le logo doré et le nom « ShemaBible ».
+
+## [0.16.0] : 2026-12-31
+
+### Ajouté
+
+- **Présenter** : depuis une étude, « Présenter » l'affiche en plein écran, un verset à la fois en très grand, ta note dessous. Avance avec les flèches, d'un geste ou au clavier ; masque les notes pour montrer l'écran ; règle la taille du texte. L'écran ne se met pas en veille.
+- **Études** : une étude s'ouvre maintenant pour être relue au calme, chaque verset en entier avec sa note. « + Verset » cherche un passage ou un mot et l'ajoute ; « Copier toute l'étude » copie les versets et les notes. « Modifier » permet de renommer, de changer l'ordre et de retirer un verset, avec « Annuler » si tu te trompes.
+
+### Modifié
+
+- **Notes** : la fenêtre de note prend le style du reste de l'app et s'ouvre en haut de l'écran, au-dessus du clavier. « Noter » sur un verset sans note ouvre tout de suite la page d'écriture.
+- **Menus** : les textes des nouveaux menus (recherche, carnet, panneau du verset, passages liés) sont plus petits, à l'échelle du reste de l'app.
+
+## [0.15.0] : 2026-12-31
+
+### Ajouté
+
+- **Recherche par mot** : tape un mot, « paralytique » ou « péchés », pour trouver les versets qui le contiennent dans la version que tu lis, sans souci des accents ni des majuscules. Le mot est surligné dans chaque verset ; touche-le pour l'ouvrir. Une référence comme « Mc 1:7 » marche toujours, même sans connexion.
+
+### Modifié
+
+- **Rechercher** : un nouveau panneau, avec tes passages lus récemment et quelques idées à essayer.
+
+- **Panneau du verset sur téléphone** : de grandes tuiles pour Grec, Comparer et Renvois, quatre feutres clairs (jaune, vert, bleu, rose) et les boutons Noter et Étude bien visibles. Un verset surligné dans une ancienne couleur garde sa pastille, pour retirer le surlignage.
+- **Passages liés** : les renvois d'un verset s'ouvrent dans une feuille, chaque passage en toutes lettres dans la police de lecture.
+
+## [0.14.0] : 2026-12-31
+
+### Ajouté
+
+- **Accueil au retour sur téléphone** : reprends au verset où tu t'étais arrêté, retrouve ton étude en cours et un verset que tu avais surligné, puis tes passages lus récemment.
+- **Comparer un verset** : touche un verset, puis « Comparer », pour le lire dans chaque version, les mots qui diffèrent soulignés.
+- **Mon carnet** : un seul endroit pour tes études, tes versets surlignés et tes notes, sur téléphone comme sur ordinateur. Ouvre une étude pour remettre ses versets dans l'ordre de ton choix.
+- **Études** : range un verset dans une ou plusieurs études avec « Étude », ou crée-en une sur place. Tes signets et tes favoris y sont repris automatiquement, sans rien perdre.
+
+### Modifié
+
+- **Panneau du verset** : toucher un verset ouvre trois groupes, Comprendre (Grec ou Hébreu, Comparer, Renvois), Surligner (six couleurs, sans détour) et Garder (Noter, Étude). Sur ordinateur, la barre flottante reprend les mêmes groupes. « Noter » n'apparaît que pour des versets qui se suivent.
+- **Signets, notes et favoris** : leurs panneaux laissent place au carnet. Rien n'est perdu : tes signets et tes favoris y deviennent des études.
+- **Audio d'un verset** : par défaut, le bouton n'apparaît que sur le verset touché.
+- **Dock sur téléphone** : il prend la forme d'une pilule, et Carnet et Texte s'éclairent en rond au survol.
+
+## [0.13.4] : 2026-12-31
+
+### Modifié
+
+- **Dock** : il n'a plus de bordure.
+- **Choix de la version** : chaque Bible se présente par sa couverture, son traducteur, son édition et ses droits, au lieu d'un début de verset. Segond 1910 et Darby 1885 ont désormais leur couverture, tirée de leur page de titre d'origine.
+- **Réglages du texte sur téléphone** : « Texte et affichage » prend l'apparence du dock, comme le choix de la version. Les réglages sont rangés en sections repliables : polices, espacement du texte, couleur, logo, repères dans le texte et lecture. Un petit schéma montre l'effet de chaque choix : thème, interligne, largeur, fond, disposition, colonnes et repères. Le dock s'efface pendant les réglages et revient après la fermeture.
+
+## [0.13.3] : 2026-12-31
+
+### Modifié
+
+- **Choix de la version sur téléphone** : la feuille « Version » prend l'apparence du dock, qui s'efface le temps du choix. Chaque Bible affiche sa couverture à côté de son verset, et les versions sont mieux espacées. Un trait sépare la liste de la comparaison.
+
+## [0.13.2] : 2026-12-31
+
+### Modifié
+
+- **Dock sur téléphone** : « Rechercher » et les flèches du chapitre précédent et suivant sont de nouveau réunis dans une même pastille au centre, les flèches à l'intérieur, comme dans l'ancien choix du chapitre. La loupe et le mot « Rechercher » sont côte à côte. Au survol, tous les boutons du dock prennent le même fond orange léger.
+
+## [0.13.1] : 2026-12-31
+
+### Modifié
+
+- **Dock sur téléphone** : il prend l'apparence de la barre qui s'ouvre quand tu touches un verset. Même fond sombre, mêmes coins arrondis, mêmes icônes avec leur nom dessous : Carnet, Précédent, Rechercher, Suivant et Texte. Le menu du Carnet ressemble à celui de « Plus ».
+- **En-tête du chapitre** : il retrouve sa présentation d'avant, sans le grand numéro.
+- **Version en haut à droite** : la pastille a la même hauteur et la même taille de texte que le choix du livre au centre.
+
+## [0.13.0] : 2026-12-31
+
+### Ajouté
+
+- **Lire la suite** : sur téléphone, sous le dernier verset, une carte propose le chapitre suivant avec son premier intertitre, ou le livre suivant au dernier chapitre. Un lien ramène au chapitre précédent. La flèche › du dock s'allume en fin de lecture, et un balayage horizontal sur le texte change de chapitre, sans gêner le geste retour du téléphone. Le nouveau chapitre s'ouvre en haut de page.
+- **Première visite sur téléphone** : l'accueil montre un texte plutôt qu'un logo. « Qu'avez-vous envie de lire ? » propose un début de récit, une prière ou une parole de sagesse, affichés en grand ; « Lire » ouvre le chapitre sur ce verset. Tu peux aussi chercher un passage, choisir un chapitre, ou découvrir pourquoi deux Bibles ne disent pas le même mot. Cet accueil laisse la place à l'accueil habituel dès ta première lecture.
+
+### Modifié
+
+- **Barre du haut sur téléphone** : la version lue s'affiche en haut à droite. La toucher ouvre le choix de la version, qui montre le même verset dans chaque traduction, et la comparaison. Le numéro du chapitre s'affiche en grand à côté du titre.
+- **Réglages sur téléphone** : la roue et « Aa » ne font plus qu'un. « Aa » ouvre « Texte et affichage », une feuille qui monte du bas sans assombrir le texte, pour voir l'effet en direct. La taille du texte et le thème sont visibles d'emblée, tous les autres réglages restent sous « Plus de réglages ».
+- **Dock sur téléphone** : trois zones sous le pouce. « Carnet » à gauche réunit signets, notes, favoris et historique ; « Rechercher » au centre, entre les flèches du chapitre précédent et suivant ; « Aa Texte » à droite. Le dock s'efface quand tu descends dans le texte et revient dès que tu remontes, ou en fin de chapitre.
 
 ### Corrigé
 
