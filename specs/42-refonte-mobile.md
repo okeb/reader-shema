@@ -1,6 +1,6 @@
 # Spec 42 — Refonte de l'expérience mobile : vue d'ensemble
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : L · **Dépendances** : lot 0 (correctif, [PR #1](https://github.com/okeb/reader-shema/pull/1))
+> **Statut** : En cours (lots 0 à 4 livrés) · **Priorité** : 🔴 Haute · **Effort** : L · **Dépendances** : lot 0 (correctif, [PR #1](https://github.com/okeb/reader-shema/pull/1))
 
 ## 1. Objectif
 
@@ -35,13 +35,17 @@ Cette spec donne le cadre et l'ordre. Chaque modification a sa propre spec.
 | 2. Marquer et retrouver | [M5](47-mobile-panneau-verset.md) panneau du verset, [M6](48-mobile-carnet.md) carnet, [M10](52-mobile-accueil.md) accueil au retour, reprise des données | Un seul endroit pour tout ce qu’il garde |
 | 3. Chercher | [M4](46-mobile-recherche-par-mot.md) recherche par mot | Il trouve un verset sans connaître sa référence |
 | 4. Étudier et prêcher | [M7](49-mobile-etude.md) étude, [M8](50-mobile-presenter.md) présenter | Il prépare puis présente un message |
-| 5. Découvrir | [M11](53-mobile-infos-chapitre.md) infos du livre et du chapitre, [M12](54-mobile-question-a-reperer.md) question à repérer, [M13](55-mobile-mots-origine.md) mots d’origine sous le texte | Il voit qui parle, où, et lit avec une question en tête |
+| 5. Découvrir | [M11](53-mobile-infos-chapitre.md) infos du livre et du chapitre, [M12](54-mobile-question-a-reperer.md) question à repérer | Il voit qui parle, où, et lit avec une question en tête |
+| 6. Choisir un passage | Sélecteur de livre, de chapitre et de verset au téléphone (spec à écrire après validation du prototype) | Il va droit au verset, sans petite fenêtre |
+| 7. Mots d’origine | [M13](55-mobile-mots-origine.md) le grec et l’hébreu sous le texte | Il voit quel mot d’origine correspond à chaque mot |
+
+**Où en est-on (0.19.1, 31 décembre 2026) :** les lots 0 à 4 sont livrés. Restent les lots 5, 6 et 7. Le lot 7 peut passer avant le 5 : ses données existent déjà dans l’API, alors que M11 demande un travail éditorial chapitre par chapitre.
 
 Les schémas montrent la disposition, pas les proportions. L’existant est décrit d’après le code : `reader-shema` (67140cc) et `shema-api` (49f3b3e).
 
 ## 4. Lot 0 : des données perdues au rechargement
 
-> **Correctif proposé** dans la [PR #1](https://github.com/okeb/reader-shema/pull/1), à fusionner avant le lot 1.
+> **Livré** par la [PR #1](https://github.com/okeb/reader-shema/pull/1).
 
 Les favoris, la position de lecture et l'historique étaient enregistrés mais jamais relus. Après un rechargement, le lecteur sans compte ne les retrouvait plus. C'est pour cela que l'accueil proposait toujours Jean 1.
 

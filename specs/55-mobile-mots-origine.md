@@ -2,7 +2,7 @@
 
 > **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : L · **Dépendances** : specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md)
 >
-> Modification **M13** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
+> Modification **M13**, **lot 7** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
 ## 1. Objectif
 
@@ -79,10 +79,21 @@ FICHE DU MOT
 - Sur Marc 1 à 3 et Genèse 2, 26 mots sur 1 546 restent sans forme exacte. Ils montrent celle du dictionnaire.
 - Toucher un mot ouvre sa fiche ; toucher le numéro du verset sélectionne le verset.
 
+**Partir de la version 0.19.1**
+
+- Le bouton « Grec » ou « Hébreu » existe déjà dans le panneau du verset (`m-verse-actions.tsx`). Il ouvre encore le panneau Strong séparé (`m-strong-panel.tsx`) : le brancher sur l’affichage sous le texte.
+- Les trois cases vont dans la feuille « Texte » (`o-text-settings-sheet.tsx`).
+- La fiche du mot reprend la surface du dock (`SELECTION_SURFACE`), et le dock s’efface pendant qu’elle est ouverte, comme pour le choix de la version ([spec 57](57-mobile-choix-version.md)).
+- Le réglage `strongOriginalText` devient inutile dans le nouvel affichage : le retirer seulement si l’ordinateur ne s’en sert plus.
+- Sur ordinateur, le panneau actuel reste en place pour cette itération.
+
 ## 5. Fichiers à modifier
 
 - `src/presentation/components/molecules/m-strong-verse.tsx`
 - `src/presentation/components/molecules/m-strong-panel.tsx`
+- `src/presentation/components/molecules/m-verse-actions.tsx`
+- `src/presentation/components/organisms/o-text-settings-sheet.tsx`
+- `src/presentation/components/templates/t-reader.tsx`
 - `src/presentation/components/organisms/o-reader-content.tsx`
 - `src/presentation/hooks/use-strongs-for-verses.ts`
 - `src/presentation/stores/reader-preferences.store.ts`
@@ -92,6 +103,9 @@ FICHE DU MOT
 - [ ] Aucune case cochée au départ dans « Sous chaque mot du texte » ; les trois se combinent
 - [ ] En Marc 2:5, « tes » montre σου, et non σοι
 - [ ] Cocher une case ne fait pas perdre le verset en cours de lecture
+- [ ] La fiche du mot remplace le dock ; il revient à la fermeture
+- [ ] Lancer l’écoute ou présenter une étude avec les mots d’origine affichés ne casse rien
+- [ ] Sur ordinateur, le panneau Strong actuel fonctionne comme avant
 
 ## 7. Questions ouvertes
 
