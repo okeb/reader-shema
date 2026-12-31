@@ -3,6 +3,7 @@
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { useChapter } from '@/src/presentation/hooks/use-chapter';
+import { useAtPageEnd } from '@/src/presentation/hooks/use-hide-on-scroll';
 import { getBookById } from '@/src/shared/constants/bible-books';
 import type { ChapterRef } from '@/src/presentation/lib/reader-helpers';
 
@@ -18,8 +19,9 @@ interface NextChapterCardProps {
 /**
  * Fin de chapitre sur téléphone (spec 45) : la suite s'offre sous le dernier verset, sans remonter
  * chercher les flèches. Deux tuiles côte à côte (proposition C, choisie par l'utilisateur le
- * 2026-12-31) : « Précédent » à gauche, un tiers de la largeur ; « Suivant · Marc 3 » à droite, deux
- * tiers, teintée d'orange, avec le premier intertitre du chapitre en serif. Seule, une tuile prend
+ * 2026-12-31) : « Précédent » à gauche, un tiers de la largeur ; « Suivant » au-dessus de « Marc 3 » à
+ * droite, deux tiers, même style que « Précédent », avec l'intertitre du chapitre dessous. Comme le
+ * bouton « Next » d'une documentation, elle passe en orange vif au toucher et tout en bas de la page. Seule, une tuile prend
  * toute la largeur (Genèse 1, dernier chapitre de la Bible).
  *
  * Le chapitre suivant est chargé ici (cache partagé avec le lecteur) : il est déjà prêt au toucher.
@@ -31,6 +33,8 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
   const prevBook = prev ? getBookById(prev.bookId) : undefined;
   const newBook = next != null && next.bookId !== bookId;
 
+  // Tout en bas de la page, la tuile « Suivant » s'allume en orange vif.
+  const lit = useAtPageEnd();
   const prevLabel = prev ? `${prevBook?.name ?? prev.bookId} ${prev.chapter}` : '';
   const nextLabel = next ? `${nextBook?.name ?? next.bookId} ${next.chapter}` : '';
 
@@ -59,18 +63,43 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
           onClick={() => onGo(next)}
           aria-label={`Chapitre suivant : ${nextLabel}${heading ? `, ${heading}` : ''}`}
           className={cn(
-            'flex min-h-[108px] flex-col justify-between gap-2.5 rounded-[18px] bg-primary/[0.14] px-4 py-3.5 text-left transition-colors hover:bg-primary/20 active:bg-primary/20',
+            'group flex min-h-[108px] flex-col justify-between gap-2.5 rounded-[18px] px-4 py-3.5 text-right transition-colors duration-300',
+            // Comme le bouton « Next » d'une documentation : neutre comme « Précédent », orange vif
+            // au toucher et quand on arrive tout en bas de la page.
+            lit
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-foreground/[0.05] hover:bg-foreground/[0.08] active:bg-primary active:text-primary-foreground',
             prev ? 'col-span-2' : 'col-span-3',
           )}
         >
-          <span className="flex items-center justify-between gap-2">
-            <span className="font-sans text-[12px] font-semibold text-primary">
-              {newBook ? 'Livre suivant' : 'Suivant'} · {nextLabel}
+          <Icon
+            icon="hugeicons:arrow-right-02"
+            aria-hidden
+            className={cn(
+              'h-[18px] w-[18px] self-end transition-colors',
+              lit ? 'text-primary-foreground' : 'text-muted-foreground group-active:text-primary-foreground',
+            )}
+          />
+          <span className="flex flex-col gap-0.5">
+            <span
+              className={cn(
+                'font-sans text-[12px] transition-colors',
+                lit ? 'text-primary-foreground/80' : 'text-muted-foreground group-active:text-primary-foreground/80',
+              )}
+            >
+              {newBook ? 'Livre suivant' : 'Suivant'}
             </span>
-            <Icon icon="hugeicons:arrow-right-02" aria-hidden className="h-[18px] w-[18px] shrink-0 text-primary" />
-          </span>
-          <span className="font-serif text-[16px] font-semibold leading-snug text-foreground">
-            {heading ?? `Chapitre ${next.chapter}`}
+            <span className="font-sans text-[15px] font-semibold">{nextLabel}</span>
+            {heading && (
+              <span
+                className={cn(
+                  'line-clamp-2 font-sans text-[13px] leading-snug transition-colors',
+                  lit ? 'text-primary-foreground/85' : 'text-muted-foreground group-active:text-primary-foreground/85',
+                )}
+              >
+                {heading}
+              </span>
+            )}
           </span>
         </button>
       )}
