@@ -782,7 +782,7 @@ export function TReader({
       verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setCompareOpen(true)) : undefined,
     onCrossRefs:
       selectionRefs.length > 0 && firstSelected?.verse != null
-        ? () => openRefsForVerse(firstSelected.verse!)
+        ? () => openAfterDock(() => openRefsForVerse(firstSelected.verse!))
         : undefined,
     // Surligner : la couleur choisie surligne puis ferme le panneau (la surbrillance de la
     // sélection masquerait le feutre) ; la couleur déjà active retire le surlignage.
@@ -1094,6 +1094,7 @@ export function TReader({
         version={primaryId}
         onNavigate={goToCrossRef}
         onClose={() => setRefsTarget(null)}
+        onExited={() => dockAway(false)}
       />
 
       {/* Panneau du verset (spec 47) : Comparer et Étude. */}
