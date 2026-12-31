@@ -73,7 +73,12 @@ export async function generateMetadata({
     // différent parmi les 5 déclinaisons colorées (or, laine, pelouse, plume, sable) à chaque
     // requête navigateur (`Cache-Control: no-store`). Cf. `app/brand-icon/route.ts`. L'icône
     // d'accueil (`o-home.tsx`) suit le même tirage côté client.
-    icons: { icon: '/brand-icon' },
+    // Écran d'accueil iOS : icône dorée sur fond sombre (iOS noircit la transparence) et nom
+    // « ShemaBible ». Android lit le nom et les icônes dans `app/manifest.ts`.
+    icons: { icon: '/brand-icon', apple: '/icons/apple-touch-icon.png' },
+    applicationName: 'ShemaBible',
+    appleWebApp: { title: 'ShemaBible' },
+    manifest: '/manifest.webmanifest',
     // OG **par défaut** (spec 35) : carte de marque (logo aléatoire + « Shema Reader » + tagline,
     // fond sombre) servie par la route dynamique `/api/og/brand`. Les pages `/read` et `/strong`
     // surchargent `openGraph`/`images` dans leur propre `generateMetadata` ; les pages qui ne le

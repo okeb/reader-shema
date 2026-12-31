@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Écran d'accueil du téléphone** : quand tu ajoutes le site à l'écran d'accueil sur iPhone ou Android, il apparaît avec le logo doré et le nom « ShemaBible ».
+
 ## [0.16.0] : 2026-12-31
 
 ### Ajouté
