@@ -37,6 +37,7 @@ import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
 import {
+  firstVisibleVerse,
   nextChapterOf,
   prevChapterOf,
   type ChapterRef,
@@ -110,7 +111,7 @@ export function TReader({
 
   const prefs = useReaderPreferences();
   const { primary, primaryId, compare, hydrated: versionHydrated, setPrimary } = useActiveVersion();
-  const { position, hydrated: posHydrated, save } = useReadingPosition();
+  const { position, hydrated: posHydrated, save, saveVerse } = useReadingPosition();
   const { history, push, remove: removeHistoryEntry, clear: clearHistory } = useNavigationHistory();
   const favorites = useFavorites();
   const bookmarks = useBookmarks();
@@ -396,6 +397,32 @@ export function TReader({
       url: `/read?livre=${bookId}&chap=${chapter}`,
     });
   }, [mode, verses, bookId, chapter, primaryId, locale, save, push]);
+
+  // Verset lu (spec 56) : le premier verset visible, noté au fil du défilement, pour que
+  // « Reprendre » rouvre le chapitre à cet endroit, avec l'intertitre de sa section.
+  useEffect(() => {
+    if (mode !== 'read' || !verses || verses.length === 0) return;
+    let timer: number | undefined;
+    const note = () => {
+      timer = undefined;
+      const n = firstVisibleVerse();
+      if (n == null) return;
+      let heading: string | undefined;
+      for (const v of verses) {
+        if (v.number > n) break;
+        if (v.titre) heading = v.titre;
+      }
+      saveVerse(bookId, chapter, n, heading);
+    };
+    const onScroll = () => {
+      if (timer === undefined) timer = window.setTimeout(note, 600);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [mode, verses, bookId, chapter, saveVerse]);
 
   // Vide la sélection quand on change de passage.
   useEffect(() => {

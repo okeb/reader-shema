@@ -48,13 +48,17 @@ export function DockCarnet({
   ];
 
   return (
-    <span ref={anchorRef} className="relative flex min-w-0 flex-1">
+    <span ref={anchorRef} className="relative flex flex-none">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={cn(DOCK_ACTION_BTN, 'hover:bg-primary/10', (open || anyPanelOpen) && 'text-primary')}
+        className={cn(
+          DOCK_ACTION_BTN,
+          'w-14 flex-none rounded-full hover:bg-primary/10',
+          (open || anyPanelOpen) && 'text-primary',
+        )}
       >
         <Icon icon="hugeicons:notebook-02" aria-hidden className={DOCK_ACTION_ICON} />
         <span className={DOCK_ACTION_LABEL}>Carnet</span>

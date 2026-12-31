@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Dock sur téléphone** : il prend la forme d'une pilule, et Carnet et Texte s'éclairent en rond au survol.
+
 ## [0.13.4] : 2026-12-31
 
 ### Modifié

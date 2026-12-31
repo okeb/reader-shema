@@ -98,5 +98,5 @@ Les outils se rangent selon la question du lecteur, et aucun n’est caché derr
 
 ## 7. Questions ouvertes
 
-- **Surlignages et versions :** un surlignage fait en BYM doit-il apparaître en LSG ?
-- **Hauteur du panneau :** il occupe un peu moins de la moitié d’un écran courant. Faut-il replier « Comprendre » en un seul bouton ?
+- ~~**Surlignages et versions**~~ : tranché le 2026-12-31, ils restent propres à chaque version.
+- ~~**Hauteur du panneau**~~ : tranché le 2026-12-31, « Comprendre » garde ses trois boutons.
