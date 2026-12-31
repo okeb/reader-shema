@@ -279,3 +279,9 @@ Aucune nouvelle dépendance npm (audio natif HTML5, Iconify déjà présent).
 - **Audio et mode focus (spec 17)** : en mode focus, les versets hors sélection sont atténués. Le verset audio en lecture doit rester visible (pas atténué) — exception explicite à la règle `dimmed()`.
 - **`osis` : vérité source** : le mapping `osis` est saisi à la main dans `BIBLE_BOOKS`. Un livre mal mappé → mauvais manifest/mauvaise URL titre. Mitigation : valeurs reprises de `db/books_meta.json` de l'API (déjà validées) ; à vérifier par un test rapide (`getBookById('genese').osis === 'Gen'`).
 - **Mode références multi-livres** : une carte de référence peut contenir des versets d'un seul livre/chapitre (les références sont de la forme `livre/chap/selection`). L'auto-avance par carte est donc cohérent ; mais si l'utilisateur enchaîne manuellement des versets de cartes différentes (livres différents), l'`useAudioReader` doit réinitialiser sa playlist à chaque carte active — à valider à l'implémentation.
+## Lecteur flottant et enchaînement (2026-12-31)
+
+À la demande de l'utilisateur :
+- **Lecteur flottant** (`m-audio-player.tsx`) : il apparaît au-dessus du dock dès qu'une lecture commence et reste affiché en pause. Il porte le style de la barre de sélection : pause et reprise, passage et verset en cours, bouton pour arrêter.
+- **Fin du chapitre** : un bouton « Puis Genèse 2 » / « Fin du chapitre » choisit d'enchaîner le chapitre suivant ou de s'arrêter. Le choix est gardé dans `bym:audio` (`audio-player.store.ts`) ; par défaut, on enchaîne. Le choix est masqué en mode références et au dernier chapitre de la Bible.
+- **Enchaînement** : `useAudioReader` reçoit `onEnd`, appelé quand la dernière piste se termine d'elle-même, et `playWhenReady()`, qui lance le chapitre suivant (titre compris) dès que ses versets et son manifest sont chargés. Si ce chapitre n'a pas d'audio, la lecture s'arrête.

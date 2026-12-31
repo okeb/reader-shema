@@ -24,6 +24,8 @@ import { useQuizSeen } from '@/src/presentation/stores/quiz-seen.store';
 
 import { useReaderData } from '@/src/presentation/hooks/use-reader-data';
 import { useAudioReader } from '@/src/presentation/hooks/use-audio-reader';
+import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
+import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
@@ -217,6 +219,8 @@ export function TReader({
   // couvre le chapitre (+ titre) ; en mode « références » elle se limite aux versets
   // audio de la carte active (pas de titre, pas de saut vers une autre carte).
   const activeCard = mode === 'refs' ? (cards?.find((c) => c.id === activeCardId) ?? null) : null;
+  const continueNext = useAudioPlayer((s) => s.continueNext);
+  const toggleContinue = useAudioPlayer((s) => s.toggleContinue);
   const audio = useAudioReader(
     mode === 'read' ? verses ?? [] : activeCard?.verses ?? [],
     mode === 'read' ? bookId : (activeCard?.bookId ?? bookId),
@@ -229,6 +233,13 @@ export function TReader({
           : activeCard
             ? `card:${activeCard.id}`
             : 'refs:none',
+      loading,
+      // Fin du chapitre lu : enchaîner le suivant si c'est le choix du lecteur (mode lecture seul).
+      onEnd: () => {
+        if (mode !== 'read' || !continueNext || !nextChapter) return;
+        audio.playWhenReady();
+        goNext();
+      },
     },
   );
 
@@ -1162,6 +1173,26 @@ export function TReader({
         reference={`${book?.name ?? bookId} ${chapter}:${revisionTarget?.verse ?? ''}`}
         revisions={revisionTarget?.revisions ?? []}
         onClose={() => setRevisionTarget(null)}
+      />
+
+      <AudioPlayer
+        open={audio.isActive}
+        isPlaying={audio.isPlaying}
+        title={
+          mode === 'read'
+            ? `${book?.name ?? ''} ${chapter}`
+            : activeCard
+              ? `${getBookById(activeCard.bookId ?? "")?.name ?? ''} ${activeCard.chapter ?? ''}`
+              : ''
+        }
+        currentVerse={audio.currentVerse}
+        onToggle={audio.toggle}
+        onStop={audio.stop}
+        nextLabel={
+          mode === 'read' && nextChapter ? `${getBookById(nextChapter.bookId)?.name ?? ''} ${nextChapter.chapter}` : null
+        }
+        continueNext={continueNext}
+        onToggleContinue={toggleContinue}
       />
 
       {/* Lecteur audio unique (spec 37) — piloté par useAudioReader via ref. */}
