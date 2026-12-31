@@ -53,7 +53,7 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 - Retirer la roue. Son contenu va dans [M9](51-mobile-reglages.md).
 - Retirer les flèches de chapitre du haut. Elles vont dans le dock ([M2](44-mobile-dock-trois-zones.md)).
 - Garder « Écouter le chapitre » et « Infos » à côté du titre.
-- Afficher le numéro de chapitre en très grand, à gauche du titre.
+- ~~Afficher le numéro de chapitre en très grand, à gauche du titre.~~ Retiré le 2026-12-31 à la demande de l'utilisateur : l'en-tête garde sa présentation d'origine.
 
 ## 5. Fichiers à modifier
 
@@ -70,5 +70,6 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 ## 7. Décisions
 
 - **Téléphone seulement** (sous le point de rupture `md`). Sur ordinateur, la roue, les flèches du haut et la version dans le dock restent comme avant.
+- La pastille de version a les mêmes proportions (hauteur, taille du texte) que le sélecteur de livre du centre.
 - Le choix de version s'ouvre dans une feuille du bas (`m-bottom-sheet`). Le verset cité est le premier visible sous la barre, ou le verset 1.
 - Le contenu de la roue passe dans « Texte et affichage » ([spec 51](51-mobile-reglages.md)), et les flèches dans le dock ([spec 44](44-mobile-dock-trois-zones.md)).

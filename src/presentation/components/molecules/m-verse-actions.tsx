@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import { GLASS_PILL, SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
+import {
+  DOCK_ACTION_BTN,
+  GLASS_PILL,
+  SELECTION_SURFACE,
+} from '@/src/presentation/components/atoms/a-floating-button';
 import { PortalPopover } from '@/src/presentation/components/atoms/a-portal-popover';
 import { BookmarkPicker } from '@/src/presentation/components/molecules/m-bookmark-picker';
 import { HIGHLIGHT_COLORS } from '@/src/domain/entities';
@@ -76,8 +80,7 @@ const ACTION_BTN =
 /** Variante « dock » (mobile) : les actions se partagent toute la largeur de la barre (~68 px
  *  chacune sur un téléphone). Plates — le relief est porté par le conteneur du dock. Icônes en
  *  text-foreground (noir en clair / blanc en sombre). */
-const ACTION_BTN_BARE =
-  'flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] text-foreground transition-colors hover:bg-accent hover:text-primary';
+const ACTION_BTN_BARE = DOCK_ACTION_BTN;
 
 /** Libellé sous l'icône. */
 const LABEL_CLS = 'font-sans font-medium';

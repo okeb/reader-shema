@@ -272,11 +272,20 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
         aria-expanded={open}
         aria-label={`Version : ${primary.label}${compare ? `, comparée avec ${compare.label}` : ''}`}
         onClick={() => setVerse(firstVisibleVerse() ?? 1)}
-        className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground/[0.06] px-3.5 text-[15px] font-semibold text-foreground backdrop-blur-xl transition-colors hover:bg-foreground/10"
+        className="glass group flex shrink-0 items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl"
       >
-        {primary.shortLabel}
-        {compare && <span className="text-[12px] font-semibold text-primary">+{compare.shortLabel}</span>}
-        <Icon icon="hugeicons:arrow-down-01" aria-hidden className="h-4 w-4 shrink-0 max-[350px]:hidden" />
+        {/* Mêmes proportions que le sélecteur de livre du centre (hauteur, taille du texte). */}
+        <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 transition-colors group-hover:bg-primary/5">
+          <span className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+            {primary.shortLabel}
+          </span>
+          {compare && <span className="text-xs font-semibold text-primary">+{compare.shortLabel}</span>}
+          <Icon
+            icon="hugeicons:arrow-down-01"
+            aria-hidden
+            className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-180')}
+          />
+        </span>
       </button>
 
       <BottomSheet open={open} onClose={close} title="Version">
