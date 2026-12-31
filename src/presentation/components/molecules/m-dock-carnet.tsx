@@ -54,7 +54,7 @@ export function DockCarnet({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={cn(DOCK_ACTION_BTN, (open || anyPanelOpen) && 'text-primary')}
+        className={cn(DOCK_ACTION_BTN, 'hover:bg-primary/10', (open || anyPanelOpen) && 'text-primary')}
       >
         <Icon icon="hugeicons:notebook-02" aria-hidden className={DOCK_ACTION_ICON} />
         <span className={DOCK_ACTION_LABEL}>Carnet</span>

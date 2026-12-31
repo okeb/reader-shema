@@ -18,6 +18,11 @@ import { VerseActions, type VerseActionsBundle } from './m-verse-actions';
 import { useHideOnScroll } from '@/src/presentation/hooks/use-hide-on-scroll';
 import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
 
+/** Flèche de chapitre, à l'intérieur de la pastille centrale comme dans l'ancien sélecteur de
+ *  chapitre du haut : rond de 44 px (décision spec 44), icône dans la couleur d'accent. */
+const DOCK_NAV_BTN =
+  'grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/10';
+
 interface ReaderDockProps {
   mode: ReaderMode;
   /** Pointeur tactile : le dock mute en cluster d'actions quand des versets sont sélectionnés. */
@@ -109,41 +114,49 @@ export function ReaderDock({
               toggleHistoryPanel={toggleHistoryPanel}
               onOpenFavorites={onOpenFavorites}
             />
-            {arrows && (
-              <button
-                type="button"
-                aria-disabled={!canPrev}
-                onClick={() => canPrev && goPrev()}
-                className={cn(DOCK_ACTION_BTN, !canPrev && 'pointer-events-none opacity-30')}
-              >
-                <Icon icon="hugeicons:arrow-left-01" aria-hidden className={DOCK_ACTION_ICON} />
-                <span className={DOCK_ACTION_LABEL}>Précédent</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
-              className={DOCK_ACTION_BTN}
+            {/* Zone centrale (spec 44) : ‹ Rechercher › réunis dans une même pastille, un ton plus
+                clair que le dock. Flèches de 44 px, icône seule avec un nom accessible. */}
+            <span
+              role="group"
+              aria-label="Chapitre et recherche"
+              className="mx-1 flex h-14 min-w-0 flex-[3] items-center rounded-full bg-foreground/[0.08] px-1.5"
             >
-              <Icon icon="hugeicons:search-01" aria-hidden className={DOCK_ACTION_ICON} />
-              <span className={DOCK_ACTION_LABEL}>Rechercher</span>
-            </button>
-            {arrows && (
+              {arrows && (
+                <button
+                  type="button"
+                  aria-label="Chapitre précédent"
+                  aria-disabled={!canPrev}
+                  onClick={() => canPrev && goPrev()}
+                  className={cn(DOCK_NAV_BTN, !canPrev && 'pointer-events-none opacity-30')}
+                >
+                  <Icon icon="hugeicons:arrow-left-01" aria-hidden className="h-5 w-5" />
+                </button>
+              )}
               <button
                 type="button"
-                aria-disabled={!canNext}
-                onClick={() => canNext && goNext()}
-                className={cn(
-                  DOCK_ACTION_BTN,
-                  !canNext && 'pointer-events-none opacity-30',
-                  canNext && atEnd && 'bg-primary/10 text-primary',
-                )}
+                onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
               >
-                <Icon icon="hugeicons:arrow-right-01" aria-hidden className={DOCK_ACTION_ICON} />
-                <span className={DOCK_ACTION_LABEL}>Suivant</span>
+                <Icon icon="hugeicons:search-01" aria-hidden className="h-[18px] w-[18px] shrink-0" />
+                <span className="truncate font-sans text-sm font-semibold">Rechercher</span>
               </button>
-            )}
-            <button type="button" onClick={onOpenTextSettings} className={DOCK_ACTION_BTN}>
+              {arrows && (
+                <button
+                  type="button"
+                  aria-label="Chapitre suivant"
+                  aria-disabled={!canNext}
+                  onClick={() => canNext && goNext()}
+                  className={cn(
+                    DOCK_NAV_BTN,
+                    !canNext && 'pointer-events-none opacity-30',
+                    canNext && atEnd && 'bg-primary text-primary-foreground hover:bg-primary',
+                  )}
+                >
+                  <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-5 w-5" />
+                </button>
+              )}
+            </span>
+            <button type="button" onClick={onOpenTextSettings} className={cn(DOCK_ACTION_BTN, 'hover:bg-primary/10')}>
               <Icon icon="hugeicons:text-font" aria-hidden className={DOCK_ACTION_ICON} />
               <span className={DOCK_ACTION_LABEL}>Texte</span>
             </button>

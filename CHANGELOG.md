@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.2] : 2026-12-31
+
+### Modifié
+
+- **Dock sur téléphone** : « Rechercher » et les flèches du chapitre précédent et suivant sont de nouveau réunis dans une même pastille au centre, les flèches à l'intérieur, comme dans l'ancien choix du chapitre. La loupe et le mot « Rechercher » sont côte à côte. Au survol, tous les boutons du dock prennent le même fond orange léger.
+
 ## [0.13.1] : 2026-12-31
 
 ### Modifié
