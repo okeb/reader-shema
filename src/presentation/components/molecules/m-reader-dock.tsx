@@ -33,6 +33,8 @@ interface ReaderDockProps {
   toggleNotesPanel: () => void;
   /** Navigue vers la page dédiée Favoris. */
   onOpenFavorites: () => void;
+  /** Téléphone : ouvre la feuille « Texte et affichage » (spec 51). */
+  onOpenTextSettings: () => void;
 }
 
 /**
@@ -58,6 +60,7 @@ export function ReaderDock({
   notesPanelOpen,
   toggleNotesPanel,
   onOpenFavorites,
+  onOpenTextSettings,
 }: ReaderDockProps) {
   // En mode cluster (tactile + sélection), le dock héberge les actions de verset dont les popovers
   // (couleur de surlignage, sélecteur de signet) s'ouvrent vers le haut : on désactive le clipping
@@ -99,7 +102,13 @@ export function ReaderDock({
           {/* Réglages de lecture : police, taille, interligne, largeur, fond, disposition,
               colonnes, renvois, mode focus — panneau unique. Disposition cachée hors lecture
               (mode refs = cartes, pas de mise en page). */}
-          <ReadingSettings showLayout={mode === 'read'} />
+          <span className="hidden md:contents">
+            <ReadingSettings showLayout={mode === 'read'} />
+          </span>
+          {/* Téléphone : « Aa » ouvre la feuille unique « Texte et affichage » (spec 51). */}
+          <FloatingButton className="md:hidden" title="Texte et affichage" onClick={onOpenTextSettings}>
+            <Icon icon="hugeicons:text-font" className="h-[18px] w-[18px]" />
+          </FloatingButton>
           {/* Outils personnels regroupés (Signets + Notes + Favoris) derrière un seul déclencheur,
               sur le modèle du menu « Plus d'actions » du cluster de verset. Raccourcis B/N/F
               inchangés (gérés par useReaderShortcuts). */}

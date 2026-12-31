@@ -47,6 +47,7 @@ import { ReaderContent } from '@/src/presentation/components/organisms/o-reader-
 import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-bible-reader-skeleton';
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
+import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
 import { FocusControl } from '@/src/presentation/components/molecules/m-focus-control';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
@@ -113,6 +114,8 @@ export function TReader({
 
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Feuille « Texte et affichage » du téléphone (spec 51).
+  const [textSettingsOpen, setTextSettingsOpen] = useState(false);
   const [strongsOpen, setStrongsOpen] = useState(false);
   // Token Strong à réactiver au montage (reprise après retour d'une fiche /strong/[code]). Spec 29.
   const [resumeActiveToken, setResumeActiveToken] = useState<{ verseId: string; strongCode: string } | null>(null);
@@ -910,6 +913,13 @@ export function TReader({
         notesPanelOpen={notesPanelOpen}
         toggleNotesPanel={toggleNotesPanel}
         onOpenFavorites={openFavorites}
+        onOpenTextSettings={() => setTextSettingsOpen(true)}
+      />
+
+      <TextSettingsSheet
+        open={textSettingsOpen}
+        onClose={() => setTextSettingsOpen(false)}
+        showLayout={mode === 'read'}
       />
 
       <FocusControl

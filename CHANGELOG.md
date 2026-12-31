@@ -12,6 +12,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Modifié
 
 - **Barre du haut sur téléphone** : la version lue s'affiche en haut à droite. La toucher ouvre le choix de la version, qui montre le même verset dans chaque traduction, et la comparaison. Le numéro du chapitre s'affiche en grand à côté du titre.
+- **Réglages sur téléphone** : la roue et « Aa » ne font plus qu'un. « Aa » ouvre « Texte et affichage », une feuille qui monte du bas sans assombrir le texte, pour voir l'effet en direct. La taille du texte et le thème sont visibles d'emblée, tous les autres réglages restent sous « Plus de réglages ».
 
 ### Corrigé
 
