@@ -5,7 +5,10 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { BIBLE_BOOKS, BOOK_SECTIONS, getBookById, searchBooks } from '@/src/shared/constants/bible-books';
 import { useChapterMarkers } from '@/src/presentation/hooks/use-chapter-markers';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
+import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
 import { BookMarkers, ChapterGrid, bookMarkerLabel } from './m-chapter-grid';
+import { PassagePicker } from './m-passage-picker';
 
 interface BookChapterSelectorProps {
   bookId: string;
@@ -14,7 +17,7 @@ interface BookChapterSelectorProps {
   canNext: boolean;
   onPrev: () => void;
   onNext: () => void;
-  onSelect: (bookId: string, chapter: number) => void;
+  onSelect: (bookId: string, chapter: number, verse?: number) => void;
   /** Faux : flèches masquées sur mobile, où elles vivent dans le dock (spec 43). Défaut vrai. */
   mobileArrows?: boolean;
 }
@@ -24,6 +27,7 @@ const ARROW_BTN =
 
 /**
  * Barre de sélection style racine : [‹  Livre Chap  ›] + popover (recherche livre + grille chapitres).
+ * Au téléphone, la pastille ouvre une feuille : livre, chapitre, verset (`PassagePicker`, lot 6).
  * Porté de l'ancien `components/molecules/m-book-chapter-selector.tsx`.
  */
 export function BookChapterSelector({
@@ -38,6 +42,8 @@ export function BookChapterSelector({
 }: BookChapterSelectorProps) {
   const arrowVis = mobileArrows ? '' : 'max-md:hidden';
   const [open, setOpen] = useState(false);
+  const phone = usePhoneLayout();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [popBookId, setPopBookId] = useState(bookId);
   const [search, setSearch] = useState('');
 
@@ -131,7 +137,11 @@ export function BookChapterSelector({
 
       {/* Déclencheur central */}
       <button
-        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="dialog"
+        onClick={() => {
+          if (phone) openAfterDock(() => setSheetOpen(true));
+          else setOpen((o) => !o);
+        }}
         className="group flex max-w-[260px] items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 transition-colors hover:bg-primary/5"
       >
         <span className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
@@ -151,8 +161,21 @@ export function BookChapterSelector({
         <Icon icon="hugeicons:arrow-right-01" className="h-4 w-4 shrink-0" />
       </button>
 
+      {/* Téléphone : feuille livre, chapitre, verset. */}
+      <PassagePicker
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        onExited={() => dockAway(false)}
+        bookId={bookId}
+        chapter={chapter}
+        onSelect={(b, c, v) => {
+          setSheetOpen(false);
+          onSelect(b, c, v);
+        }}
+      />
+
       {/* Popover */}
-      {open && (
+      {open && !phone && (
         <div className="absolute left-1/2 top-full z-30 mt-2 w-[388px] max-w-[92vw] -translate-x-1/2 overflow-hidden rounded-xl border border-input bg-popover shadow-2xl">
           <div className="flex h-72">
             {/* Liste des livres */}

@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Choisir un passage** : au téléphone, toucher le nom du chapitre ouvre une feuille avec de grandes cases : le livre, le chapitre, puis le verset ou le chapitre entier.
+
 ## [0.21.0] : 2026-12-31
 
 ### Ajouté

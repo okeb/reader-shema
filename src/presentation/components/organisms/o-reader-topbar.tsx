@@ -33,7 +33,7 @@ interface ReaderTopbarProps {
   canNext: boolean;
   goPrev: () => void;
   goNext: () => void;
-  navigate: (bookId: string, chapter: number) => void;
+  navigate: (bookId: string, chapter: number, verse?: number) => void;
   /** Mode focus armé → la topbar se retire (lecture immersive). */
   focusMode: boolean;
   /** Pointeur tactile : en focus, le logo bascule sur le favicon (pas de survol). */

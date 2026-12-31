@@ -187,10 +187,17 @@ export function TReader({
   // --- Navigation ------------------------------------------------------------- @nolint
 
   const navigate = useCallback(
-    (nextBookId: string, nextChapter: number) => {
-      router.replace(`/${locale}/read?livre=${nextBookId}&chap=${nextChapter}`);
+    (nextBookId: string, nextChapter: number, verse?: number) => {
+      router.replace(`/${locale}/read?livre=${nextBookId}&chap=${nextChapter}${verse ? `&v=${verse}` : ''}`);
+      // Même chapitre : l'adresse peut ne pas changer, le texte se place quand même au bon endroit.
+      if (nextBookId !== bookId || nextChapter !== chapter) return;
+      const behavior = useReaderPreferences.getState().reduceMotion ? 'auto' : 'smooth';
+      window.requestAnimationFrame(() => {
+        if (!verse) window.scrollTo({ top: 0, behavior });
+        else document.querySelector(`[data-verse="${verse}"]`)?.scrollIntoView({ behavior, block: 'center' });
+      });
     },
-    [router, locale],
+    [router, locale, bookId, chapter],
   );
 
   const book = getBookById(bookId);
