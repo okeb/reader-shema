@@ -1,6 +1,6 @@
 # Spec 46 — Recherche : des références et des mots
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : `GET /search` de `shema-api` (existe déjà)
+> **Statut** : Livré sur develop (2026-12-31) · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : `GET /search` de `shema-api` (existe déjà)
 >
 > Modification **M4** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -54,8 +54,21 @@ On retrouve un verset dont on ne connaît qu’un mot.
 
 ## 6. Critères d'acceptation
 
-- [ ] « foi » donne des versets ; « Mc 1:7 » ouvre toujours le bon passage
+- [x] « foi » donne des versets ; « Mc 1:7 » ouvre toujours le bon passage
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Panneau** : d'après la maquette du prototype envoyée par l'utilisateur, au style du dock. Titre « Rechercher » en serif et X ; champ arrondi, cerné d'orange quand il a le focus, « Marc 2:5, paralytique… » ; champ vide : « Lus récemment » (sans doublon, avec « Effacer ») et « À essayer » (Jean 3:16, berger, lumière, pardon). Sur téléphone, il s'ouvre en haut de l'écran, au-dessus du clavier, et le dock s'efface ; sur ordinateur, fenêtre centrée (⌘K), même surface sombre que la barre du verset.
+- **Référence ou mot** : une référence complète (livre et chapitre) se résout sur l'appareil, sans réseau. Sinon le texte part vers `GET /search` au bout de 300 ms sans frappe. Un nom de livre seul (« marc ») propose « Aller à Marc 1 » et cherche aussi le mot.
+- **50 versets** : l'API en rend 10 par défaut ; on demande `limit=50`. À 50, le compte dit « Les 50 versets les plus proches de … ».
+- **Tri** : l'API rapproche « foi » de « fois ». Les versets qui contiennent le plus de mots de la requête, sous leur forme ou de leur famille (« péché » pour « péchés », « pardonnés » pour « pardonner »), passent devant ; à égalité, l'ordre de l'API. Les petits mots (« les », « de »…) ne comptent pas.
+- **Surlignage** : les mêmes règles surlignent les mots trouvés ; un mot de trois lettres ou moins doit être exact.
+- **Verset ouvert** : comme partout dans le lecteur, `?v=` place le verset au milieu de l'écran et le garde signalé (décision de la spec 52), plutôt que deux secondes.
+- **Hors ligne** : « La recherche par mot demande une connexion. »
+
+## 8. Réalisation (2026-12-31)
+
+- Domaine : `search-hit.entity.ts`, `word-search.service.ts` (`searchTerms`, `wordMatches`, `markMatches`, `rankHits`).
+- Requête `SearchVerses` (interface, classe, handler, fabrique `createSearchVersesQuery`), `IBibleRepository.searchVerses`, `bible-api.ts` `searchVerses` : le livre abrégé de l'API (« Mc. ») est ramené à notre identifiant par `resolveBookId`.
+- Présentation : `use-word-search.ts`, `use-passage-search.ts`, et l'organisme `o-passage-search.tsx`, commun à la palette (`o-command-palette.tsx`) et à la page `/search` (`o-search-page.tsx`).
+
