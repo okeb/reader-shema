@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.19.2] : 2026-12-31
+
 ### Ajouté
 
 - **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
