@@ -15,6 +15,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **Réglages sur téléphone** : la roue et « Aa » ne font plus qu'un. « Aa » ouvre « Texte et affichage », une feuille qui monte du bas sans assombrir le texte, pour voir l'effet en direct. La taille du texte et le thème sont visibles d'emblée, tous les autres réglages restent sous « Plus de réglages ».
 - **Dock sur téléphone** : trois zones sous le pouce. « Carnet » à gauche réunit signets, notes, favoris et historique ; « Rechercher » au centre, entre les flèches du chapitre précédent et suivant ; « Aa Texte » à droite. Le dock s'efface quand tu descends dans le texte et revient dès que tu remontes, ou en fin de chapitre.
 
+### Ajouté
+
+- **Lire la suite** : sur téléphone, sous le dernier verset, une carte propose le chapitre suivant avec son premier intertitre, ou le livre suivant au dernier chapitre. Un lien ramène au chapitre précédent. La flèche › du dock s'allume en fin de lecture, et un balayage horizontal sur le texte change de chapitre, sans gêner le geste retour du téléphone. Le nouveau chapitre s'ouvre en haut de page.
+
 ### Corrigé
 
 - **Favoris, reprise de lecture et historique** : ils sont de nouveau conservés quand tu recharges la page ou reviens plus tard, même sans compte. L'accueil propose bien le dernier chapitre lu, et ajouter un favori n'efface plus les précédents.

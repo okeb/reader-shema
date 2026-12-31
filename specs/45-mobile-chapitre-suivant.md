@@ -1,6 +1,6 @@
 # Spec 45 — Chapitre suivant : la suite s’offre en fin de lecture
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 44 (dock)
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 44 (dock)
 >
 > Modification **M3** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -49,6 +49,9 @@ Continuer sa lecture ne demande plus de remonter ni d’ouvrir un menu.
 - [ ] En fin de Marc 1, un toucher ouvre Marc 2 en haut de page
 - [ ] Le balayage change de chapitre sans gêner le geste « retour »
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Téléphone seulement** (sous `md`) : `m-next-chapter-card.tsx` en fin de chapitre, et le balayage (`use-chapter-swipe`) sur pointeur tactile.
+- Balayage : un doigt, |dx| > 70 px et |dx| > 2 |dy|, ignoré à moins de 28 px des bords. Désactivé pendant une sélection, avec le panneau Strong, en vue parallèle, et pendant une sélection de texte.
+- L'ordre des livres suit le canon du lecteur (`BIBLE_BOOKS`) : la carte du dernier chapitre propose le livre suivant dans cet ordre.
+- Chapitre suivant et précédent : `nextChapterOf` et `prevChapterOf` (`reader-helpers`), partagés par le dock, la carte et les raccourcis.
