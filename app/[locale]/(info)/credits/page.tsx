@@ -3,7 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { InfoPage } from '@/src/presentation/components/templates/t-info-page';
 import { ProseSection } from '@/src/presentation/components/atoms/a-prose-section';
 import { BIBLE_VERSIONS } from '@/src/shared/constants/bible-versions';
-import { CREDITS, CROSS_REFS_CREDIT } from '@/src/shared/constants/legal';
+import { CREDITS, CROSS_REFS_CREDIT, PLACES_CREDIT } from '@/src/shared/constants/legal';
 
 export const metadata: Metadata = {
   title: 'Crédits — ShemaProject',
@@ -69,6 +69,20 @@ export default async function CreditsPage({ params }: Props) {
           >
             Licence CC-BY 4.0
           </a>
+        </p>
+      </ProseSection>
+
+      <ProseSection title="Cartes des lieux">
+        <p>{PLACES_CREDIT.text}</p>
+        <p className="text-[13px]">
+          {PLACES_CREDIT.links.map((l, i) => (
+            <span key={l.url}>
+              {i > 0 && ' · '}
+              <a href={l.url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-primary">
+                {l.label}
+              </a>
+            </span>
+          ))}
         </p>
       </ProseSection>
 
