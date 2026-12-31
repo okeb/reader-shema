@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { jsonStorage } from './multi-key-storage';
+import { isRecord, jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bym:quiz-seen';
 
@@ -39,6 +39,7 @@ export const useQuizSeen = create<QuizSeenState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.seen,
+      merge: mergeField<QuizSeenState, 'seen'>('seen', isRecord),
       onRehydrateStorage: () => (state) => {
         if (state) {
           // Nettoie les entrées invalides (valeur non booléenne vraie).

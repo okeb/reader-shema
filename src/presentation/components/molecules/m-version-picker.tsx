@@ -6,7 +6,22 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
-import { BIBLE_VERSIONS, otherVersions } from '@/src/shared/constants/bible-versions';
+import { useVersesText } from '@/src/presentation/hooks/use-verses-text';
+import { firstVisibleVerse } from '@/src/presentation/lib/reader-helpers';
+import { BIBLE_VERSIONS, otherVersions, type BibleVersion } from '@/src/shared/constants/bible-versions';
+import { getBookById } from '@/src/shared/constants/bible-books';
+import { BottomSheet } from './m-bottom-sheet';
+
+interface VersionPickerProps {
+  /**
+   * `dock` (défaut, ordinateur) : pastille du dock et menu flottant. `sheet` (mobile, spec 43) :
+   * pastille de la barre du haut, qui ouvre une feuille montrant le même verset dans chaque version.
+   */
+  variant?: 'dock' | 'sheet';
+  /** Passage lu (variante `sheet`) : sert à citer le verset dans chaque version. */
+  bookId?: string;
+  chapter?: number;
+}
 
 /**
  * Pastille libellée du dock : choisit la version primaire et active la vue parallèle
@@ -16,7 +31,13 @@ import { BIBLE_VERSIONS, otherVersions } from '@/src/shared/constants/bible-vers
  *
  * Porté de l'ancien `components/molecules/m-version-picker.tsx`.
  */
-export function VersionPicker() {
+export function VersionPicker({ variant = 'dock', bookId, chapter }: VersionPickerProps = {}) {
+  if (variant === 'sheet') return <VersionSheetPicker bookId={bookId ?? 'jean'} chapter={chapter ?? 1} />;
+  return <VersionMenuPicker />;
+}
+
+/** Variante ordinateur : pastille du dock + menu flottant (comportement d'origine). */
+function VersionMenuPicker() {
   const { primary, compare, setPrimary, setCompare } = useActiveVersion();
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ left: number; bottom: number } | null>(null);
@@ -185,6 +206,138 @@ export function VersionPicker() {
           </div>,
           document.body,
         )}
+    </>
+  );
+}
+
+/** Une version dans la feuille : nom, sigle, le verset cité dans cette version, coche si active. */
+function VersionRow({
+  version,
+  active,
+  bookId,
+  chapter,
+  verse,
+  onPick,
+}: {
+  version: BibleVersion;
+  active: boolean;
+  bookId: string;
+  chapter: number;
+  verse: number;
+  onPick: () => void;
+}) {
+  const { data } = useVersesText(version.id, [{ id: 'v', bookId, chapter, verse }]);
+  const text = data?.v;
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onPick}
+      className="flex w-full items-start gap-3 border-b border-border py-3 text-left"
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{version.label}</span>
+        <span className="block text-[15px] text-muted-foreground">{version.shortLabel}</span>
+        <span className="mt-1.5 block min-h-[1.55em] font-reader text-[17px] leading-[1.55]">
+          {text ?? <span className="inline-block h-4 w-3/4 animate-pulse rounded bg-foreground/10 align-middle" />}
+        </span>
+      </span>
+      <Icon
+        icon="hugeicons:tick-02"
+        aria-hidden
+        className={cn('mt-1 h-6 w-6 shrink-0 text-primary', !active && 'opacity-0')}
+      />
+    </button>
+  );
+}
+
+/**
+ * Variante mobile (specs 43 et 51) : la version lue s'affiche en haut à droite ; la toucher ouvre
+ * une feuille où chaque version cite le même verset (le premier visible), avec une coche sur la
+ * version active, puis « Comparer avec… ».
+ */
+function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: number }) {
+  const { primary, compare, setPrimary, setCompare } = useActiveVersion();
+  const [verse, setVerse] = useState<number | null>(null);
+  const open = verse != null;
+  const close = () => setVerse(null);
+  const book = getBookById(bookId);
+  const usable = BIBLE_VERSIONS.filter((v) => !v.comingSoon);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Version : ${primary.label}${compare ? `, comparée avec ${compare.label}` : ''}`}
+        onClick={() => setVerse(firstVisibleVerse() ?? 1)}
+        className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground/[0.06] px-3.5 text-[15px] font-semibold text-foreground backdrop-blur-xl transition-colors hover:bg-foreground/10"
+      >
+        {primary.shortLabel}
+        {compare && <span className="text-[12px] font-semibold text-primary">+{compare.shortLabel}</span>}
+        <Icon icon="hugeicons:arrow-down-01" aria-hidden className="h-4 w-4 shrink-0 max-[350px]:hidden" />
+      </button>
+
+      <BottomSheet open={open} onClose={close} title="Version">
+        {open && (
+          <>
+            {usable.map((v) => (
+              <VersionRow
+                key={v.id}
+                version={v}
+                active={v.id === primary.id}
+                bookId={bookId}
+                chapter={chapter}
+                verse={verse}
+                onPick={() => {
+                  setPrimary(v.id);
+                  close();
+                }}
+              />
+            ))}
+            <p className="my-3.5 text-muted-foreground">
+              Le même verset, {book?.name ?? bookId} {chapter}:{verse}, dans chaque version.
+            </p>
+
+            <p className="mb-2 mt-5 text-[15px] font-semibold">Comparer avec…</p>
+            <div className="flex flex-wrap gap-2">
+              {otherVersions(primary.id).map((v) => {
+                const active = compare?.id === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setCompare(active ? null : v.id);
+                      close();
+                    }}
+                    className={cn(
+                      'h-[46px] rounded-full border px-4 text-[15px]',
+                      active ? 'border-2 border-foreground font-semibold' : 'border-border',
+                    )}
+                  >
+                    {v.label}
+                  </button>
+                );
+              })}
+            </div>
+            {compare && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCompare(null);
+                  close();
+                }}
+                className="mt-3 min-h-11 font-semibold text-primary"
+              >
+                Arrêter la comparaison
+              </button>
+            )}
+          </>
+        )}
+      </BottomSheet>
     </>
   );
 }

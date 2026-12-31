@@ -28,6 +28,7 @@ import { useAudioReader } from '@/src/presentation/hooks/use-audio-reader';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
+import { useChapterSwipe } from '@/src/presentation/hooks/use-chapter-swipe';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
 import { useBookCrossRefs } from '@/src/presentation/hooks/use-book-cross-refs';
 import { useChapterRevisions } from '@/src/presentation/hooks/use-chapter-revisions';
@@ -35,7 +36,12 @@ import { useStrongData } from '@/src/presentation/hooks/use-strong-data';
 import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
-import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
+import {
+  nextChapterOf,
+  prevChapterOf,
+  type ChapterRef,
+  type ReaderMode,
+} from '@/src/presentation/lib/reader-helpers';
 import { COLUMN_WRAP, contentMaxClass } from '@/src/presentation/lib/reader-layout';
 import type { CrossRef } from '@/src/presentation/lib/cross-refs-format';
 import type { Note, VerseRef, BookmarkVerse, StrongOccurrence, DatedTextRevision } from '@/src/domain/entities';
@@ -47,6 +53,7 @@ import { ReaderContent } from '@/src/presentation/components/organisms/o-reader-
 import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-bible-reader-skeleton';
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
+import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
 import { FocusControl } from '@/src/presentation/components/molecules/m-focus-control';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
@@ -113,6 +120,8 @@ export function TReader({
 
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Feuille « Texte et affichage » du téléphone (spec 51).
+  const [textSettingsOpen, setTextSettingsOpen] = useState(false);
   const [strongsOpen, setStrongsOpen] = useState(false);
   // Token Strong à réactiver au montage (reprise après retour d'une fiche /strong/[code]). Spec 29.
   const [resumeActiveToken, setResumeActiveToken] = useState<{ verseId: string; strongCode: string } | null>(null);
@@ -148,6 +157,7 @@ export function TReader({
   } | null>(null);
 
   const highlightRef = useRef<HTMLElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const appliedVersionRef = useRef(false);
   const resumedRef = useRef(false);
   const strongResumeRef = useRef(false);
@@ -162,28 +172,19 @@ export function TReader({
     [router, locale],
   );
 
-  const bookIndex = BIBLE_BOOKS.findIndex((b) => b.id === bookId);
   const book = getBookById(bookId);
-  const canPrev = bookIndex > 0 || chapter > 1;
-  const canNext = bookIndex < BIBLE_BOOKS.length - 1 || (book ? chapter < book.chapters : false);
+  const nextChapter = useMemo(() => nextChapterOf(BIBLE_BOOKS, bookId, chapter), [bookId, chapter]);
+  const prevChapter = useMemo(() => prevChapterOf(BIBLE_BOOKS, bookId, chapter), [bookId, chapter]);
+  const canPrev = prevChapter != null;
+  const canNext = nextChapter != null;
 
+  const goChapter = useCallback((to: ChapterRef) => navigate(to.bookId, to.chapter), [navigate]);
   const goPrev = useCallback(() => {
-    if (chapter > 1) {
-      navigate(bookId, chapter - 1);
-    } else if (bookIndex > 0) {
-      const prev = BIBLE_BOOKS[bookIndex - 1];
-      navigate(prev.id, prev.chapters);
-    }
-  }, [chapter, bookId, bookIndex, navigate]);
-
+    if (prevChapter) goChapter(prevChapter);
+  }, [prevChapter, goChapter]);
   const goNext = useCallback(() => {
-    if (book && chapter < book.chapters) {
-      navigate(bookId, chapter + 1);
-    } else if (bookIndex < BIBLE_BOOKS.length - 1) {
-      const next = BIBLE_BOOKS[bookIndex + 1];
-      navigate(next.id, 1);
-    }
-  }, [book, chapter, bookId, bookIndex, navigate]);
+    if (nextChapter) goChapter(nextChapter);
+  }, [nextChapter, goChapter]);
 
   const cycleLayout = useCallback(() => {
     const order = ['flowing', 'verses', 'plain'] as const;
@@ -764,6 +765,14 @@ export function TReader({
     [focusActive],
   );
 
+  // Balayage horizontal sur le texte → chapitre voisin (spec 45). Tactile, lecture continue seule,
+  // jamais pendant une sélection ni en vue parallèle (les panneaux sont hors de <main>).
+  useChapterSwipe(mainRef, {
+    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen,
+    onNext: goNext,
+    onPrev: goPrev,
+  });
+
   const wrapCls = COLUMN_WRAP[prefs.columns];
   const maxWCls = contentMaxClass(prefs.columns, prefs.measure);
   const textSizeStyle = {
@@ -791,7 +800,7 @@ export function TReader({
         onOpenHelp={() => setHelpOpen(true)}
       />
 
-      <main className="reader-scroll min-h-screen bg-background">
+      <main ref={mainRef} className="reader-scroll min-h-screen bg-background">
         {error ? (
           <div className="mx-auto mt-32 max-w-md px-4 text-center text-sm text-muted-foreground">
             Impossible de charger ce passage. Vérifiez votre connexion puis réessayez.
@@ -862,6 +871,9 @@ export function TReader({
               onToggleAudio={audio.toggle}
               onToggleListen={audio.toggle}
               audioVerseMode={prefs.audioVerseButton}
+              nextChapter={nextChapter}
+              prevChapter={prevChapter}
+              onGoChapter={goChapter}
             />
           ) : (
             <div className="mx-auto mt-32 max-w-md px-4 text-center text-sm text-muted-foreground">
@@ -910,6 +922,17 @@ export function TReader({
         notesPanelOpen={notesPanelOpen}
         toggleNotesPanel={toggleNotesPanel}
         onOpenFavorites={openFavorites}
+        onOpenTextSettings={() => setTextSettingsOpen(true)}
+        canPrev={canPrev}
+        canNext={canNext}
+        goPrev={goPrev}
+        goNext={goNext}
+      />
+
+      <TextSettingsSheet
+        open={textSettingsOpen}
+        onClose={() => setTextSettingsOpen(false)}
+        showLayout={mode === 'read'}
       />
 
       <FocusControl

@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import type { ReadingPosition } from '@/src/domain/entities';
-import { jsonStorage } from './multi-key-storage';
+import { isRecord, jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bym:last-position';
 
@@ -45,6 +45,7 @@ export const useReadingPosition = create<ReadingPositionState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.position,
+      merge: mergeField<ReadingPositionState, 'position'>('position', isRecord),
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.position = isValid(state.position) ? state.position : null;

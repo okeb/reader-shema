@@ -13,6 +13,10 @@ interface PassageLauncherProps {
   defaultBookId?: string;
   /** Sélection d'un passage — l'appelant navigue vers `/read?livre=&chap=`. */
   onSelect: (bookId: string, chapter: number) => void;
+  /** Libellé du déclencheur (défaut « Choisir un passage »). */
+  label?: string;
+  /** `row` : déclencheur en ligne pleine largeur (accueil de première visite, spec 52). */
+  variant?: 'centered' | 'row';
 }
 
 /**
@@ -23,7 +27,12 @@ interface PassageLauncherProps {
  *
  * Porté de l'ancien `components/molecules/m-passage-launcher.tsx`.
  */
-export function PassageLauncher({ defaultBookId = 'jean', onSelect }: PassageLauncherProps) {
+export function PassageLauncher({
+  defaultBookId = 'jean',
+  onSelect,
+  label = 'Choisir un passage',
+  variant = 'centered',
+}: PassageLauncherProps) {
   const [open, setOpen] = useState(false);
   const [popBookId, setPopBookId] = useState(defaultBookId);
   const [search, setSearch] = useState('');
@@ -118,20 +127,37 @@ export function PassageLauncher({ defaultBookId = 'jean', onSelect }: PassageLau
 
   return (
     <div ref={ref} className="relative w-full">
-      {/* Déclencheur — centré au-dessus du panneau (le panneau s'étale sur toute la largeur du bloc). */}
-      <div className="flex justify-center">
+      {/* Déclencheur — centré au-dessus du panneau (le panneau s'étale sur toute la largeur du bloc),
+          ou en ligne pleine largeur (variante `row`). */}
+      {variant === 'row' ? (
         <button
+          type="button"
+          aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="group flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary/5"
+          className="flex min-h-16 w-full items-center justify-between gap-3 border-b border-border text-left text-base"
         >
-          <Icon icon="hugeicons:book-open-02" className="h-4 w-4 text-primary" />
-          <span className="transition-colors group-hover:text-primary">Choisir un passage</span>
+          {label}
           <Icon
             icon="hugeicons:arrow-down-01"
-            className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-180')}
+            aria-hidden
+            className={cn('h-5 w-5 shrink-0 text-primary transition-transform', open && 'rotate-180')}
           />
         </button>
-      </div>
+      ) : (
+        <div className="flex justify-center">
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className="group flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary/5"
+          >
+            <Icon icon="hugeicons:book-open-02" className="h-4 w-4 text-primary" />
+            <span className="transition-colors group-hover:text-primary">{label}</span>
+            <Icon
+              icon="hugeicons:arrow-down-01"
+              className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-180')}
+            />
+          </button>
+        </div>
+      )}
 
       {/* Panneau inline deux colonnes — pleine largeur du conteneur (max-w-2xl côté accueil). */}
       {open && (

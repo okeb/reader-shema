@@ -17,6 +17,8 @@ import { VerseNumber } from '@/src/presentation/components/atoms/a-verse-number'
 import { AAudioVerseButton } from '@/src/presentation/components/atoms/a-audio-verse-button';
 import { BookInfoPanel } from '@/src/presentation/components/molecules/m-book-info-panel';
 import { VersionCredits } from '@/src/presentation/components/molecules/m-version-credits';
+import { NextChapterCard } from '@/src/presentation/components/molecules/m-next-chapter-card';
+import type { ChapterRef } from '@/src/presentation/lib/reader-helpers';
 import { VerseActions, type VerseActionsBundle } from '@/src/presentation/components/molecules/m-verse-actions';
 import { HoverCluster as HoverClusterView } from '@/src/presentation/components/molecules/m-hover-cluster';
 
@@ -126,6 +128,10 @@ interface ReaderContentProps {
   onToggleListen?: () => void;
   /** Affichage du bouton audio par verset : toujours / au survol / jamais (spec 37). */
   audioVerseMode?: AudioVerseButtonMode;
+  /** Fin de chapitre sur téléphone (spec 45) : chapitres voisins et navigation. */
+  nextChapter?: ChapterRef | null;
+  prevChapter?: ChapterRef | null;
+  onGoChapter?: (to: ChapterRef) => void;
 }
 
 /**
@@ -182,6 +188,9 @@ export function ReaderContent({
   onToggleAudio,
   onToggleListen,
   audioVerseMode = 'always',
+  nextChapter = null,
+  prevChapter = null,
+  onGoChapter,
 }: ReaderContentProps) {
   const blocks = useMemo(() => buildBlocks(verses), [verses]);
 
@@ -283,6 +292,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       className={cn(
                         'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
@@ -398,6 +408,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       onMouseEnter={isSel ? () => hover.startHoverCluster(id) : undefined}
                       onMouseLeave={isSel ? hover.endHoverCluster : undefined}
@@ -489,6 +500,16 @@ export function ReaderContent({
             ),
           )}
         </div>
+
+        {onGoChapter && (
+          <NextChapterCard
+            version={primary.id}
+            bookId={bookId}
+            next={nextChapter}
+            prev={prevChapter}
+            onGo={onGoChapter}
+          />
+        )}
 
         <VersionCredits versions={[primary]} />
       </div>

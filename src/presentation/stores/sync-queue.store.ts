@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SyncKind } from '@/src/domain/entities/sync.entity';
-import { jsonStorage } from './multi-key-storage';
+import { jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bym:sync-queue';
 
@@ -44,6 +44,7 @@ export const useSyncQueue = create<SyncQueueState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.pending,
+      merge: mergeField<SyncQueueState, 'pending'>('pending', Array.isArray),
       onRehydrateStorage: () => (state) => {
         if (state) state.hydrated = true;
       },

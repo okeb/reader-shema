@@ -1,0 +1,57 @@
+# Spec 45 — Chapitre suivant : la suite s’offre en fin de lecture
+
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 44 (dock)
+>
+> Modification **M3** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
+
+## 1. Objectif
+
+Aujourd’hui, rien ne propose la suite sous le dernier verset : il faut remonter chercher les flèches.
+
+## 2. Valeur utilisateur
+
+Continuer sa lecture ne demande plus de remonter ni d’ouvrir un menu.
+
+## 3. Périmètre
+
+- **Inclus** : le comportement décrit ci-dessous, sur mobile.
+- **Exclu** (pour cette itération) : la lecture en défilement continu.
+
+## 4. Comportement et écrans
+
+```text
++------------------------------------+
+| 28 Dernier verset du chapitre.     |
+|                                    |
+| +--------------------------------+ |
+| | Lire la suite                3 | |
+| | L'homme à la main sèche     -> | |
+| +--------------------------------+ |
+|         Revenir à Marc 1           |
+|                                    |
+| (Carnet)( < Rechercher [>] )( Aa ) |
++------------------------------------+
+```
+
+- Ajouter la carte « Lire la suite » avec le numéro et le premier intertitre du chapitre suivant.
+- Colorer la flèche › dans l’accent quand le lecteur arrive en bas.
+- Permettre le balayage horizontal pour changer de chapitre. L’ignorer à moins de 28 px des bords, réservés au geste « retour » du téléphone.
+- Ouvrir le nouveau chapitre en haut de page.
+- Au dernier chapitre d’un livre, proposer le livre suivant. Ce cas n’est pas dans le prototype.
+
+## 5. Fichiers à modifier
+
+- `src/presentation/components/organisms/o-reader-content.tsx`
+- `src/presentation/components/templates/t-reader.tsx`
+
+## 6. Critères d'acceptation
+
+- [ ] En fin de Marc 1, un toucher ouvre Marc 2 en haut de page
+- [ ] Le balayage change de chapitre sans gêner le geste « retour »
+
+## 7. Décisions
+
+- **Téléphone seulement** (sous `md`) : `m-next-chapter-card.tsx` en fin de chapitre, et le balayage (`use-chapter-swipe`) sur pointeur tactile.
+- Balayage : un doigt, |dx| > 70 px et |dx| > 2 |dy|, ignoré à moins de 28 px des bords. Désactivé pendant une sélection, avec le panneau Strong, en vue parallèle, et pendant une sélection de texte.
+- L'ordre des livres suit le canon du lecteur (`BIBLE_BOOKS`) : la carte du dernier chapitre propose le livre suivant dans cet ordre.
+- Chapitre suivant et précédent : `nextChapterOf` et `prevChapterOf` (`reader-helpers`), partagés par le dock, la carte et les raccourcis.

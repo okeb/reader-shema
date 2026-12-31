@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SyncKind } from '@/src/domain/entities/sync.entity';
-import { jsonStorage } from './multi-key-storage';
+import { isRecord, jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bym:sync-meta';
 
@@ -54,6 +54,7 @@ export const useSyncMeta = create<SyncMetaState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.meta,
+      merge: mergeField<SyncMetaState, 'meta'>('meta', isRecord),
       onRehydrateStorage: () => (state) => {
         if (state) state.hydrated = true;
       },

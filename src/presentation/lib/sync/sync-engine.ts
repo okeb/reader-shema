@@ -74,6 +74,13 @@ function isOnline(): boolean {
  * compte par `migrate()`.
  */
 export function setSyncUser(userId: string | null): void {
+  if (userId === null && syncUserId === null) {
+    // Session expirée entre deux visites : la file et les horloges persistées sont celles de
+    // l'ancien compte. Gardées, elles feraient ignorer puis écraser les données du compte suivant.
+    const hasClock = Object.keys(useSyncMeta.getState().meta).length > 0;
+    if (hasClock || useSyncQueue.getState().pending.length > 0) resetSyncState();
+    return;
+  }
   if (userId === syncUserId) return;
   const previous = syncUserId;
   syncUserId = userId;

@@ -5,7 +5,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import type { NavHistoryEntry, NavHistoryInput } from '@/src/domain/entities';
 import { navHistoryId, HISTORY_MAX } from '@/src/domain/entities';
-import { jsonStorage } from './multi-key-storage';
+import { jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bym:nav-history';
 /** Ancienne clé « Recherches récentes » de la palette ⌘K, migrée une fois puis supprimée. */
@@ -127,6 +127,7 @@ export const useNavigationHistory = create<NavigationHistoryState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.history,
+      merge: mergeField<NavigationHistoryState, 'history'>('history', Array.isArray),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         let next = (state.history ?? []).filter(isValid).map((e) =>

@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import type { FavoriteVerse, FavoriteInput } from '@/src/domain/entities';
-import { jsonStorage } from './multi-key-storage';
+import { jsonStorage, mergeField } from './multi-key-storage';
 
 const STORAGE_KEY = 'bymFavorites';
 
@@ -83,6 +83,7 @@ export const useFavorites = create<FavoritesState>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       partialize: (s) => s.favorites,
+      merge: mergeField<FavoritesState, 'favorites'>('favorites', Array.isArray),
       onRehydrateStorage: () => (state) => {
         if (state) {
           state.favorites = state.favorites.filter(isValidFavorite).map(migrateFavorite);
