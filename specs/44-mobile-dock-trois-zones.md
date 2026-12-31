@@ -1,6 +1,6 @@
 # Spec 44 — Dock : cinq boutons deviennent trois zones
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : spec 12 (dock contextuel, modifiée ici)
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : spec 12 (dock contextuel, modifiée ici)
 >
 > Modification **M2** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -42,6 +42,9 @@ Les gestes les plus fréquents (chercher, tourner la page) sont au centre, sous 
 - [ ] Le balayage change de chapitre sans gêner le geste « retour »
 - [ ] Le dock s’efface en descendant et revient en remontant
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Téléphone seulement** (sous `md`). Le dock d'ordinateur et la barre d'actions de la sélection tactile ne changent pas.
+- **Flèches à 44 px** de large, pas 40 px comme dans le prototype.
+- **Carnet, en attendant la [spec 48](48-mobile-carnet.md)** : il ouvre le menu Signets, Mes notes, Favoris, et Historique, qui quitte le dock. « Lus récemment » dans la recherche viendra avec la [spec 46](46-mobile-recherche-par-mot.md).
+- Masquage au défilement : `use-hide-on-scroll`. Le dock revient aussi près du bas de la page et quand le focus y entre.

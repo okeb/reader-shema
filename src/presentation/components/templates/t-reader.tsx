@@ -914,6 +914,10 @@ export function TReader({
         toggleNotesPanel={toggleNotesPanel}
         onOpenFavorites={openFavorites}
         onOpenTextSettings={() => setTextSettingsOpen(true)}
+        canPrev={canPrev}
+        canNext={canNext}
+        goPrev={goPrev}
+        goNext={goNext}
       />
 
       <TextSettingsSheet
