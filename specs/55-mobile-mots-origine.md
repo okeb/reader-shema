@@ -1,8 +1,8 @@
 # Spec 55 — Mots d’origine : le grec et l’hébreu sous le texte
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : L · **Dépendances** : specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md)
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🟠 Moyenne · **Effort** : L · **Dépendances** : specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md)
 >
-> Modification **M13** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
+> Modification **M13**, **lot 7** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
 ## 1. Objectif
 
@@ -79,20 +79,43 @@ FICHE DU MOT
 - Sur Marc 1 à 3 et Genèse 2, 26 mots sur 1 546 restent sans forme exacte. Ils montrent celle du dictionnaire.
 - Toucher un mot ouvre sa fiche ; toucher le numéro du verset sélectionne le verset.
 
+**Partir de la version 0.19.1**
+
+- Le bouton « Grec » ou « Hébreu » existe déjà dans le panneau du verset (`m-verse-actions.tsx`). Il ouvre encore le panneau Strong séparé (`m-strong-panel.tsx`) : le brancher sur l’affichage sous le texte.
+- Les trois cases vont dans la feuille « Texte » (`o-text-settings-sheet.tsx`).
+- La fiche du mot reprend la surface du dock (`SELECTION_SURFACE`), et le dock s’efface pendant qu’elle est ouverte, comme pour le choix de la version ([spec 57](57-mobile-choix-version.md)).
+- Le réglage `strongOriginalText` devient inutile dans le nouvel affichage : le retirer seulement si l’ordinateur ne s’en sert plus.
+- Sur ordinateur, le panneau actuel reste en place pour cette itération.
+
 ## 5. Fichiers à modifier
 
 - `src/presentation/components/molecules/m-strong-verse.tsx`
 - `src/presentation/components/molecules/m-strong-panel.tsx`
+- `src/presentation/components/molecules/m-verse-actions.tsx`
+- `src/presentation/components/organisms/o-text-settings-sheet.tsx`
+- `src/presentation/components/templates/t-reader.tsx`
 - `src/presentation/components/organisms/o-reader-content.tsx`
 - `src/presentation/hooks/use-strongs-for-verses.ts`
 - `src/presentation/stores/reader-preferences.store.ts`
 
 ## 6. Critères d'acceptation
 
-- [ ] Aucune case cochée au départ dans « Sous chaque mot du texte » ; les trois se combinent
-- [ ] En Marc 2:5, « tes » montre σου, et non σοι
-- [ ] Cocher une case ne fait pas perdre le verset en cours de lecture
+- [x] Aucune case cochée au départ dans « Sous chaque mot du texte » ; les trois se combinent
+- [x] En Marc 2:5, « tes » montre σου, et non σοι
+- [x] Cocher une case ne fait pas perdre le verset en cours de lecture
+- [x] La fiche du mot remplace le dock ; il revient à la fermeture
+- [ ] Lancer l’écoute ou présenter une étude avec les mots d’origine affichés ne casse rien
+- [ ] Sur ordinateur, le panneau Strong actuel fonctionne comme avant
 
 ## 7. Questions ouvertes
 
 - **Grec :** qui relit l’exemple de Marc 2:5 avant la mise en ligne ?
+
+## 8. Notes d'implémentation (2026-12-31)
+
+- **Rapprochement** : `src/domain/services/origin-words.service.ts` (`alignOrigin`, table `STRONG_FAMILIES` des pronoms et de G1492 → G3708, transcription du grec). Marc 2:5 : « tes » → σου.
+- **Données** : `use-origin-words.ts` lit la traduction avec ses Strong et « orig » pour les versets affichés ; `use-origin-display.ts` tient les lignes choisies, le verset annoté seul, la fiche ouverte, et garde le premier verset visible à sa place quand la hauteur change.
+- **Rendu** : `m-origin-verse-text.tsx`, chaque mot en colonne alignée en haut de la ligne. Seulement sous le point de rupture `md` ; sur ordinateur, le panneau Strong ne change pas.
+- **Fiche** : `o-origin-word-sheet.tsx`, surface du dock, sans voile ni blocage du défilement ; le dock s'efface (`dockAway`). « Le même mot ailleurs » lit 24 occurrences de la concordance BYM et montre jusqu'à 8 traductions différentes. Sélectionner un verset ferme la fiche.
+- **Reprise** : `strong-resume.store.ts` garde `origin` (verset, mot, verset seul) ; « Fiche complète » puis Retour rouvre la fiche.
+- **Non vérifié** : l'écoute et la présentation d'une étude avec les mots affichés, et un appareil réel. La relecture grecque de Marc 2:5 (question ouverte) reste à faire.

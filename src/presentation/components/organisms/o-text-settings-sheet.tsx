@@ -35,6 +35,7 @@ import {
   READING_TINT_OPTIONS,
   REVISION_MARKS_OPTIONS,
   type ColumnCount,
+  type OriginLayers,
   type ReadingLayout,
 } from '@/src/shared/constants/reader-preferences';
 import type { Theme } from '@/src/shared/constants/theme';
@@ -209,6 +210,57 @@ function Switch({
   );
 }
 
+/**
+ * « Sous chaque mot du texte » (spec 55) : trois cases à combiner, le mot grec ou hébreu, sa
+ * prononciation et son numéro Strong. Rien n'est coché au départ ; le choix est gardé.
+ */
+function OriginLayersChoice({ language, available }: { language: 'Grec' | 'Hébreu'; available: boolean }) {
+  const layers = useReaderPreferences((s) => s.originLayers);
+  const setOriginLayer = useReaderPreferences((s) => s.setOriginLayer);
+  const options: { key: keyof OriginLayers; label: string; glyph: string }[] = [
+    { key: 'word', label: language, glyph: language === 'Grec' ? 'α' : 'א' },
+    { key: 'pron', label: 'Prononciation', glyph: 'Aa' },
+    { key: 'num', label: 'Numéro', glyph: '#' },
+  ];
+  return (
+    <div role="group" aria-labelledby="origin-layers-label">
+      <Label id="origin-layers-label">Sous chaque mot du texte</Label>
+      {available ? (
+        <div className="flex flex-wrap gap-2">
+          {options.map((o) => {
+            const on = Boolean(layers?.[o.key]);
+            return (
+              <button
+                key={o.key}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => setOriginLayer(o.key, !on)}
+                className={cn(DOCK_PILL, 'flex items-center gap-2', on ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'grid h-5 w-5 place-items-center rounded-[6px] text-[11px]',
+                    on ? 'bg-primary text-primary-foreground' : 'bg-foreground/[0.12]',
+                  )}
+                >
+                  {on ? <Icon icon="hugeicons:tick-02" className="h-3.5 w-3.5" /> : <span className="font-serif">{o.glyph}</span>}
+                </span>
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="font-sans text-[13px] text-muted-foreground">
+          Pas disponible pour cette version de la Bible.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Pastille ronde (couleur, icône, avatar) : l'active est cerclée d'orange, comme dans le dock. */
 function Swatch({
   label,
@@ -247,6 +299,10 @@ interface TextSettingsSheetProps {
   onClose: () => void;
   /** Disposition (paragraphe, versets, texte seul) : seulement en lecture continue. */
   showLayout?: boolean;
+  /** Langue d'origine du passage, pour « Sous chaque mot du texte » (spec 55). */
+  originLanguage?: 'Grec' | 'Hébreu';
+  /** Mots d'origine disponibles (lecture continue, version avec ses Strong). */
+  originAvailable?: boolean;
 }
 
 /**
@@ -257,7 +313,13 @@ interface TextSettingsSheetProps {
  * Aucun réglage n'est supprimé. Restent sur ordinateur seulement, comme avant : la variante du logo
  * et l'aide des raccourcis clavier. Lit et écrit `useReaderPreferences` et le thème (`next-themes`).
  */
-export function TextSettingsSheet({ open, onClose, showLayout = true }: TextSettingsSheetProps) {
+export function TextSettingsSheet({
+  open,
+  onClose,
+  showLayout = true,
+  originLanguage = 'Grec',
+  originAvailable = true,
+}: TextSettingsSheetProps) {
   const prefs = useReaderPreferences();
   const { theme, setTheme, mounted } = useThemeCycle();
   const session = useSessionIndicator();
@@ -343,6 +405,8 @@ export function TextSettingsSheet({ open, onClose, showLayout = true }: TextSett
         onChange={setTheme}
         schema="theme"
       />
+
+      <OriginLayersChoice language={originLanguage} available={originAvailable} />
 
       <hr className="mt-5 border-0 border-t border-white/[8%]" />
       {/* « Plus de réglages » déplie, avec une animation, le bloc des autres réglages rangés par
