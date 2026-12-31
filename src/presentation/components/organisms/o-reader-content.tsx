@@ -141,6 +141,19 @@ interface ReaderContentProps {
  * Phase 5 : décorations signets/notes/surlignage + cluster d'actions (verset du milieu de la
  * sélection) branchées, sur les deux layouts.
  */
+/**
+ * Entrée d'un verset à l'arrivée sur un chapitre : fondu montant un peu plus vif que l'animation
+ * par défaut (380 ms au lieu de 500), décalé de 45 ms par verset et plafonné après le 12ᵉ, pour que
+ * le changement de chapitre se voie sans faire attendre la fin d'un long paragraphe.
+ */
+function verseEntrance(index: number): CSSProperties {
+  return {
+    animationDelay: `${Math.min(index, 12) * 45}ms`,
+    animationDuration: '380ms',
+    animationFillMode: 'backwards',
+  };
+}
+
 export function ReaderContent({
   verses,
   layout,
@@ -252,8 +265,10 @@ export function ReaderContent({
           onToggleListen={onToggleListen}
         />
 
-        {/* Texte du chapitre */}
-        <div className={cn('gap-10', wrapCls)}>
+        {/* Texte du chapitre. La clé change avec le chapitre : le texte est remonté et son entrée
+            (fondu montant, verset après verset) rejoue à chaque changement de chapitre ; sans elle,
+            les blocs gardaient leurs clés (« p-1 », numéro de verset) et le changement passait inaperçu. */}
+        <div key={`${bookId}:${chapter}`} className={cn('gap-10', wrapCls)}>
           {blocks.map((block, bi) =>
             block.kind === 'title' ? (
               <h3
@@ -295,7 +310,7 @@ export function ReaderContent({
                         (isSel || isHl) && !focusMode && 'border-l-2 border-primary bg-primary/5',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
-                      style={{ animationDelay: `${vi * 70}ms`, animationFillMode: 'backwards' }}
+                      style={verseEntrance(vi)}
                     >
                       {/* Cluster d'actions horizontal, flottant au-dessus du verset du milieu de
                           la sélection. Tactile : remplacé par un cluster fixe global (cf. dock).
@@ -410,8 +425,7 @@ export function ReaderContent({
                       style={{
                         ...(bmColor ? { textDecorationColor: bmColor } : {}),
                         ...(showHl ? ({ '--hl-color': hlColor } as CSSProperties) : {}),
-                        animationDelay: `${vi * 70}ms`,
-                        animationFillMode: 'backwards',
+                        ...verseEntrance(vi),
                       }}
                       className={cn(
                         'animate-fade-in-up group cursor-pointer scroll-mt-24 transition-[color,opacity] duration-300',
