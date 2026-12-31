@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/src/presentation/components/atoms/a-skeleton';
 import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
@@ -29,7 +30,7 @@ type State = 'loading' | 'loaded' | 'error';
 
 /**
  * Renvois d'un verset, « Passages liés » : feuille au style du dock (spec 47), centrée sur
- * ordinateur. Chaque passage : sa référence, puis le verset en entier dans la police de lecture.
+ * ordinateur. Chaque passage : sa référence et deux lignes du texte ; toucher la ligne l'ouvre.
  * Charge les extraits à la demande (`getReferences` via CQRS, version active), liste navigable.
  *
  * Porté de l'ancien `components/molecules/m-cross-refs.tsx`. Adapté au `CrossRef` du domaine
@@ -75,16 +76,16 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
       open={open}
       onClose={onClose}
       onExited={onExited}
-      title="Passages liés"
+      title={reference}
+      kicker="Passages liés"
       className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
-      <p className="-mt-1 mb-2 font-sans text-[13px] text-muted-foreground">{reference}</p>
       {state === 'error' ? (
         <p className="py-6 font-sans text-[14px] text-muted-foreground">
           Les passages liés n'ont pas pu être chargés. Vérifie ta connexion.
         </p>
       ) : (
-        <ul className="divide-y divide-white/[10%]">
+        <ul className="divide-y divide-white/[8%]">
           {refs.map((ref) => {
             const slug = crossRefSlug(ref);
             const key = `${ref.bookId}/${ref.chapter}/${ref.verseStart}`;
@@ -94,8 +95,9 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
                 <button
                   type="button"
                   onClick={() => onNavigate(ref)}
-                  className="group flex w-full flex-col gap-1.5 py-3 text-left focus:outline-none"
+                  className="group flex w-full items-start gap-3 py-3 text-left focus:outline-none"
                 >
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="font-sans text-[13px] font-semibold text-primary group-hover:underline group-focus-visible:underline">
                     {formatCrossRef(ref)}
                   </span>
@@ -105,8 +107,10 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
                       <Skeleton className="h-4 w-2/3 rounded" />
                     </span>
                   ) : excerpt ? (
-                    <span className="line-clamp-5 font-reader text-[15px] leading-[1.6] text-foreground">{excerpt}</span>
+                    <span className="line-clamp-2 font-reader text-[15px] leading-[1.55] text-foreground">{excerpt}</span>
                   ) : null}
+                  </span>
+                  <Icon icon="hugeicons:arrow-right-01" aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                 </button>
               </li>
             );

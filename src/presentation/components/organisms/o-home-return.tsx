@@ -13,7 +13,6 @@ import { useStudies } from '@/src/presentation/stores/studies.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
 import { useDoodle } from '@/src/presentation/hooks/use-doodle';
-import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useVersesText } from '@/src/presentation/hooks/use-verses-text';
 import {
   DOCK_ACTION_BTN,
@@ -67,7 +66,6 @@ function Card({ href, label, children, aside }: { href: Parameters<typeof Link>[
 export function HomeReturn({ logoSrc }: { logoSrc: string | null }) {
   const router = useRouter();
   const { doodle } = useDoodle();
-  const coarse = useCoarsePointer();
   const art = doodle?.art;
 
   const position = useReadingPosition((s) => s.position);
@@ -124,13 +122,15 @@ export function HomeReturn({ logoSrc }: { logoSrc: string | null }) {
   return (
     <div className="bg-background pb-6 text-foreground">
       <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+14px)]">
-        {doodle && art ? (
-          <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-12" />
-        ) : (
-          <span className="grid h-10 w-10 shrink-0 place-items-center">
-            {logoSrc && <Image src={logoSrc} alt="Shema Reader" width={1254} height={1254} priority className="h-10 w-10" />}
-          </span>
-        )}
+        <DoodleLogo
+          doodle={doodle && art ? { ...doodle, art } : null}
+          className="h-12"
+          logo={
+            <span className="grid h-10 w-10 shrink-0 place-items-center">
+              {logoSrc && <Image src={logoSrc} alt="Shema Reader" width={1254} height={1254} priority className="h-10 w-10" />}
+            </span>
+          }
+        />
         <VersionPicker variant="sheet" />
       </header>
 

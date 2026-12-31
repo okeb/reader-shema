@@ -16,7 +16,7 @@ export const GLASS_PILL = 'glass bg-foreground/[0.02] backdrop-blur-2xl';
  * tokens du thème (`--foreground`, `--accent`…) sur leurs valeurs sombres pour ce sous-arbre ; à
  * combiner après `GLASS_PILL` via `cn` (le fond opaque remplace la teinte translucide).
  */
-export const SELECTION_SURFACE = 'dark border border-white/[8%] bg-[#1f1e1c] text-foreground';
+export const SELECTION_SURFACE = 'dark bg-[#1f1e1c] text-foreground';
 
 /**
  * Bouton du dock sur deux lignes (barre de sélection de verset, dock du téléphone) : icône 22 px et
@@ -30,7 +30,7 @@ export const DOCK_ACTION_ICON = 'h-[22px] w-[22px]';
 /** Libellé sous l'icône : 11 px, 10 px sous 360 px de large. */
 export const DOCK_ACTION_LABEL = 'text-center font-sans text-[11px] font-medium leading-none max-[359px]:text-[10px]';
 /** Conteneur de la barre (sombre, opaque, arrondi 22 px, sans bordure). À combiner avec `GLASS_PILL`. */
-export const DOCK_BAR = `${SELECTION_SURFACE} border-0 w-[calc(100vw-1.5rem)] max-w-md overflow-visible rounded-[22px]`;
+export const DOCK_BAR = `${SELECTION_SURFACE} w-[calc(100vw-1.5rem)] max-w-md overflow-visible rounded-[22px]`;
 /**
  * Feuille du bas au style du dock (spec 57) : même surface, décollée des bords de 12 px comme le
  * dock, coins arrondis à 22 px. À passer en `className` de `BottomSheet`.

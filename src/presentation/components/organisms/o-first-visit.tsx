@@ -9,7 +9,6 @@ import { BottomSheet } from '@/src/presentation/components/molecules/m-bottom-sh
 import { DoodleLogo } from '@/src/presentation/components/molecules/m-doodle-logo';
 import { PassageLauncher } from '@/src/presentation/components/molecules/m-passage-launcher';
 import { useDoodle } from '@/src/presentation/hooks/use-doodle';
-import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useVersesText } from '@/src/presentation/hooks/use-verses-text';
 import { useStrongsForVerses } from '@/src/presentation/hooks/use-strongs-for-verses';
 import { DEFAULT_BIBLE_VERSION } from '@/src/shared/constants/bible-versions';
@@ -156,7 +155,6 @@ export function FirstVisit({ logoSrc }: FirstVisitProps) {
   const [wishKey, setWishKey] = useState(WISHES[0].key);
   const [whyOpen, setWhyOpen] = useState(false);
   const { doodle } = useDoodle();
-  const coarse = useCoarsePointer();
   const wish = WISHES.find((w) => w.key === wishKey) ?? WISHES[0];
   const book = getBookById(wish.bookId);
   const version = DEFAULT_BIBLE_VERSION;
@@ -173,13 +171,15 @@ export function FirstVisit({ logoSrc }: FirstVisitProps) {
         style={{ color: HERO_INK }}
       >
         <div className="flex items-center gap-3 font-semibold">
-          {doodle && art ? (
-            <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-14" />
-          ) : (
-            <span className="grid h-10 w-10 shrink-0 place-items-center">
-              {logoSrc && <Image src={logoSrc} alt="" width={1254} height={1254} priority className="h-10 w-10" />}
-            </span>
-          )}
+          <DoodleLogo
+            doodle={doodle && art ? { ...doodle, art } : null}
+            className="h-14"
+            logo={
+              <span className="grid h-10 w-10 shrink-0 place-items-center">
+                {logoSrc && <Image src={logoSrc} alt="" width={1254} height={1254} priority className="h-10 w-10" />}
+              </span>
+            }
+          />
           Shema Reader
         </div>
 
