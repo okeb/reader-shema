@@ -86,6 +86,8 @@ interface ReaderContentProps {
   findQuestion?: FindQuestion | null;
   /** Ouvre le panneau du verset depuis l'explication. */
   onKeepVerse?: (verse: number) => void;
+  /** Présentation de téléphone (écran tactile ou fenêtre étroite). */
+  phone?: boolean;
   reduceMotion?: boolean;
   /** Crédits de version (pied du chapitre). */
   primary: BibleVersion;
@@ -182,6 +184,7 @@ export function ReaderContent({
   onQuizSeen,
   findQuestion = null,
   onKeepVerse,
+  phone = false,
   reduceMotion = false,
   primary,
   highlightSet,
@@ -290,7 +293,7 @@ export function ReaderContent({
           chapter={chapter}
           open={infoOpen}
           onToggle={onToggleInfo}
-          quizzes={coarse ? undefined : quizzes}
+          quizzes={phone ? undefined : quizzes}
           onNavigateQuiz={onNavigateQuiz}
           onQuizSeen={onQuizSeen}
           hasAudio={hasAudio}
@@ -555,7 +558,7 @@ export function ReaderContent({
         </div>
 
         {/* Téléphone : la question au choix vient après la lecture (spec 54). */}
-        {coarse && !findQuestion && quizzes && quizzes.length > 0 && onNavigateQuiz && !getFindData(quizzes[0].id) && (
+        {phone && !findQuestion && quizzes && quizzes.length > 0 && onNavigateQuiz && !getFindData(quizzes[0].id) && (
           <QuizCard quizzes={quizzes} onNavigate={onNavigateQuiz} onSeen={(id) => onQuizSeen?.(id)} />
         )}
 

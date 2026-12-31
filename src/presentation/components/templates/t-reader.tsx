@@ -29,6 +29,7 @@ import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useChapterSwipe } from '@/src/presentation/hooks/use-chapter-swipe';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
@@ -124,6 +125,7 @@ export function TReader({
   const annotations = useAnnotations();
   const selection = useVerseSelection();
   const coarse = useCoarsePointer();
+  const phone = usePhoneLayout();
   const { cycleTheme } = useThemeCycle();
 
   const [infoOpen, setInfoOpen] = useState(false);
@@ -530,7 +532,7 @@ export function TReader({
     [mode, prefs.quizEnabled, bookId, chapter, primaryId],
   );
   // Sur téléphone, la question se cherche dans le texte ; l'ordinateur garde la carte au choix.
-  const findQuestion = useFindQuestion(coarse && !compare ? quizzes[0] : undefined);
+  const findQuestion = useFindQuestion(phone && !compare ? quizzes[0] : undefined);
   const hunting = findQuestion?.hunting === true;
   const tryVerse = findQuestion?.tryVerse;
 
@@ -927,6 +929,7 @@ export function TReader({
               quizzes={quizzes}
               onNavigateQuiz={onNavigateQuiz}
               onQuizSeen={(id) => useQuizSeen.getState().markSeen(id)}
+              phone={phone}
               findQuestion={findQuestion}
               onKeepVerse={(n) => selection.set([`${bookId}:${chapter}:${n}`])}
               reduceMotion={prefs.reduceMotion}
