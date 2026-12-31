@@ -121,8 +121,8 @@ export const DOODLES: Doodle[] = [
     art: "buisson-ardent",
   },
   {
-    // Fête de la Dédicace : du soir du 24/12/2027 à la nuit du 01/01/2028 (hebcal), à cheval sur
-    // deux années. Saisie le 2026-12-29 (Hanoukka 2026 était déjà passée).
+    // Fête de la Dédicace : choix éditorial (2026-12-31), le doodle revient chaque année à date fixe,
+    // du 25 décembre au 1er janvier, sans suivre le calendrier hébraïque.
     id: "hanoukka",
     label: "Hanoukka (fête de la Dédicace)",
     description:
@@ -132,7 +132,7 @@ export const DOODLES: Doodle[] = [
       { ref: { bookId: "jean", chapter: 8, v: "12" } },
       { ref: { bookId: "levitique", chapter: 24, v: "2-4" } },
     ],
-    when: { kind: "hebrewManual", years: { 2027: { start: "2027-12-25", end: "2028-01-01" } } },
+    when: { kind: "season", from: { day: 25, month: 12 }, to: { day: 1, month: 1 } },
     priority: 100,
     art: "menorah",
   },
