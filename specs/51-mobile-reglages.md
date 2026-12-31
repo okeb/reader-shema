@@ -1,6 +1,6 @@
 # Spec 51 — Réglages : un seul panneau au lieu de deux
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : spec 03 (réglages de lecture), spec 20 (couleur)
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : spec 03 (réglages de lecture), spec 20 (couleur)
 >
 > Modification **M9** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -54,6 +54,9 @@ Aucun réglage actuel n’est supprimé. Le prototype n’en montre qu’une par
 
 - [ ] Aucun réglage actuel n’a disparu
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Téléphone seulement** (sous `md`) : `o-text-settings-sheet.tsx`, ouverte par « Aa » du dock. Sur ordinateur, la roue (`m-appearance-menu`) et « Aa » (`m-reading-settings`) restent comme avant.
+- « Sous chaque mot du texte » arrive avec [M13](55-mobile-mots-origine.md) (lot 5). En attendant, seuls la taille et le thème sont visibles.
+- Colonnes reste visible à partir de 640 px, comme dans le panneau d'ordinateur. La variante du logo et les raccourcis clavier restaient déjà réservés à l'ordinateur.
+- Sous « Plus de réglages », à la fin : couleur d'accent, icône, réduire les animations, questions, puis l'avatar si l'on est connecté.
