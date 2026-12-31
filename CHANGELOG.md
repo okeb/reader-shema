@@ -11,6 +11,9 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
+- **Personnages et scènes** : au téléphone, le bouton « i » montre qui parle et où se passe chaque chapitre de Marc. Touche un nom : ses paroles s'allument dans le texte, et deux flèches mènent de l'une à l'autre.
+- **Lieux** : quatorze lieux de Marc ont leur page, avec une carte, les grands passages, ce qu'on en sait vraiment et des liens pour aller plus loin.
+- **Plan du chapitre** : le bouton « i » liste les parties du chapitre, dans tous les livres.
 - **Questions en lisant** : au téléphone, sur dix-neuf chapitres, une question se cherche dans le texte. Touche le verset qui répond : une piste te guide, et l'explication s'ouvre dessous. Rien n'est noté.
 
 ### Modifié

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, type CSSProperties, type KeyboardEvent, type RefObject, useMemo } from 'react';
+import { Fragment, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useMemo } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { ChapterVerse, BookInfo } from '@/src/domain/entities';
@@ -20,6 +20,7 @@ import { VersionCredits } from '@/src/presentation/components/molecules/m-versio
 import { FindAnswer, goToFindAnswer } from '@/src/presentation/components/molecules/m-find-answer';
 import { FindQuestionCard } from '@/src/presentation/components/molecules/m-find-question';
 import { QuizCard } from '@/src/presentation/components/molecules/m-quiz-card';
+import type { ActiveVoice } from '@/src/presentation/hooks/use-chapter-voices';
 import type { FindQuestion } from '@/src/presentation/hooks/use-find-question';
 import { NextChapterCard } from '@/src/presentation/components/molecules/m-next-chapter-card';
 import { getFindData } from '@/src/shared/constants/quiz';
@@ -99,6 +100,8 @@ interface ReaderContentProps {
   onQuizSeen?: (quizId: string) => void;
   /** Téléphone : question à repérer dans le texte (spec 54), sinon la carte au choix suit le texte. */
   findQuestion?: FindQuestion | null;
+  /** Personnage dont les paroles sont colorées (spec 53) ; le reste du texte s'efface. */
+  activeVoice?: ActiveVoice | null;
   /** Ouvre le panneau du verset depuis l'explication. */
   onKeepVerse?: (verse: number) => void;
   /** Présentation de téléphone (écran tactile ou fenêtre étroite). */
@@ -200,6 +203,7 @@ export function ReaderContent({
   onNavigateQuiz,
   onQuizSeen,
   findQuestion = null,
+  activeVoice = null,
   onKeepVerse,
   phone = false,
   reduceMotion = false,
@@ -237,8 +241,37 @@ export function ReaderContent({
   onGoChapter,
   origin,
 }: ReaderContentProps) {
+  // Texte d'un verset, découpé quand les paroles d'un personnage sont colorées.
+  // Les mots d'origine s'effacent le temps des paroles, puis reviennent.
+  const voiceText = (v: ChapterVerse) => {
+    if (!activeVoice) return v.text;
+    const { voice, passage } = activeVoice;
+    const now = v.number >= passage.from && v.number <= passage.to;
+    const parts: ReactNode[] = [];
+    let at = 0;
+    const rest = (to: number) => {
+      if (to > at) parts.push(<span key={`r${at}`} className="text-foreground/30">{v.text.slice(at, to)}</span>);
+    };
+    for (const s of voice.spans) {
+      if (s.verse !== v.number) continue;
+      rest(s.start);
+      parts.push(
+        <span
+          key={s.start}
+          data-voice={now ? 'now' : ''}
+          className={cn(now ? 'rounded bg-primary/10 box-decoration-clone text-primary' : 'text-foreground')}
+        >
+          {v.text.slice(s.start, s.end)}
+        </span>,
+      );
+      at = s.end;
+    }
+    rest(v.text.length);
+    return parts;
+  };
   // Texte d'un verset : simple, ou avec le mot d'origine sous chaque mot (spec 55).
   const verseText = (v: ChapterVerse) => {
+    if (activeVoice) return voiceText(v);
     const layers = origin?.layersFor(v.number);
     const data = origin?.byVerse[v.number];
     if (!origin || !layers || !data) return v.text;
@@ -320,7 +353,7 @@ export function ReaderContent({
   );
 
   return (
-    <article className={cn('mt-24 px-4 pt-6', findQuestion?.hunting ? 'pb-72' : 'pb-28')}>
+    <article className={cn('mt-24 px-4 pt-6', findQuestion?.hunting || activeVoice ? 'pb-72' : 'pb-28')}>
       <div className={cn('mx-auto', maxWCls)}>
         <BookInfoPanel
           bookName={bookName}
@@ -376,6 +409,7 @@ export function ReaderContent({
                   'animate-fade-in-up break-after-avoid text-[12px] font-semibold uppercase tracking-widest text-black/50 transition-opacity duration-300 dark:text-white/50',
                   bi === 0 ? 'mb-3 mt-0' : 'mb-3 mt-8',
                   focusActive && 'opacity-10',
+                  activeVoice && 'opacity-40',
                 )}
               >
                 {block.text}
