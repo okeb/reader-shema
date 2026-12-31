@@ -15,7 +15,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Modifié
 
-- **Fin de chapitre** : la carte « Lire la suite » prend le style sobre de l'app (numéro du chapitre dans une tuile orange, intertitre, flèche ronde) ; « Revenir à… » devient une petite pastille.
+- **Fin de chapitre** : deux tuiles côte à côte remplacent la grande carte orange : « Précédent » à gauche, « Suivant » à droite avec l'intertitre du chapitre.
 - **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.
 
 ### Corrigé
