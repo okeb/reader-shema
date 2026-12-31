@@ -1,6 +1,6 @@
 # Spec 47 — Panneau du verset : comprendre, surligner, garder
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : L · **Dépendances** : specs 08, 09, 10, 11, 12, 30 ; [spec 56](56-mobile-reprise-donnees-etudes.md)
+> **Statut** : Livré sur develop (2026-12-31), en ligne avec la version 0.14.0 · **Priorité** : 🔴 Haute · **Effort** : L · **Dépendances** : specs 08, 09, 10, 11, 12, 30 ; [spec 56](56-mobile-reprise-donnees-etudes.md)
 >
 > Modification **M5** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -16,6 +16,7 @@ Les outils se rangent selon la question du lecteur, et aucun n’est caché derr
 
 - **Inclus** : le comportement décrit ci-dessous, sur mobile.
 - **Exclu** (pour cette itération) : les modes Lecture, Étude, Prêche.
+- **Ordinateur aussi** (décision du 2026-12-31) : la pilule flottante reprend les trois groupes.
 
 ## 4. Comportement et écrans
 
@@ -91,12 +92,25 @@ Les outils se rangent selon la question du lecteur, et aucun n’est caché derr
 
 ## 6. Critères d'acceptation
 
-- [ ] Toucher un verset montre Comprendre, Surligner et Garder, et le verset reste visible
-- [ ] Versets dispersés : « Étude » est proposé, « Noter » ne l’est pas
+- [x] Toucher un verset montre Comprendre, Surligner et Garder, et le verset reste visible
+- [x] Versets dispersés : « Étude » est proposé, « Noter » ne l’est pas
 - [ ] Tout se fait au clavier et avec un lecteur d’écran ; aucune information ne passe par la seule couleur
-- [ ] En Marc 2:5, « Comparer » souligne « pardonnés » et « remis »
+- [x] En Marc 2:5, « Comparer » souligne « pardonnés » et « remis »
 
 ## 7. Questions ouvertes
 
 - ~~**Surlignages et versions**~~ : tranché le 2026-12-31, ils restent propres à chaque version.
 - ~~**Hauteur du panneau**~~ : tranché le 2026-12-31, « Comprendre » garde ses trois boutons.
+
+## 8. Réalisation (2026-12-31)
+
+- **Panneau** : `m-verse-actions.tsx`, deux formes (panneau du téléphone dans le dock, pilule de l'ordinateur), mêmes trois groupes. En tête : la référence (« Marc 2:4-5 », « Marc 2:3, 5 »), l'icône « copier » (Copier le verset, Copier le lien, Partager) et X.
+- **Comprendre** : « Grec » (Nouveau Testament, lettre α) ou « Hébreu » (lettre א) ouvre pour l'instant le panneau des mots d'origine existant, en attendant [M13](55-mobile-mots-origine.md) ; « Renvois » ouvre la liste des passages liés avec leur texte (un seul verset choisi, qui a des renvois) ; « Comparer » ouvre `m-verse-compare.tsx`.
+- **Comparer** : le verset dans les trois versions, la version lue en premier. `compareTexts` (`src/domain/services/verse-compare.service.ts`) souligne chaque mot absent d'au moins une autre version, sans tenir compte des majuscules, des accents ni de la ponctuation. En Marc 2:5 : « remis » (BYM) et « pardonnés » (Segond, Darby), mais aussi « Yéhoshoua » et « Jésus ».
+- **Surligner** : six pastilles de 28 px (32 px dès 360 px de large), nommées pour les lecteurs d'écran (« Surligner en vert », « Retirer le surlignage vert ») et cochées quand elles sont actives.
+- **Garder** : « Noter » ouvre l'éditeur de note existant, seulement si les versets se suivent ; « Étude » ouvre `m-study-picker.tsx` : les études à cocher (« en partie » si elle ne contient qu'une partie de la sélection) et un champ « Nouvelle étude… » avec « Créer ». Le favori et le signet disparaissent du panneau : l'étude « Favoris » les remplace.
+- **Feuilles** : « Comparer » et « Étude » prennent le style du dock ; le panneau glisse vers le bas avant elles et revient après.
+- **Le verset reste visible** : s'il est sous le panneau, le texte remonte (320 ms après l'ouverture).
+- **Audio** : le réglage par défaut devient « Sélection ». Il ne change pas pour qui l'a déjà réglé.
+- **Soulignement ondulé** et repères du sélecteur de chapitres : ils suivent la couleur de la première étude qui contient le verset.
+- **Six pastilles sur 320 px** : 6 × 28 px et 5 × 6 px tiennent avec le mot « Surligner ».

@@ -18,8 +18,8 @@ import { useActiveVersion } from '@/src/presentation/stores/active-version.store
 import { useReadingPosition } from '@/src/presentation/stores/reading-position.store';
 import { useStrongResume } from '@/src/presentation/stores/strong-resume.store';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
-import { useFavorites } from '@/src/presentation/stores/favorites.store';
 import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
+import { useStudies } from '@/src/presentation/stores/studies.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useQuizSeen } from '@/src/presentation/stores/quiz-seen.store';
 
@@ -55,7 +55,9 @@ import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
 import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
-import { openAfterDock } from '@/src/presentation/lib/dock-away';
+import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
+import { VerseCompare } from '@/src/presentation/components/molecules/m-verse-compare';
+import { StudyPicker } from '@/src/presentation/components/molecules/m-study-picker';
 import { FocusControl } from '@/src/presentation/components/molecules/m-focus-control';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
@@ -113,7 +115,7 @@ export function TReader({
   const { primary, primaryId, compare, hydrated: versionHydrated, setPrimary } = useActiveVersion();
   const { position, hydrated: posHydrated, save, saveVerse } = useReadingPosition();
   const { history, push, remove: removeHistoryEntry, clear: clearHistory } = useNavigationHistory();
-  const favorites = useFavorites();
+  const studies = useStudies();
   const bookmarks = useBookmarks();
   const annotations = useAnnotations();
   const selection = useVerseSelection();
@@ -249,8 +251,8 @@ export function TReader({
       version: primaryId,
     });
 
-  // Actions sur la sélection (copier/favori/signet/surlignage/note) + valeurs dérivées partagées
-  // par le rendu (`selectionData`, `bmIdFor`, `groupColorById`) et le panneau Strong.
+  // Actions sur la sélection (copier, études, surlignage, note) + valeurs dérivées partagées
+  // par le rendu (`selectionData`, `bmIdFor`, `studyColorOf`) et le panneau Strong.
   const bookName = book?.name ?? bookId;
   const verseActions = useVerseActions({
     mode,
@@ -261,11 +263,14 @@ export function TReader({
     bookName,
     version: primaryId,
     selection,
-    favorites,
-    bookmarks,
+    studies,
     annotations,
   });
-  const { selectionData, groupColorById, bmIdFor } = verseActions;
+  const { selectionData, studyColorOf, bmIdFor } = verseActions;
+
+  // Feuilles « Comparer » et « Étude » du panneau du verset (spec 47) : le dock s'efface d'abord.
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [studyPickerOpen, setStudyPickerOpen] = useState(false);
 
   // Cluster d'actions au survol prolongé (vue paragraphe / ligne, desktop).
   const hover = useHoverCluster(selection.isSelected);
@@ -423,6 +428,20 @@ export function TReader({
       if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [mode, verses, bookId, chapter, saveVerse]);
+
+  // Le texte remonte si le panneau du verset (téléphone) cache le verset touché (spec 47).
+  useEffect(() => {
+    if (!coarse || mode !== 'read' || !selection.anchorId) return;
+    const n = selection.anchorId.split(':').pop();
+    const id = window.setTimeout(() => {
+      const verseEl = document.querySelector<HTMLElement>(`[data-verse="${n}"]`);
+      const panel = document.querySelector<HTMLElement>('[data-verse-panel]');
+      if (!verseEl || !panel) return;
+      const overlap = verseEl.getBoundingClientRect().bottom - (panel.getBoundingClientRect().top - 16);
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
+    }, 320);
+    return () => window.clearTimeout(id);
+  }, [coarse, mode, selection.anchorId, prefs.reduceMotion]);
 
   // Vide la sélection quand on change de passage.
   useEffect(() => {
@@ -749,6 +768,13 @@ export function TReader({
 
   const strongsAvailable = primary.hasStrongs !== false;
 
+  const testamentLang: 'Grec' | 'Hébreu' = book?.section === 'messie' ? 'Grec' : 'Hébreu';
+  const firstSelected = verseActions.selectionStudyItems[0];
+  const selectionRefs =
+    mode === 'read' && verseActions.selectionStudyItems.length === 1 && firstSelected?.verse != null
+      ? crossRefs.getForVerse(firstSelected.verse)
+      : [];
+
   const verseActionsBundle: VerseActionsBundle = {
     count: selection.count,
     reference: verseActions.selectionReference,
@@ -758,32 +784,32 @@ export function TReader({
     onCopyVerse: verseActions.copyVerse,
     shared: verseActions.shared,
     onShare: verseActions.shareSelected,
-    favorited: verseActions.favorited,
-    onToggleFavorite: verseActions.favoriteSelected,
     onClear: clearSelection,
+    // Comprendre
+    originalLanguage: testamentLang,
     onStrongs: strongsAvailable ? toggleStrongs : undefined,
     strongsOpen,
-    groups: bookmarks.groups,
-    bookmarkGroupId: verseActions.selectionBookmarkGroupId,
-    isBookmarked: verseActions.selectionBookmarked,
-    onBookmark: verseActions.bookmarkSelected,
-    onCreateBookmarkGroup: verseActions.createBookmarkGroupForSelection,
-    onRemoveBookmark: verseActions.removeBookmarkForSelection,
-    // Surligner / retirer : on désélectionne ensuite pour révéler aussitôt le feutre (le feutre est
-    // masqué tant que le verset est sélectionné, pour éviter le double fond avec la surbrillance).
+    onCompare:
+      verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setCompareOpen(true)) : undefined,
+    onCrossRefs:
+      selectionRefs.length > 0 && firstSelected?.verse != null
+        ? () => openRefsForVerse(firstSelected.verse!)
+        : undefined,
+    // Surligner : la couleur choisie surligne puis ferme le panneau (la surbrillance de la
+    // sélection masquerait le feutre) ; la couleur déjà active retire le surlignage.
     onHighlight: (color) => {
       verseActions.highlightSelected(color);
       clearSelection();
     },
     highlightColor: verseActions.selectionHighlightColor,
-    highlighted: verseActions.selectionHighlighted,
-    onRemoveHighlight: () => {
-      verseActions.removeHighlightForSelection();
-      clearSelection();
-    },
-    onNote: openNoteForSelection,
+    // Garder
+    onNote: verseActions.selectionContiguous ? openNoteForSelection : undefined,
     hasNote: verseActions.selectionHasNote,
+    onStudy:
+      verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setStudyPickerOpen(true)) : undefined,
+    studyCount: verseActions.selectionStudyCount,
   };
+
 
   // --- Mise en page ----------------------------------------------------------- @nolint
 
@@ -880,8 +906,7 @@ export function TReader({
               dimmed={dimmed}
               handleVerseClick={handleVerseClick}
               bmIdFor={bmIdFor}
-              groupColorById={groupColorById}
-              bookmarkOf={bookmarks.bookmarkOf}
+              studyColorOf={studyColorOf}
               highlightOf={annotations.highlightOf}
               hasNote={(id) => annotations.hasNote(id)}
               onOpenNote={openNoteForVerse}
@@ -1098,6 +1123,31 @@ export function TReader({
         version={primaryId}
         onNavigate={goToCrossRef}
         onClose={() => setRefsTarget(null)}
+      />
+
+      {/* Panneau du verset (spec 47) : Comparer et Étude. */}
+      <VerseCompare
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        onExited={() => dockAway(false)}
+        reference={verseActions.selectionReference}
+        items={verseActions.selectionStudyItems.map((v) => ({
+          id: `${v.bookId}:${v.chapter}:${v.verse}`,
+          bookId: v.bookId!,
+          chapter: v.chapter!,
+          verse: v.verse!,
+        }))}
+        primaryId={primaryId}
+      />
+      <StudyPicker
+        open={studyPickerOpen}
+        onClose={() => setStudyPickerOpen(false)}
+        onExited={() => dockAway(false)}
+        reference={verseActions.selectionReference}
+        studies={studies.studies}
+        verseIds={verseActions.selectedBookmarkIds}
+        onToggle={verseActions.toggleStudyForSelection}
+        onCreate={verseActions.createStudyForSelection}
       />
 
       {/* Avant/après d'un verset révisé récemment (spec 41). */}

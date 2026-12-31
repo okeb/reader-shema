@@ -9,8 +9,15 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Comparer un verset** : touche un verset, puis « Comparer », pour le lire dans chaque version, les mots qui diffèrent soulignés.
+- **Études** : range un verset dans une ou plusieurs études avec « Étude », ou crée-en une sur place. Tes signets et tes favoris y sont repris automatiquement, sans rien perdre.
+
 ### Modifié
 
+- **Panneau du verset** : toucher un verset ouvre trois groupes, Comprendre (Grec ou Hébreu, Comparer, Renvois), Surligner (six couleurs, sans détour) et Garder (Noter, Étude). Sur ordinateur, la barre flottante reprend les mêmes groupes. « Noter » n'apparaît que pour des versets qui se suivent.
+- **Audio d'un verset** : par défaut, le bouton n'apparaît que sur le verset touché.
 - **Dock sur téléphone** : il prend la forme d'une pilule, et Carnet et Texte s'éclairent en rond au survol.
 
 ## [0.13.4] : 2026-12-31
