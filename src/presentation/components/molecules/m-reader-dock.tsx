@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import {
@@ -86,6 +87,13 @@ export function ReaderDock({
   // qu'à la barre d'outils complète (défilement horizontal).
   const clusterMode = coarse && selectionCount > 0 && !strongsOpen;
   const { hidden, atEnd } = useHideOnScroll(!clusterMode);
+  // Le choix de la version ouvert (spec 57) fait s'effacer le dock jusqu'à sa fermeture.
+  const [pickerOpen, setPickerOpen] = useState(false);
+  useEffect(() => {
+    const onPicker = (e: Event) => setPickerOpen(Boolean((e as CustomEvent<{ open: boolean }>).detail?.open));
+    window.addEventListener('bym:dock-away', onPicker);
+    return () => window.removeEventListener('bym:dock-away', onPicker);
+  }, []);
   const arrows = mode === 'read';
 
   return (
@@ -96,12 +104,15 @@ export function ReaderDock({
       {!clusterMode && (
         <nav
           aria-label="Lecture"
+          aria-hidden={pickerOpen || undefined}
+          inert={pickerOpen}
           className={cn(
             'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 md:hidden',
             GLASS_PILL,
             DOCK_BAR,
             'transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100',
             hidden && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
+            pickerOpen && 'pointer-events-none !translate-y-[calc(100%+28px)] !opacity-0',
           )}
         >
           <span className="animate-fade-in-up flex w-full items-center px-1.5 py-1.5">

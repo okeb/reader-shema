@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import { GLASS_PILL, SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
 import { useVersesText } from '@/src/presentation/hooks/use-verses-text';
 import { firstVisibleVerse } from '@/src/presentation/lib/reader-helpers';
 import { BIBLE_VERSIONS, otherVersions, type BibleVersion } from '@/src/shared/constants/bible-versions';
 import { getBookById } from '@/src/shared/constants/bible-books';
+import { getVersionImage } from '@/src/shared/constants/version-images';
 import { BottomSheet } from './m-bottom-sheet';
 
 interface VersionPickerProps {
@@ -228,28 +229,51 @@ function VersionRow({
 }) {
   const { data } = useVersesText(version.id, [{ id: 'v', bookId, chapter, verse }]);
   const text = data?.v;
+  const image = getVersionImage(version.id);
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onPick}
-      className="flex w-full items-start gap-3 border-b border-border py-3 text-left"
+      className={cn(
+        'flex w-full items-start gap-3.5 rounded-[14px] px-2.5 py-3 text-left transition-colors hover:bg-primary/10',
+        active && 'bg-primary/10',
+      )}
     >
+      {/* Image de la Bible à gauche, sa description à droite (spec 57). Sans image, un rectangle
+          gris de même taille garde la même mise en page pour toutes les versions. */}
+      {image ? (
+        <img
+          src={image}
+          alt={`Couverture de la ${version.label}`}
+          width={72}
+          height={104}
+          loading="lazy"
+          className="h-[104px] w-[72px] shrink-0 rounded-md object-cover shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+        />
+      ) : (
+        <span aria-hidden className="h-[104px] w-[72px] shrink-0 rounded-md bg-foreground/[0.08]" />
+      )}
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{version.label}</span>
-        <span className="block text-[15px] text-muted-foreground">{version.shortLabel}</span>
-        <span className="mt-1.5 block min-h-[1.55em] font-reader text-[17px] leading-[1.55]">
+        <span className={cn('block text-[15px] font-semibold', active && 'text-primary')}>{version.label}</span>
+        <span className="mt-0.5 block font-sans text-[11px] font-medium text-muted-foreground">
+          {version.shortLabel}
+        </span>
+        <span className="mt-1.5 block min-h-[1.55em] font-reader text-base leading-[1.55] text-foreground/90">
           {text ?? <span className="inline-block h-4 w-3/4 animate-pulse rounded bg-foreground/10 align-middle" />}
         </span>
       </span>
       <Icon
         icon="hugeicons:tick-02"
         aria-hidden
-        className={cn('mt-1 h-6 w-6 shrink-0 text-primary', !active && 'opacity-0')}
+        className={cn('mt-0.5 h-[22px] w-[22px] shrink-0 text-primary', !active && 'opacity-0')}
       />
     </button>
   );
 }
+
+/** Temps laissé au dock pour descendre avant que la feuille ne monte (ms) : sa transition dure 300 ms. */
+const DOCK_OUT_MS = 220;
 
 /**
  * Variante mobile (specs 43 et 51) : la version lue s'affiche en haut à droite ; la toucher ouvre
@@ -264,6 +288,24 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
   const book = getBookById(bookId);
   const usable = BIBLE_VERSIONS.filter((v) => !v.comingSoon);
 
+  // Pendant le choix de la version, le dock du bas s'efface et la feuille prend sa place (spec 57).
+  // À la fermeture, la feuille glisse d'abord vers le bas ; le dock ne revient qu'ensuite (onExited).
+  const dockAway = (away: boolean) => window.dispatchEvent(new CustomEvent('bym:dock-away', { detail: { open: away } }));
+  // À l'ouverture, l'inverse : le dock descend d'abord, puis la feuille monte.
+  const openTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
+  const openSheet = () => {
+    if (open) return;
+    const v = firstVisibleVerse() ?? 1;
+    dockAway(true);
+    window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setVerse(v), DOCK_OUT_MS);
+  };
+  // Le contenu reste affiché pendant la sortie : on garde le dernier verset montré.
+  const [shownVerse, setShownVerse] = useState<number | null>(null);
+  if (verse != null && verse !== shownVerse) setShownVerse(verse);
+  useEffect(() => () => void window.dispatchEvent(new CustomEvent('bym:dock-away', { detail: { open: false } })), []);
+
   return (
     <>
       <button
@@ -271,7 +313,7 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Version : ${primary.label}${compare ? `, comparée avec ${compare.label}` : ''}`}
-        onClick={() => setVerse(firstVisibleVerse() ?? 1)}
+        onClick={openSheet}
         className="glass group flex shrink-0 items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl"
       >
         {/* Mêmes proportions que le sélecteur de livre du centre (hauteur, taille du texte). */}
@@ -288,29 +330,41 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
         </span>
       </button>
 
-      <BottomSheet open={open} onClose={close} title="Version">
-        {open && (
+      <BottomSheet
+        open={open}
+        onClose={close}
+        title="Version"
+        onExited={() => dockAway(false)}
+        className={cn(
+          SELECTION_SURFACE,
+          'mx-3 mb-[calc(env(safe-area-inset-bottom,0px)+12px)] w-[calc(100%-1.5rem)] rounded-[22px] px-3 pb-4 shadow-lg',
+        )}
+      >
+        {shownVerse != null && (
           <>
-            {usable.map((v) => (
-              <VersionRow
-                key={v.id}
-                version={v}
-                active={v.id === primary.id}
-                bookId={bookId}
-                chapter={chapter}
-                verse={verse}
-                onPick={() => {
-                  setPrimary(v.id);
-                  close();
-                }}
-              />
-            ))}
-            <p className="my-3.5 text-muted-foreground">
-              Le même verset, {book?.name ?? bookId} {chapter}:{verse}, dans chaque version.
+            <div className="flex flex-col gap-y-2">
+              {usable.map((v) => (
+                <VersionRow
+                  key={v.id}
+                  version={v}
+                  active={v.id === primary.id}
+                  bookId={bookId}
+                  chapter={chapter}
+                  verse={shownVerse}
+                  onPick={() => {
+                    setPrimary(v.id);
+                    close();
+                  }}
+                />
+              ))}
+            </div>
+            <p className="mx-2.5 my-3.5 font-sans text-[13px] text-muted-foreground">
+              Le même verset, {book?.name ?? bookId} {chapter}:{shownVerse}, dans chaque version.
             </p>
 
-            <p className="mb-2 mt-5 text-[15px] font-semibold">Comparer avec…</p>
-            <div className="flex flex-wrap gap-2">
+            <hr className="mx-2.5 mt-1 border-0 border-t border-white/[8%]" />
+            <p className="mx-2.5 mb-2 mt-4 text-[15px] font-semibold">Comparer avec…</p>
+            <div className="mx-2.5 flex flex-wrap gap-2">
               {otherVersions(primary.id).map((v) => {
                 const active = compare?.id === v.id;
                 return (
@@ -323,8 +377,10 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
                       close();
                     }}
                     className={cn(
-                      'h-[46px] rounded-full border px-4 text-[15px]',
-                      active ? 'border-2 border-foreground font-semibold' : 'border-border',
+                      'h-11 rounded-full px-4 text-sm font-medium transition-colors',
+                      active
+                        ? 'bg-primary/10 font-semibold text-primary'
+                        : 'bg-foreground/[0.08] text-foreground hover:bg-primary/10 hover:text-primary',
                     )}
                   >
                     {v.label}
@@ -339,7 +395,7 @@ function VersionSheetPicker({ bookId, chapter }: { bookId: string; chapter: numb
                   setCompare(null);
                   close();
                 }}
-                className="mt-3 min-h-11 font-semibold text-primary"
+                className="mx-2.5 mt-3 min-h-11 rounded-full font-semibold text-primary transition-colors"
               >
                 Arrêter la comparaison
               </button>
