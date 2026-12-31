@@ -15,6 +15,7 @@ import { dockAway } from '@/src/presentation/lib/dock-away';
 import { OptionSchema, type SchemaKind } from '@/src/presentation/components/molecules/m-option-schema';
 import { Avatar } from '@/src/presentation/components/atoms/a-avatar';
 import { useSessionIndicator } from '@/src/presentation/components/organisms/o-account-provider';
+import { useQuizHidden } from '@/src/presentation/stores/quiz-hidden.store';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
 import { appIconPath } from '@/src/shared/constants/brand-logos';
@@ -580,7 +581,11 @@ export function TextSettingsSheet({
                   label="Questions en lisant"
                   hint="Sur quelques chapitres, une question sur le texte"
                   checked={prefs.quizEnabled}
-                  onChange={prefs.toggleQuiz}
+                  onChange={() => {
+                    // Rallumer le réglage fait réapparaître les questions masquées (spec 54).
+                    if (!prefs.quizEnabled) useQuizHidden.getState().clear();
+                    prefs.toggleQuiz();
+                  }}
                 />
                 <Switch
                   label="Réduire les animations"

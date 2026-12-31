@@ -17,7 +17,7 @@ interface QuizExplanationProps {
 }
 
 /**
- * Résultat de la carte quiz : bandeau vert/rouge (bonne réponse rappelée si raté) + explication.
+ * Résultat de la carte quiz : bandeau vert ou neutre (bonne réponse rappelée au besoin) + explication.
  * « Voir le verset » navigue vers la référence de la question ; « Refaire » réinitialise.
  * Extrait de l'ancien `m-quiz-card` (Phase 6, scission).
  */
@@ -35,12 +35,12 @@ export function QuizExplanation({
   // Le détail choix par choix est affiché par `QuizReview` ; ici, un bandeau sans ambiguïté
   // (couleur et icône fixes, indépendantes de la couleur d'accent).
   const headline = isCorrect
-    ? 'Bonne réponse !'
+    ? "C'est bien ça"
     : isOrder
-      ? "Raté : l'ordre n'est pas le bon"
+      ? "Pas tout à fait : l'ordre est différent"
       : isMultiple
         ? 'Pas tout à fait : voir la correction ci-dessus'
-        : 'Raté';
+        : 'Pas tout à fait';
 
   return (
     <div className="animate-in fade-in duration-300">
@@ -50,11 +50,11 @@ export function QuizExplanation({
           'mb-3 flex items-start gap-2.5 rounded-xl px-4 py-3',
           isCorrect
             ? 'bg-green-600/15 text-green-800 dark:bg-green-400/15 dark:text-green-300'
-            : 'bg-destructive/15 text-destructive',
+            : 'bg-foreground/[0.06] text-foreground',
         )}
       >
         <Icon
-          icon={isCorrect ? 'ph:check-circle-fill' : 'ph:x-circle-fill'}
+          icon={isCorrect ? 'ph:check-circle-fill' : 'ph:info-fill'}
           className="mt-0.5 h-5 w-5 shrink-0"
           aria-hidden="true"
         />

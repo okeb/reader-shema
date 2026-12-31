@@ -151,6 +151,15 @@ export const CREDITS = {
 } as const;
 
 /** Renvois (cross-references) — openbible.info, licence CC-BY (attribution obligatoire). */
+export const PLACES_CREDIT = {
+  text: "Cartes des lieux : positions de Bible Geocoding Data (openbible.info, licence CC-BY), tracés d'eau © les contributeurs d'OpenStreetMap (licence ODbL), côtes de Natural Earth (domaine public).",
+  links: [
+    { label: "openbible.info", url: "https://www.openbible.info/geo/" },
+    { label: "Licence CC-BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+    { label: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+  ],
+} as const;
+
 export const CROSS_REFS_CREDIT = {
   text: "Renvois bibliques dérivés du Treasury of Scripture Knowledge, compilés par openbible.info — licence CC-BY.",
   source: "https://www.openbible.info/labs/cross-references/",

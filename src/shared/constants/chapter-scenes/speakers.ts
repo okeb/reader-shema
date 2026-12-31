@@ -1,0 +1,69 @@
+/**
+ * Personnages qui parlent (spec 53). `usual` : nom usuel, pour la Segond et la Darby ; `bym` : nom
+ * de la Bible de Yéhoshoua ha Mashiah quand il diffère. Quand le texte ne dit pas qui parle, le nom
+ * reste ouvert (« Des gens »).
+ */
+export interface SpeakerName {
+  usual: string;
+  bym?: string;
+}
+
+export const SPEAKERS: Record<string, SpeakerName> = {
+  jesus: { usual: 'Jésus', bym: 'Yéhoshoua' },
+  'jean-baptiste': { usual: 'Jean-Baptiste', bym: 'Yohanan le baptiseur' },
+  esaie: { usual: 'Ésaïe', bym: 'Les prophètes' },
+  ecriture: { usual: "L'Écriture" },
+  'voix-cieux': { usual: 'Une voix des cieux' },
+  'voix-nuee': { usual: 'Une voix dans la nuée' },
+  'esprit-impur': { usual: "L'esprit impur" },
+  'esprits-impurs': { usual: 'Les esprits impurs' },
+  foule: { usual: 'La foule' },
+  gens: { usual: 'Des gens' },
+  disciples: { usual: 'Les disciples' },
+  disciple: { usual: 'Un disciple' },
+  pierre: { usual: 'Pierre', bym: 'Petros' },
+  'simon-compagnons': { usual: 'Simon et ses compagnons', bym: "Shim'ôn et ses compagnons" },
+  jean: { usual: 'Jean', bym: 'Yohanan' },
+  'jacques-jean': { usual: 'Jacques et Jean', bym: 'Yaacov et Yohanan' },
+  'quatre-disciples': {
+    usual: 'Pierre, Jacques, Jean et André',
+    bym: 'Petros, Yaacov, Yohanan et Andreas',
+  },
+  judas: { usual: 'Judas', bym: 'Yéhouda' },
+  lepreux: { usual: 'Un lépreux' },
+  scribes: { usual: 'Les scribes' },
+  scribe: { usual: 'Un scribe' },
+  pharisiens: { usual: 'Les pharisiens' },
+  'pharisiens-herodiens': { usual: 'Des pharisiens et hérodiens' },
+  sadduceens: { usual: 'Les sadducéens' },
+  chefs: { usual: 'Les chefs religieux' },
+  'grand-pretre': { usual: 'Le souverain sacrificateur', bym: 'Le grand-prêtre' },
+  proches: { usual: 'Les proches de Jésus', bym: 'Les proches de Yéhoshoua' },
+  jairus: { usual: 'Jaïrus', bym: 'Yaïr' },
+  'gens-jairus': { usual: 'Des gens de chez Jaïrus', bym: 'Des gens de chez Yaïr' },
+  'femme-malade': { usual: 'La femme malade' },
+  nazareth: { usual: 'Les gens de Nazareth' },
+  herode: { usual: 'Hérode' },
+  'fille-herodias': { usual: "La fille d'Hérodias" },
+  herodias: { usual: 'Hérodias' },
+  'syro-phenicienne': { usual: 'La femme syro-phénicienne' },
+  'aveugle-bethsaida': { usual: "L'aveugle de Bethsaïda" },
+  'pere-enfant': { usual: "Le père de l'enfant" },
+  'homme-riche': { usual: "L'homme riche" },
+  bartimee: { usual: 'Bartimée', bym: 'Bartimaios' },
+  temoins: { usual: 'De faux témoins' },
+  servante: { usual: 'Une servante' },
+  pilate: { usual: 'Pilate' },
+  soldats: { usual: 'Les soldats' },
+  passants: { usual: 'Les passants' },
+  centenier: { usual: 'Le centenier' },
+  femmes: { usual: 'Les femmes' },
+  'jeune-homme': { usual: 'Le jeune homme en blanc' },
+};
+
+/** Nom d'un personnage dans la version lue. */
+export function speakerName(id: string, versionId: string): string {
+  const s = SPEAKERS[id];
+  if (!s) return id;
+  return versionId === 'bym' ? (s.bym ?? s.usual) : s.usual;
+}

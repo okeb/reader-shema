@@ -29,6 +29,7 @@ import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useChapterSwipe } from '@/src/presentation/hooks/use-chapter-swipe';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
@@ -38,6 +39,8 @@ import { useStrongData } from '@/src/presentation/hooks/use-strong-data';
 import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
+import { useChapterVoices } from '@/src/presentation/hooks/use-chapter-voices';
+import { useFindQuestion } from '@/src/presentation/hooks/use-find-question';
 import {
   firstVisibleVerse,
   nextChapterOf,
@@ -55,6 +58,9 @@ import { OParallelReader } from '@/src/presentation/components/organisms/o-paral
 import { ReaderContent } from '@/src/presentation/components/organisms/o-reader-content';
 import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-bible-reader-skeleton';
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
+import { FindQuestionBar } from '@/src/presentation/components/molecules/m-find-question-bar';
+import { ChapterInfoSheet } from '@/src/presentation/components/molecules/m-chapter-info-sheet';
+import { VoiceBar } from '@/src/presentation/components/molecules/m-voice-bar';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
 import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
 import { OriginWordSheet } from '@/src/presentation/components/organisms/o-origin-word-sheet';
@@ -124,6 +130,7 @@ export function TReader({
   const annotations = useAnnotations();
   const selection = useVerseSelection();
   const coarse = useCoarsePointer();
+  const phone = usePhoneLayout();
   const { cycleTheme } = useThemeCycle();
 
   const [infoOpen, setInfoOpen] = useState(false);
@@ -491,6 +498,48 @@ export function TReader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // --- Questions en lisant (spec 54) ------------------------------------------ @nolint
+
+  // Questions du chapitre courant (mode read, si l'option est active), avec les noms de la version.
+  const quizzes = useMemo(
+    () => (mode === 'read' && prefs.quizEnabled ? getQuizzes(bookId, chapter, primaryId) : []),
+    [mode, prefs.quizEnabled, bookId, chapter, primaryId],
+  );
+  // Sur téléphone, la question se cherche dans le texte ; l'ordinateur garde la carte au choix.
+  const findQuestion = useFindQuestion(phone && !compare ? quizzes[0] : undefined);
+  const hunting = findQuestion?.hunting === true;
+  const tryVerse = findQuestion?.tryVerse;
+
+  // --- Personnages et scènes (spec 53) ----------------------------------------- @nolint
+
+  const [infoSheetOpen, setInfoSheetOpen] = useState(false);
+  const voices = useChapterVoices(bookId, chapter, phone && mode === 'read' && !compare ? verses : undefined, primaryId);
+  const { active: activeVoice, start: startVoice } = voices;
+  const voiceOn = activeVoice != null;
+  const stopHunt = findQuestion?.stop;
+  // Le passage en cours vient au milieu de l'écran.
+  useEffect(() => {
+    if (!activeVoice) return;
+    const id = window.requestAnimationFrame(() => {
+      document
+        .querySelector('[data-voice="now"]')
+        ?.scrollIntoView({ behavior: prefs.reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [activeVoice, prefs.reduceMotion]);
+  const openInfo = useCallback(() => {
+    if (!phone) return setInfoOpen((o) => !o);
+    stopHunt?.();
+    openAfterDock(() => setInfoSheetOpen(true));
+  }, [phone, stopHunt]);
+  const openFromInfo = useCallback(
+    (b: string, c: number, v: number) => {
+      setInfoSheetOpen(false);
+      router.replace(`/${locale}/read?livre=${b}&chap=${c}&v=${v}`, { scroll: false });
+    },
+    [router, locale],
+  );
+
   // --- Raccourcis clavier ----------------------------------------------------- @nolint
 
   // F : l'étude « Favoris », qui reprend les anciens favoris (spec 56).
@@ -523,7 +572,7 @@ export function TReader({
     toggleBookmarkPanel,
     toggleHistoryPanel,
     toggleNotesPanel,
-    toggleInfo: () => setInfoOpen((o) => !o),
+    toggleInfo: openInfo,
     onFavorites: openFavorites,
     onToggleHelp: () => setHelpOpen((o) => !o),
     onEscape: () => setHelpOpen(false),
@@ -534,6 +583,13 @@ export function TReader({
   const handleVerseClick = useCallback(
     (id: string) => {
       if (window.getSelection()?.toString()) return;
+      // Recherche en cours : toucher un verset répond, sans ouvrir son panneau.
+      if (hunting) {
+        tryVerse?.(Number(id.split(':').pop()));
+        return;
+      }
+      // Paroles colorées : le texte se lit, il ne se sélectionne pas.
+      if (voiceOn) return;
       const willSelect = !selection.isSelected(id);
       selection.toggle(id);
       // Desktop : démarre le minuteur d'apparition du cluster dès la sélection au clic (sans
@@ -542,7 +598,7 @@ export function TReader({
       if (willSelect) hover.startHoverCluster(id);
       else hover.endHoverCluster();
     },
-    [selection, coarse, hover],
+    [selection, coarse, hover, hunting, tryVerse, voiceOn],
   );
 
   // Effacer la sélection (action « ✕ » du cluster). La surbrillance `?v=` (URL) persiste jusqu'à
@@ -621,8 +677,6 @@ export function TReader({
 
   // --- Quiz (Phase 6) --------------------------------------------------------- @nolint
 
-  // Questions du chapitre courant (mode read, si l'option est active).
-  const quizzes = mode === 'read' && prefs.quizEnabled ? getQuizzes(bookId, chapter) : [];
 
   // « Voir le verset » d'une question : bascule la lecture sur le verset cible (`?v=`).
   const onNavigateQuiz = useCallback(
@@ -901,7 +955,7 @@ export function TReader({
   // Balayage horizontal sur le texte → chapitre voisin (spec 45). Tactile, lecture continue seule,
   // jamais pendant une sélection ni en vue parallèle (les panneaux sont hors de <main>).
   useChapterSwipe(mainRef, {
-    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && originWord == null,
+    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && originWord == null && !hunting && !voiceOn,
     onNext: goNext,
     onPrev: goPrev,
   });
@@ -970,10 +1024,15 @@ export function TReader({
               bookName={bookName}
               bookInfo={bookInfo ?? null}
               infoOpen={infoOpen}
-              onToggleInfo={() => setInfoOpen((o) => !o)}
+              onToggleInfo={openInfo}
               quizzes={quizzes}
               onNavigateQuiz={onNavigateQuiz}
               onQuizSeen={(id) => useQuizSeen.getState().markSeen(id)}
+              phone={phone}
+              findQuestion={findQuestion}
+              activeVoice={activeVoice}
+              onKeepVerse={(n) => selection.set([`${bookId}:${chapter}:${n}`])}
+              reduceMotion={prefs.reduceMotion}
               primary={primary}
               highlightSet={highlightSet}
               highlightFirst={highlightFirst}
@@ -1059,7 +1118,37 @@ export function TReader({
         )}
       </main>
 
+      {hunting && findQuestion && <FindQuestionBar question={findQuestion} />}
+      {activeVoice && (
+        <VoiceBar
+          active={activeVoice}
+          versionId={primaryId}
+          reduceMotion={prefs.reduceMotion}
+          onMove={voices.move}
+          onStop={voices.stop}
+        />
+      )}
+      <ChapterInfoSheet
+        open={infoSheetOpen}
+        onClose={() => setInfoSheetOpen(false)}
+        onExited={() => dockAway(false)}
+        bookName={bookName}
+        chapter={chapter}
+        versionId={primaryId}
+        bookInfo={bookInfo ?? null}
+        verses={verses ?? []}
+        content={voices}
+        onGoToVerse={(v) => openFromInfo(bookId, chapter, v)}
+        onOpenPassage={openFromInfo}
+        onVoice={(id) => {
+          setInfoSheetOpen(false);
+          selection.clear();
+          startVoice(id);
+        }}
+      />
+
       <ReaderDock
+        away={hunting || voiceOn}
         mode={mode}
         coarse={coarse}
         selectionCount={selection.count}
