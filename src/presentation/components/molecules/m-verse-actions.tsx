@@ -83,7 +83,7 @@ const PILL_LABEL = 'whitespace-nowrap font-sans text-[10px] font-medium leading-
 
 /** Tuile « Comprendre » du panneau (téléphone) : icône au-dessus du mot. */
 const PANEL_TILE =
-  'flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl bg-foreground/[0.1] px-1 font-sans text-[13px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl bg-foreground/[0.1] px-1 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 
 /** Pastille « Garder » du panneau (téléphone) : icône et mot sur une ligne. */
 const PANEL_BTN =

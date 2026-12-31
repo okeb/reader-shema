@@ -126,7 +126,7 @@ export function NoteViewer({
                 {active.verses.map((v) => v.text).filter(Boolean).join(' ')}
               </p>
             )}
-            <p className="whitespace-pre-wrap font-sans text-[14px] leading-relaxed text-foreground">
+            <p className="whitespace-pre-wrap font-sans text-[15px] leading-relaxed text-foreground">
               {active.text || <span className="italic text-muted-foreground">Note vide</span>}
             </p>
           </div>
