@@ -16,6 +16,8 @@ export interface DoodleLogoProps {
   logo: ReactNode;
   /** Hauteur du doodle (ex. `h-[4.5rem] md:h-20`). */
   className?: string;
+  /** Aligne le logo en haut du doodle (barre du lecteur collée en haut) au lieu de le centrer. */
+  alignTop?: boolean;
   /** Quand cette clé change (changement de chapitre), le doodle revient. */
   replayKey?: string;
 }
@@ -28,7 +30,7 @@ export interface DoodleLogoProps {
  * couleur sur le coin du logo signale l'occasion et ouvre la même feuille. Le logo garde son rôle
  * (lien vers l'accueil). Avec « Réduire les animations », le passage se fait sans fondu.
  */
-export function DoodleLogo({ doodle, logo, className, replayKey }: DoodleLogoProps) {
+export function DoodleLogo({ doodle, logo, className, replayKey, alignTop = false }: DoodleLogoProps) {
   const [phase, setPhase] = useState<'doodle' | 'logo'>('doodle');
   const [sheetOpen, setSheetOpen] = useState(false);
   const id = doodle?.id;
@@ -45,7 +47,7 @@ export function DoodleLogo({ doodle, logo, className, replayKey }: DoodleLogoPro
 
   return (
     <>
-      <span className="relative inline-grid items-center justify-items-start [&>*]:[grid-area:1/1]">
+      <span className={cn('relative inline-grid justify-items-start [&>*]:[grid-area:1/1]', alignTop ? 'items-start' : 'items-center')}>
         <span
           className={cn(
             'relative inline-block transition-[opacity,transform] duration-500 ease-out',
