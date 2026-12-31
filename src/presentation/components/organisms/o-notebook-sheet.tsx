@@ -352,7 +352,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
   };
 
   const undoBar = removed && (
-    <div role="status" className="sticky bottom-[76px] z-10 mt-3 flex items-center gap-3 rounded-full bg-foreground/[0.14] py-1.5 pl-4 pr-1.5 font-sans text-[14px] text-foreground backdrop-blur">
+    <div role="status" className="sticky bottom-[64px] z-10 mt-3 flex items-center gap-3 rounded-full bg-foreground/[0.14] py-1.5 pl-4 pr-1.5 font-sans text-[14px] text-foreground backdrop-blur">
       <span className="min-w-0 flex-1 truncate">{removed.verse.reference} retiré de l'étude</span>
       <button
         type="button"
@@ -584,7 +584,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
         </button>
       )}
       {/* Fixes en bas de la feuille. */}
-      <div className="sticky -bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-10 -mx-5 mt-1 flex gap-2 bg-[#1f1e1c] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-3">
+      <div className="sticky bottom-0 z-10 -mx-5 mt-1 flex gap-2 bg-[#1f1e1c] px-5 pb-1 pt-3">
         <button type="button" onClick={() => setMode('add')} className={cn(DOCK_PILL, DOCK_PILL_IDLE, 'flex items-center gap-1.5 px-5')}>
           <Icon icon="hugeicons:add-01" aria-hidden className="h-[18px] w-[18px]" />
           Verset
