@@ -9,6 +9,11 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Favoris, reprise de lecture et historique** : ils sont de nouveau conservés quand tu recharges la page ou reviens plus tard, même sans compte. L'accueil propose bien le dernier chapitre lu, et ajouter un favori n'efface plus les précédents.
+- **Synchronisation** : un signet, un surlignage ou une note supprimés sur un appareil ne réapparaissent plus depuis un autre.
+
 ## [0.12.0] : 2026-12-29
 
 ### Ajouté

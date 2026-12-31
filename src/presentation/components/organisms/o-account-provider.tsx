@@ -54,9 +54,10 @@ export function AccountProvider({ authEnabled, children }: AccountProviderProps)
 
   // Utilisateur de la sync : suit la session (déconnexion → `null`, file + horloges vidées).
   useEffect(() => {
-    if (!authEnabled || session.isPending) return;
+    // Session illisible (hors ligne, serveur injoignable) ≠ session absente : on ne vide rien.
+    if (!authEnabled || session.isPending || session.error) return;
     setSyncUser(userId);
-  }, [authEnabled, session.isPending, userId]);
+  }, [authEnabled, session.isPending, session.error, userId]);
 
   // Abonnés + écouteurs tant qu'une session existe. En pause, les modifications sont mises en
   // file (et partent à la reprise) ; seuls les échanges réseau sont suspendus.
