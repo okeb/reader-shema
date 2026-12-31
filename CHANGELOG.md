@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.4] : 2026-12-31
+
 ### Modifié
 
 - **Dock** : il n'a plus de bordure.
