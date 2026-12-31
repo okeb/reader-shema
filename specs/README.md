@@ -50,27 +50,28 @@ la doctrine gagne.
 | 39 | [Synchronisation sans chiffrement de bout en bout (connecté = synchronisé)](39-sync-sans-chiffrement.md) | 🔴 Haute | M | ✅ Implémenté | spec 22 (sync), spec 26 (Better Auth), spec 25 (/account) ; **remplace la spec 28** |
 | 40 | [Révisions du texte (journal des versets modifiés)](40-revisions-texte.md) | 🟠 Moyenne | S–M | ✅ Implémenté | endpoint `/changes/{version}` (journal des révisions de l'API) |
 | 41 | [Repère « verset révisé » pendant la lecture](41-repere-versets-revises.md) | 🟠 Moyenne | S | ✅ Implémenté | spec 40 (journal des révisions) |
-| 42 | [Refonte mobile : vue d’ensemble](42-refonte-mobile.md) | 🔴 Haute | L | Proposé | lot 0 (PR #1) ; regroupe les specs 43 à 56 |
-| 43 | [Barre du haut : la version remplace la roue](43-mobile-barre-du-haut.md) | 🔴 Haute | S | Proposé | spec 12 (dock), spec 51 (réglages) |
-| 44 | [Dock : cinq boutons deviennent trois zones](44-mobile-dock-trois-zones.md) | 🔴 Haute | M | Proposé | spec 12 (dock contextuel, modifiée ici) |
-| 45 | [Chapitre suivant : la suite s’offre en fin de lecture](45-mobile-chapitre-suivant.md) | 🔴 Haute | S | Proposé | spec 44 (dock) |
-| 46 | [Recherche : des références et des mots](46-mobile-recherche-par-mot.md) | 🟠 Moyenne | M | Proposé | `GET /search` de `shema-api` (existe déjà) |
-| 47 | [Panneau du verset : comprendre, surligner, garder](47-mobile-panneau-verset.md) | 🔴 Haute | L | Proposé | specs 08, 09, 10, 11, 12, 30 ; [spec 56](56-mobile-reprise-donnees-etudes.md) |
-| 48 | [Carnet : un seul lieu pour retrouver](48-mobile-carnet.md) | 🔴 Haute | M | Proposé | spec 10 (notes), spec 34 ; [spec 56](56-mobile-reprise-donnees-etudes.md) |
-| 49 | [Étude : préparer un sujet](49-mobile-etude.md) | 🟠 Moyenne | M | Proposé | [spec 48](48-mobile-carnet.md), [spec 46](46-mobile-recherche-par-mot.md), [spec 56](56-mobile-reprise-donnees-etudes.md) |
-| 50 | [Présenter : l’aide-mémoire de celui qui parle](50-mobile-presenter.md) | 🟢 Basse | M | Proposé | [spec 49](49-mobile-etude.md) |
-| 51 | [Réglages : un seul panneau au lieu de deux](51-mobile-reglages.md) | 🔴 Haute | M | Proposé | spec 03 (réglages de lecture), spec 20 (couleur) |
-| 52 | [Accueil : lire tout de suite, ou reprendre](52-mobile-accueil.md) | 🔴 Haute | M | Proposé | specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md)) |
-| 53 | [Bouton « i » : le livre, les personnages et les scènes](53-mobile-infos-chapitre.md) | 🟠 Moyenne | M (technique) + éditorial | Proposé | fiche de livre existante ; doctrine 00 |
-| 54 | [Question à repérer : lire en cherchant](54-mobile-question-a-reperer.md) | 🟢 Basse | M + éditorial | Proposé | spec 19 (quiz), doctrine 00 |
+| 42 | [Refonte mobile : vue d’ensemble](42-refonte-mobile.md) | 🔴 Haute | L | En cours | lot 0 (PR #1) ; regroupe les specs 43 à 56 |
+| 43 | [Barre du haut : la version remplace la roue](43-mobile-barre-du-haut.md) | 🔴 Haute | S | ✅ Implémenté | spec 12 (dock), spec 51 (réglages) |
+| 44 | [Dock : cinq boutons deviennent trois zones](44-mobile-dock-trois-zones.md) | 🔴 Haute | M | ✅ Implémenté | spec 12 (dock contextuel, modifiée ici) |
+| 45 | [Chapitre suivant : la suite s’offre en fin de lecture](45-mobile-chapitre-suivant.md) | 🔴 Haute | S | ✅ Implémenté | spec 44 (dock) |
+| 46 | [Recherche : des références et des mots](46-mobile-recherche-par-mot.md) | 🟠 Moyenne | M | ✅ Implémenté | `GET /search` de `shema-api` (existe déjà) |
+| 47 | [Panneau du verset : comprendre, surligner, garder](47-mobile-panneau-verset.md) | 🔴 Haute | L | ✅ Implémenté | specs 08, 09, 10, 11, 12, 30 ; [spec 56](56-mobile-reprise-donnees-etudes.md) |
+| 48 | [Carnet : un seul lieu pour retrouver](48-mobile-carnet.md) | 🔴 Haute | M | ✅ Implémenté | spec 10 (notes), spec 34 ; [spec 56](56-mobile-reprise-donnees-etudes.md) |
+| 49 | [Étude : préparer un sujet](49-mobile-etude.md) | 🟠 Moyenne | M | ✅ Implémenté | [spec 48](48-mobile-carnet.md), [spec 46](46-mobile-recherche-par-mot.md), [spec 56](56-mobile-reprise-donnees-etudes.md) |
+| 50 | [Présenter : l’aide-mémoire de celui qui parle](50-mobile-presenter.md) | 🟢 Basse | M | ✅ Implémenté | [spec 49](49-mobile-etude.md) |
+| 51 | [Réglages : un seul panneau au lieu de deux](51-mobile-reglages.md) | 🔴 Haute | M | ✅ Implémenté | spec 03 (réglages de lecture), spec 20 (couleur) |
+| 52 | [Accueil : lire tout de suite, ou reprendre](52-mobile-accueil.md) | 🔴 Haute | M | ✅ Implémenté | specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md)) |
+| 53 | [Bouton « i » : le livre, les personnages et les scènes](53-mobile-infos-chapitre.md) | 🟠 Moyenne | M (technique) + éditorial | En cours | fiche de livre existante ; doctrine 00 |
+| 54 | [Questions : lire en cherchant](54-mobile-question-a-reperer.md) | 🟠 Moyenne | M + éditorial | En cours | spec 19 (quiz), doctrine 00 |
 | 55 | [Mots d’origine : le grec et l’hébreu sous le texte](55-mobile-mots-origine.md) | 🟠 Moyenne | L | Proposé | specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md) |
-| 56 | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M | Proposé | lot 0 ; specs 22 et 39 (synchronisation) |
+| 56 | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M | En cours | lot 0 ; specs 22 et 39 (synchronisation) |
+| 57 | [Choix de la version au style du dock](57-mobile-choix-version.md) | 🟠 Moyenne | S | ✅ Implémenté | specs 43 et 44 |
 
 **Légende effort** : S = quelques heures · M = 1–2 jours · L = 3 jours et +.
 
 ## Reste à faire (séquencement)
 
-**Chantier proposé : refonte mobile** (`42` à `56`), en cinq lots. L'ordre est dans la [spec 42](42-refonte-mobile.md).
+**Chantier en cours : refonte mobile** (`42` à `57`), en sept lots. Restent les lots 5 (découvrir), 6 (choisir un passage) et 7 (mots d’origine). L'ordre est dans la [spec 42](42-refonte-mobile.md).
 
 Déjà livré : `02`, `03`, `04`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`.
 
