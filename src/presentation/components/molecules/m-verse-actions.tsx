@@ -83,14 +83,14 @@ const PILL_LABEL = 'whitespace-nowrap font-sans text-[10px] font-medium leading-
 
 /** Tuile « Comprendre » du panneau (téléphone) : icône au-dessus du mot. */
 const PANEL_TILE =
-  'flex h-[68px] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl bg-foreground/[0.1] px-1 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'flex h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl bg-foreground/[0.1] px-1 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 
 /** Pastille « Garder » du panneau (téléphone) : icône et mot sur une ligne. */
 const PANEL_BTN =
-  'flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.1] px-4 font-sans text-[15px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground/[0.1] px-4 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 
 /** Titre de groupe du panneau. */
-const GROUP_TITLE = 'shrink-0 font-sans text-[15px] text-muted-foreground';
+const GROUP_TITLE = 'shrink-0 font-sans text-[13px] text-muted-foreground';
 
 /** Icône ronde de 44 px de l'en-tête (copier, fermer). */
 const HEAD_BTN =
@@ -216,7 +216,7 @@ export function VerseActions({
       key: 'origin',
       label: originalLanguage,
       title: `Mots ${originalLanguage === 'Grec' ? 'grecs' : 'hébreux'} du verset`,
-      icon: <OriginGlyph lang={originalLanguage} className={bare ? 'text-[20px]' : 'text-[16px]'} />,
+      icon: <OriginGlyph lang={originalLanguage} className={bare ? 'text-[18px]' : 'text-[16px]'} />,
       run: onStrongs,
       active: strongsOpen,
     },
@@ -246,7 +246,7 @@ export function VerseActions({
         onClick={stop(u.run!)}
         className={cn(bare ? PANEL_TILE : PILL_BTN, u.active && 'bg-primary/10 text-primary')}
       >
-        {bare ? <span className="grid h-6 place-items-center">{u.icon}</span> : u.icon}
+        {bare ? <span className="grid h-5 place-items-center">{u.icon}</span> : u.icon}
         <span className={bare ? 'truncate' : PILL_LABEL}>{u.label}</span>
       </button>
     ));
@@ -267,7 +267,7 @@ export function VerseActions({
             onClick={stop(() => onHighlight(c))}
             className={cn(
               'grid shrink-0 place-items-center rounded-full transition-transform hover:scale-105',
-              bare ? 'h-10 w-10 min-[360px]:h-11 min-[360px]:w-11' : 'h-6 w-6',
+              bare ? 'h-9 w-9 min-[360px]:h-10 min-[360px]:w-10' : 'h-6 w-6',
             )}
             style={{ backgroundColor: swatchTint(c) }}
           >
@@ -315,7 +315,7 @@ export function VerseActions({
     return (
       <span className={cn('flex w-full flex-col gap-3 px-4 pb-4 pt-2', className)}>
         <span className="-mr-2 flex items-center gap-1">
-          <span className="min-w-0 flex-1 truncate font-serif text-[22px] font-bold tracking-tight text-foreground">
+          <span className="min-w-0 flex-1 truncate font-serif text-[18px] font-bold tracking-tight text-foreground">
             {reference || versesLabel}
           </span>
           {send}

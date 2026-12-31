@@ -93,4 +93,5 @@ Les autres critères sont dans la spec de chaque modification.
 - **Ordinateur :** tranché le 2026-12-31, la refonte vaut pour le téléphone seulement (sous le point de rupture `md`). L'ordinateur reste comme avant.
 - **Lot 1 livré** le 2026-12-31 (version 0.13.0) : specs 43, 44, 45, 51 et la première visite de la spec 52.
 - **Lot 2 terminé** le 2026-12-31 sur develop (version 0.14.0 à publier) : specs 56, 47, 48 et le retour de la spec 52. Le carnet et le panneau du verset valent aussi pour l'ordinateur ; les surlignages restent propres à chaque version. Le test du prototype auprès de lecteurs n'a pas été fait.
-- **Lot 3 terminé** le 2026-12-31 sur develop : spec 46, recherche par mot.
+- **Lot 3 livré** le 2026-12-31 (version 0.15.0) : spec 46, recherche par mot.
+- **Lot 4 terminé** le 2026-12-31 sur develop : specs 49 (étude) et 50 (présenter).

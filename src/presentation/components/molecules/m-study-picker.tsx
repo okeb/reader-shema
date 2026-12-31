@@ -67,7 +67,7 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
                 >
                   <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate font-sans text-[15px] font-medium', state === 'all' && 'text-primary')}>
+                    <span className={cn('block truncate font-sans text-[14px] font-medium', state === 'all' && 'text-primary')}>
                       {s.name}
                     </span>
                     <span className="block font-sans text-[12px] text-muted-foreground">
@@ -107,7 +107,7 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
           onChange={(e) => setName(e.target.value)}
           placeholder="Nouvelle étude…"
           maxLength={60}
-          className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
         />
         <button
           type="submit"

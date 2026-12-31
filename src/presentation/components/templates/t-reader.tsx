@@ -65,6 +65,8 @@ import { CrossRefs } from '@/src/presentation/components/molecules/m-cross-refs'
 import { VerseRevision } from '@/src/presentation/components/molecules/m-verse-revision';
 import { HistoryPanel } from '@/src/presentation/components/molecules/m-history-panel';
 import { NotebookSheet, type NotebookTarget } from '@/src/presentation/components/organisms/o-notebook-sheet';
+import { StudyPresenter } from '@/src/presentation/components/organisms/o-study-presenter';
+import type { StudyVerse } from '@/src/domain/entities/study.entity';
 import { NoteViewer } from '@/src/presentation/components/molecules/m-note-viewer';
 import { NoteEditor } from '@/src/presentation/components/molecules/m-note-editor';
 
@@ -137,8 +139,11 @@ export function TReader({
   // --- Panneaux Signets / Notes + éditeur & lecteur de note (Phase 5) ------------
   // Carnet (spec 48) : études, surlignés, notes. Remplace les panneaux Signets, Mes notes, Favoris.
   const [carnet, setCarnet] = useState<NotebookTarget | null>(null);
+  // Étude présentée en plein écran (spec 50).
+  const [presenting, setPresenting] = useState<string | null>(null);
   // Une note modifiée depuis le carnet y ramène à la fermeture de l'éditeur.
-  const noteFromCarnetRef = useRef(false);
+  // Après l'éditeur ouvert depuis le carnet, le carnet revient là où il était (spec 48, 49).
+  const noteFromCarnetRef = useRef<NotebookTarget | null>(null);
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   // Éditeur de note plein écran : verset ancre + versets à associer + note éditée (ou nouvelle).
@@ -620,15 +625,24 @@ export function TReader({
   );
   // Carnet : modifier une note, puis revenir à la liste des notes.
   const editNoteFromCarnet = useCallback(
-    (id: string) => {
+    (id: string, returnTo: NotebookTarget) => {
       const n = annotations.getNote(id);
       if (!n || !n.verses[0]) return;
-      noteFromCarnetRef.current = true;
+      noteFromCarnetRef.current = returnTo;
       setCarnet(null);
       setNoteEditor({ anchorVerse: n.verses[0], initialVerses: n.verses, initialNoteId: n.id });
     },
     [annotations],
   );
+
+  // Nouvelle note sur un verset d'une étude (spec 49).
+  const addNoteFromCarnet = useCallback((v: StudyVerse, returnTo: NotebookTarget) => {
+    if (!v.bookId || v.chapter == null || v.verse == null) return;
+    const ref: VerseRef = { verseId: v.id, bookId: v.bookId, chapter: v.chapter, verse: v.verse, reference: v.reference, text: v.text };
+    noteFromCarnetRef.current = returnTo;
+    setCarnet(null);
+    setNoteEditor({ anchorVerse: ref, initialVerses: [ref], initialNoteId: null });
+  }, []);
 
   // Construit un VerseRef depuis un id de sélection (via selectionData).
   const verseRefFromSelId = useCallback(
@@ -666,6 +680,11 @@ export function TReader({
       .filter((v): v is VerseRef => v !== null);
     const verses = selected.length > 0 ? selected : [anchorVerse];
     const notes = annotations.notesForVerses(verses.map((v) => v.verseId));
+    // Aucune note encore : on écrit tout de suite, sans écran intermédiaire.
+    if (notes.length === 0) {
+      setNoteEditor({ anchorVerse, initialVerses: verses, initialNoteId: null });
+      return;
+    }
     setNoteViewer({
       anchorVerse,
       notes,
@@ -1024,9 +1043,23 @@ export function TReader({
         version={primaryId}
         onOpenPassage={openPassageFromCarnet}
         onEditNote={editNoteFromCarnet}
+        onAddNote={addNoteFromCarnet}
+        onPresent={(id) => {
+          setCarnet(null);
+          setPresenting(id);
+        }}
         onOpenHistory={() => {
           setCarnet(null);
           setHistoryPanelOpen(true);
+        }}
+      />
+
+      <StudyPresenter
+        studyId={presenting}
+        onClose={() => {
+          const id = presenting;
+          setPresenting(null);
+          if (id) setCarnet({ tab: 'etudes', studyId: id });
         }}
       />
 
@@ -1080,8 +1113,9 @@ export function TReader({
         onClose={() => {
           setNoteEditor(null);
           if (noteFromCarnetRef.current) {
-            noteFromCarnetRef.current = false;
-            setCarnet({ tab: 'notes' });
+            const back = noteFromCarnetRef.current;
+            noteFromCarnetRef.current = null;
+            setCarnet(back);
           }
         }}
       />

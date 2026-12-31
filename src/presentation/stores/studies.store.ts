@@ -50,6 +50,8 @@ interface StudiesState extends StudiesSnapshot {
   /** Range tous les versets s'il en manque un, sinon les retire tous. */
   toggleVerses: (studyId: string, verses: StudyVerseInput[]) => void;
   moveVerse: (studyId: string, from: number, to: number) => void;
+  /** Remet un verset retiré à sa place (« Annuler »). */
+  insertVerse: (studyId: string, verse: StudyVerse, index: number) => void;
   setLastOpened: (id: string | null) => void;
   /** Crée l'étude « Favoris » si elle n'a jamais existé (jamais après une suppression). */
   ensureFavorites: () => void;
@@ -137,6 +139,14 @@ export const useStudies = create<StudiesState>()(
         if (all) get().removeVerses(studyId, verses.map((v) => v.id));
         else get().addVerses(studyId, verses);
       },
+
+      insertVerse: (studyId, verse, index) =>
+        set((s) => {
+          const st = s.studies.find((x) => x.id === studyId);
+          if (!st || st.verses.some((x) => x.id === verse.id)) return;
+          st.verses.splice(Math.max(0, Math.min(index, st.verses.length)), 0, verse);
+          touch(st);
+        }),
 
       moveVerse: (studyId, from, to) =>
         set((s) => {

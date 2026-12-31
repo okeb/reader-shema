@@ -15,7 +15,7 @@ export function SearchPage({ initialQuery }: { initialQuery: string }) {
       <div className={cn(SELECTION_SURFACE, 'flex max-h-[80dvh] flex-col rounded-[22px] border-0 px-5 pb-4 pt-4 shadow-xl')}>
         <PassageSearch
           initialQuery={initialQuery}
-          header={<h1 className="mb-4 font-serif text-[24px] font-bold tracking-tight text-foreground">Rechercher</h1>}
+          header={<h1 className="mb-4 font-serif text-[18px] font-bold tracking-tight text-foreground">Rechercher</h1>}
         />
       </div>
     </div>

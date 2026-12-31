@@ -1,6 +1,6 @@
 # Spec 49 — Étude : préparer un sujet
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : [spec 48](48-mobile-carnet.md), [spec 46](46-mobile-recherche-par-mot.md), [spec 56](56-mobile-reprise-donnees-etudes.md)
+> **Statut** : Livré sur develop (2026-12-31) · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : [spec 48](48-mobile-carnet.md), [spec 46](46-mobile-recherche-par-mot.md), [spec 56](56-mobile-reprise-donnees-etudes.md)
 >
 > Modification **M7** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -71,10 +71,17 @@ MODIFIER
 
 ## 6. Critères d'acceptation
 
-- [ ] Un verset rangé dans une étude apparaît dans le carnet avec sa note
-- [ ] L’ordre choisi dans l’étude est celui de la présentation
-- [ ] Une étude s’ouvre sans bouton de modification sur les versets ; retirer un verset peut s’annuler
+- [x] Un verset rangé dans une étude apparaît dans le carnet avec sa note
+- [x] L’ordre choisi dans l’étude est celui de la présentation
+- [x] Une étude s’ouvre sans bouton de modification sur les versets ; retirer un verset peut s’annuler
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Où** : dans le carnet (`o-notebook-sheet.tsx`, `StudyDetail`), sur téléphone et sur ordinateur. Le titre de la feuille suit le mode : le nom de l'étude, « Modifier l'étude », « Ajouter un verset ».
+- **Lire** : « < Études » et « Modifier » en tête ; chaque verset en entier, dans la police de lecture, son surlignage sur les lignes (couleur de sa version) ; la référence ouvre le passage. « Ajouter une note » n'apparaît que sous un verset qu'aucune note ne couvre. Toucher une note l'ouvre dans l'éditeur ; à sa fermeture, le carnet revient sur l'étude.
+- **Copier toute l'étude** : le nom, puis chaque référence, son texte et ses notes (précédées d'un tiret).
+- **+ Verset** : la recherche de la spec 46 en mode « choisir » (`PassageSearch onPick`). Une référence liste les versets du chapitre ou du passage, une coche marque ceux déjà dans l'étude ; un mot donne ses versets. Le verset choisi est ajouté dans la version lue, et l'on revient à l'étude.
+- **Modifier** : le nom (enregistré en quittant le champ ou avec OK), les flèches, la croix, et « Supprimer cette étude » (« Toucher encore pour supprimer »). Après une croix, « Marc 2:6 retiré de l'étude · Annuler » reste six secondes ; « Annuler » remet le verset à sa place (`insertVerse`).
+- **Présenter** : ouvre la spec 50.
+- **Fichiers** : la section 5 citait les anciens panneaux, supprimés avec la spec 48.
+

@@ -124,3 +124,5 @@ D'après les captures du prototype envoyées par l'utilisateur :
 - **Garder** : libellé à gauche, Noter (crayon) et Étude (dossier) en pastilles à droite, sous un filet.
 - **Renvois** : la feuille « Passages liés » (`m-cross-refs.tsx`), au style du dock : la référence du verset sous le titre, puis chaque passage, sa référence en orange et son texte dans la police de lecture (cinq lignes au plus). Le dock s'efface avant elle.
 - **Reste à faire** : la fiche du mot grec ou hébreu du prototype relève de la spec 55 (lot 5) ; « Grec » ouvre encore le panneau Strong actuel. La fenêtre de note garde son ancien style.
+- **Taille du texte (2026-12-31)** : à la demande de l'utilisateur, les nouveaux menus reprennent l'échelle du reste de l'app : titres serif 18 px, libellés 13 px, versets dans les listes 15 px, tuiles de 58 px de haut ; les champs gardent 16 px (iOS).
+- **Noter** : sans note sur la sélection, l'éditeur s'ouvre directement. L'éditeur et la liste des notes d'un verset passent dans `m-dock-panel.tsx`, une fenêtre au style du dock ancrée en haut de l'écran (au-dessus du clavier), centrée sur ordinateur.

@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { useRouter } from '@/i18n/routing';
 import { markMatches } from '@/src/domain/services/word-search.service';
 import { getBookById } from '@/src/shared/constants/bible-books';
+import { parseSelection } from '@/src/domain/value-objects/verse-selection.vo';
+import { useChapter } from '@/src/presentation/hooks/use-chapter';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
 import { usePassageSearch, type PassageSearchItem } from '@/src/presentation/hooks/use-passage-search';
@@ -15,9 +17,9 @@ import { ConfirmDialog } from '@/src/presentation/components/molecules/m-confirm
 /** Exemples de « À essayer » : une référence, puis des mots. */
 const TRY = ['Jean 3:16', 'berger', 'lumière', 'pardon'];
 
-const LABEL = 'font-sans text-[15px] font-semibold text-foreground';
+const LABEL = 'font-sans text-[14px] font-semibold text-foreground';
 const CHIP =
-  'inline-flex h-11 items-center rounded-full bg-foreground/[0.08] px-4 font-sans text-[15px] text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'inline-flex h-10 items-center rounded-full bg-foreground/[0.08] px-3.5 font-sans text-[14px] text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 const ROW = 'flex w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors';
 
 const plural = (n: number) => `${n} verset${n > 1 ? 's' : ''}`;
@@ -26,7 +28,25 @@ function toReadQuery(url: string): Record<string, string> {
   return Object.fromEntries(new URL(url, 'http://l').searchParams);
 }
 
+/** Verset choisi en mode « ajouter » (`onPick`). */
+export interface PickedVerse {
+  bookId: string;
+  chapter: number;
+  verse: number;
+  reference: string;
+  text: string;
+}
+
+type Row = PassageSearchItem | { kind: 'verse'; key: string; picked: PickedVerse };
+
 export interface PassageSearchProps {
+  /**
+   * Mode « ajouter un verset » (spec 49) : toucher un verset le choisit au lieu de l'ouvrir. Une
+   * référence (« marc 3 », « Marc 2:3-5 ») liste les versets du chapitre ou du passage.
+   */
+  onPick?: (verse: PickedVerse) => void;
+  /** Ids (`version:livre:chap:verset`) déjà choisis : marqués d'une coche. */
+  pickedIds?: ReadonlySet<string>;
   /** Texte de départ (`/search?p=`). */
   initialQuery?: string;
   /** Change à chaque ouverture : vide le champ et y remet le focus. */
@@ -45,7 +65,7 @@ export interface PassageSearchProps {
  * commencent ainsi, et les versets qui contiennent le mot, mot surligné, dans la police de lecture.
  * Flèches haut et bas, Entrée pour ouvrir.
  */
-export function PassageSearch({ initialQuery = '', openKey, onDone, header, bodyClassName }: PassageSearchProps) {
+export function PassageSearch({ initialQuery = '', openKey, onDone, header, bodyClassName, onPick, pickedIds }: PassageSearchProps) {
   const router = useRouter();
   const history = useNavigationHistory((s) => s.history);
   const clearHistory = useNavigationHistory((s) => s.clear);
@@ -57,7 +77,32 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const { hasInput, query, terms, items, hits, status } = usePassageSearch(value, primaryId);
+  const search = usePassageSearch(value, primaryId);
+  const { hasInput, query, terms, hits, status, reference } = search;
+
+  // Mode « ajouter » : une référence liste ses versets, à choisir un par un.
+  const pickRef = onPick ? reference : null;
+  const chapterQuery = useChapter(primaryId, pickRef?.bookId ?? '', pickRef?.chapter ?? 0);
+  const verseRows = useMemo<Row[]>(() => {
+    if (!pickRef || !chapterQuery.data) return [];
+    const book = getBookById(pickRef.bookId);
+    const only = pickRef.selection ? new Set(parseSelection(pickRef.selection)) : null;
+    return chapterQuery.data
+      .filter((v) => !only || only.has(v.number))
+      .map((v) => ({
+        kind: 'verse' as const,
+        key: `verse:${pickRef.bookId}:${pickRef.chapter}:${v.number}`,
+        picked: {
+          bookId: pickRef.bookId,
+          chapter: pickRef.chapter,
+          verse: v.number,
+          reference: `${book?.name ?? pickRef.bookId} ${pickRef.chapter}:${v.number}`,
+          text: v.text,
+        },
+      }));
+  }, [pickRef, chapterQuery.data]);
+  // En mode « ajouter », « Aller à Marc 1 » complète le champ au lieu d'ouvrir le chapitre.
+  const items: Row[] = pickRef ? verseRows : search.items;
   // Un passage n'apparaît qu'une fois (l'historique garde chaque verset visé).
   const recent = history.filter((h, i) => history.findIndex((x) => x.reference === h.reference) === i).slice(0, 6);
 
@@ -96,24 +141,49 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
   );
 
   const activate = useCallback(
-    (item: PassageSearchItem | undefined) => {
+    (item: Row | undefined) => {
       if (!item) return;
-      if (item.kind === 'ref') go(item.bookId, item.chapter, item.selection);
+      if (item.kind === 'verse') onPick?.(item.picked);
+      else if (item.kind === 'hit' && onPick)
+        onPick({ bookId: item.hit.bookId, chapter: item.hit.chapter, verse: item.hit.verse, reference: item.reference, text: item.hit.text });
+      else if (item.kind === 'ref' && onPick) {
+        setValue(`${item.label}`);
+        inputRef.current?.focus();
+      } else if (item.kind === 'ref') go(item.bookId, item.chapter, item.selection);
       else if (item.kind === 'hit') go(item.hit.bookId, item.hit.chapter, String(item.hit.verse));
       else {
         setValue(`${item.label} `);
         inputRef.current?.focus();
       }
     },
-    [go],
+    [go, onPick],
   );
 
-  const openRecent = (url: string) => {
+  const openRecent = (url: string, reference: string) => {
+    if (onPick) {
+      setValue(reference);
+      inputRef.current?.focus();
+      return;
+    }
     router.push({ pathname: '/read', query: toReadQuery(url) });
     onDone?.();
   };
 
-  const row = (item: PassageSearchItem, index: number) => {
+  const isPicked = (b: string, c: number, v: number) => pickedIds?.has(`${primaryId}:${b}:${c}:${v}`) ?? false;
+  const pickMark = (on: boolean) =>
+    onPick && (
+      <span
+        aria-hidden
+        className={cn(
+          'grid h-7 w-7 shrink-0 place-items-center rounded-full',
+          on ? 'bg-primary/15 text-primary' : 'bg-foreground/[0.08] text-foreground',
+        )}
+      >
+        <Icon icon={on ? 'hugeicons:tick-02' : 'hugeicons:add-01'} className="h-4 w-4" />
+      </span>
+    );
+
+  const row = (item: Row, index: number) => {
     const active = focused === index;
     const common = {
       key: item.key,
@@ -124,11 +194,26 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
       onMouseEnter: () => setFocused(index),
       onClick: () => activate(item),
     };
-    if (item.kind === 'hit') {
+    if (item.kind === 'verse') {
+      const on = isPicked(item.picked.bookId, item.picked.chapter, item.picked.verse);
       return (
-        <button {...common} type="button" className={cn(ROW, 'flex-col items-start gap-1 py-3', active && 'bg-foreground/[0.08]')}>
-          <span className="font-sans text-[14px] font-semibold text-primary">{item.reference}</span>
-          <span className="font-reader text-[17px] leading-[1.6] text-foreground">
+        <button {...common} type="button" className={cn(ROW, 'items-start py-3', active && 'bg-foreground/[0.08]')}>
+          <span className="min-w-0 flex-1">
+            <span className="block font-sans text-[13px] font-semibold text-primary">{item.picked.reference}</span>
+            <span className="mt-1 block font-reader text-[15px] leading-[1.55] text-foreground">{item.picked.text}</span>
+          </span>
+          {pickMark(on)}
+          {on && <span className="sr-only">(déjà dans l'étude)</span>}
+        </button>
+      );
+    }
+    if (item.kind === 'hit') {
+      const on = isPicked(item.hit.bookId, item.hit.chapter, item.hit.verse);
+      return (
+        <button {...common} type="button" className={cn(ROW, 'items-start gap-3 py-3', active && 'bg-foreground/[0.08]')}>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="font-sans text-[13px] font-semibold text-primary">{item.reference}</span>
+          <span className="font-reader text-[15px] leading-[1.55] text-foreground">
             {markMatches(item.hit.text, terms).map((p, i) =>
               p.match ? (
                 <mark key={i} className="rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]">
@@ -139,6 +224,9 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
               ),
             )}
           </span>
+          </span>
+          {pickMark(on)}
+          {on && <span className="sr-only">(déjà dans l'étude)</span>}
         </button>
       );
     }
@@ -150,19 +238,19 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           className={cn('h-5 w-5 shrink-0', item.kind === 'ref' ? 'text-primary' : 'text-muted-foreground')}
         />
         <span className="min-w-0 flex-1 truncate font-sans text-[15px] font-medium">
-          {item.kind === 'ref' ? `Aller à ${item.label}` : item.label}
+          {item.kind === 'ref' && !onPick ? `Aller à ${item.label}` : item.label}
         </span>
         {item.kind === 'ref' && active && <span className="hidden font-sans text-xs text-muted-foreground md:inline">↵</span>}
       </button>
     );
   };
 
-  const refCount = items.length - hits.length;
+  const refCount = pickRef ? items.length : items.length - hits.length;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {header}
-      <div className="flex h-14 shrink-0 items-center gap-3 rounded-full bg-foreground/[0.06] px-5 ring-2 ring-transparent transition-shadow focus-within:ring-primary/80">
+      <div className="flex h-12 shrink-0 items-center gap-3 rounded-full bg-foreground/[0.06] px-5 ring-2 ring-transparent transition-shadow focus-within:ring-primary/80">
         <Icon icon="hugeicons:search-01" aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -190,7 +278,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           autoCorrect="off"
           spellCheck={false}
           placeholder="Marc 2:5, paralytique…"
-          className="min-w-0 flex-1 bg-transparent font-sans text-[17px] text-foreground outline-none placeholder:text-muted-foreground/70"
+          className="min-w-0 flex-1 bg-transparent font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground/70"
         />
         {hasInput && (
           <button
@@ -227,7 +315,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
                 <ul className="flex flex-wrap gap-2">
                   {recent.map((h) => (
                     <li key={h.id}>
-                      <button type="button" onClick={() => openRecent(h.url)} className={CHIP}>
+                      <button type="button" onClick={() => openRecent(h.url, h.reference)} className={CHIP}>
                         {h.reference}
                       </button>
                     </li>
@@ -261,6 +349,11 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           <div id="passage-search-list" role="listbox" aria-label="Résultats" className="flex flex-col gap-0.5 pb-2">
             {items.slice(0, refCount).map((it, i) => row(it, i))}
             {/* « marc » : la référence suffit, sans « Aucun verset » en dessous. */}
+            {pickRef && chapterQuery.isLoading && (
+              <p aria-live="polite" className="px-3 font-sans text-[13px] text-muted-foreground">
+                Chargement des versets…
+              </p>
+            )}
             {status !== 'idle' && !(refCount > 0 && status === 'done' && hits.length === 0) && (
               <p aria-live="polite" className={cn('px-3 pb-1 font-sans text-[13px] text-muted-foreground', refCount > 0 && 'mt-3')}>
                 {status === 'loading'

@@ -88,5 +88,8 @@ export function usePassageSearch(value: string, version: string, maxBooks = 4) {
           ? 'done'
           : 'loading';
 
-  return { hasInput: text.length > 0, query: text, terms, refItems, hits, items: [...refItems, ...hits], status };
+  const reference =
+    isReference && resolvedBook ? { bookId: resolvedBook.id, chapter: chapter!, selection: selection ?? undefined } : null;
+
+  return { hasInput: text.length > 0, query: text, terms, refItems, hits, items: [...refItems, ...hits], status, reference };
 }
