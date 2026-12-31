@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
@@ -46,9 +47,9 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
     >
       <p className="mb-4 font-sans text-[13px] text-muted-foreground">{reference}</p>
       {studies.length === 0 ? (
-        <p className="mb-4 font-sans text-[14px] text-muted-foreground">
-          Aucune étude pour l'instant. Donne un nom à la première, puis touche « Créer ».
-        </p>
+        <EmptyState icon="hugeicons:book-open-01" title="Aucune étude pour l'instant" className="mb-2 py-4">
+          Donne un nom à la première, puis touche « Créer ».
+        </EmptyState>
       ) : (
         <ul className="mb-4 flex flex-col gap-1.5">
           {studies.map((s) => {

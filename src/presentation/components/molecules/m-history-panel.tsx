@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { NavHistoryEntry } from '@/src/domain/entities';
@@ -54,9 +55,9 @@ export function HistoryPanel({ open, history, onSelect, onRemove, onClear, onClo
         </div>
 
         {history.length === 0 ? (
-          <p className="pr-2 text-[12px] leading-snug text-muted-foreground/70">
-            Aucune navigation récente. Les chapitres consultés apparaîtront ici.
-          </p>
+          <EmptyState icon="hugeicons:clock-01" title="Aucune lecture récente" className="py-6">
+            Les chapitres que tu lis apparaîtront ici.
+          </EmptyState>
         ) : (
           <div className="space-y-5">
             {groups.map((group) => (

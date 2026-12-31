@@ -16,6 +16,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Modifié
 
 - **Carnet** : chaque bouton a son icône à côté du libellé (Études, Surlignés, Notes, Créer, Modifier, Supprimer).
+- **Carnet** : Études, Surlignés et Notes deviennent de vrais onglets ; le contenu glisse depuis la gauche ou la droite selon l'onglet choisi.
+- **Listes vides** : le carnet, l'historique et le choix d'étude montrent une icône, un titre et le geste à faire.
 - **Barre du haut** : elle est collée tout en haut de l'écran, sans marge au-dessus.
 
 ## [0.18.2] : 2026-12-31
