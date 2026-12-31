@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.1] : 2026-12-31
+
 ### Modifié
 
 - **Dock sur téléphone** : il prend l'apparence de la barre qui s'ouvre quand tu touches un verset. Même fond sombre, mêmes coins arrondis, mêmes icônes avec leur nom dessous : Carnet, Précédent, Rechercher, Suivant et Texte. Le menu du Carnet ressemble à celui de « Plus ».
