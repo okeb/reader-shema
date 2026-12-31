@@ -125,7 +125,7 @@ export function HomeReturn({ logoSrc }: { logoSrc: string | null }) {
       <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+14px)]">
         <DoodleLogo
           doodle={doodle && art ? { ...doodle, art } : null}
-          className="h-12"
+          className="h-11"
           logo={
             <span className="grid h-10 w-10 shrink-0 place-items-center">
               {logoSrc && <Image src={logoSrc} alt="Shema Reader" width={1254} height={1254} priority className="h-10 w-10" />}
