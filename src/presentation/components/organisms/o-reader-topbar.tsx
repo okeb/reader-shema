@@ -94,12 +94,14 @@ export function ReaderTopbar({
       <div
         aria-hidden
         className={cn(
-          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[112px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[120px]',
+          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[72px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[80px]',
           scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
         )}
       />
-      <div className="pointer-events-none fixed inset-x-0 top-4 z-40 px-4">
-        <div className="relative mx-auto flex max-w-[1600px] items-center justify-between">
+      {/* Collée tout en haut de l'écran, sans marge (seule la zone sûre du téléphone, s'il en a une).
+          Les éléments s'alignent en haut : un doodle plus haut que la barre déborde vers le bas. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-[env(safe-area-inset-top,0px)]">
+        <div className="relative mx-auto flex max-w-[1600px] items-start justify-between">
           {/* Logo du projet — mène à `/accueil`. En mode focus, persiste sans dim et bascule sur le
               mark discret. */}
           {/* Doodle d'occasion : il joue quelques secondes puis se fond dans le logo, qui reste (cf.
@@ -107,6 +109,7 @@ export function ReaderTopbar({
           <DoodleLogo
             doodle={doodle && art && !focusMode ? { ...doodle, art } : null}
             className="h-[4.5rem] md:h-20"
+            alignTop
             replayKey={mode === 'read' ? `${bookId}:${chapter}` : 'refs'}
             logo={
               <Link
@@ -134,7 +137,7 @@ export function ReaderTopbar({
           />
 
           {/* Sélecteur / chips — centré. La retraite (translate-y + opacity) vit sur la pilule interne. */}
-          <div className="pointer-events-auto absolute left-1/2 top-1/2 flex max-w-[92vw] max-md:max-w-[calc(100vw-12rem)] -translate-x-1/2 -translate-y-1/2 justify-center">
+          <div className="pointer-events-auto absolute left-1/2 top-0 flex max-w-[92vw] max-md:max-w-[calc(100vw-12rem)] -translate-x-1/2 justify-center">
             <div
               className={cn(
                 'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',

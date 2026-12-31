@@ -1,8 +1,10 @@
 'use client';
 
+import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { StudyMark } from '@/src/presentation/components/atoms/a-study-mark';
 import type { Study } from '@/src/domain/entities/study.entity';
 import { DOCK_PILL, DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { BottomSheet } from './m-bottom-sheet';
@@ -45,9 +47,9 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
     >
       <p className="mb-4 font-sans text-[13px] text-muted-foreground">{reference}</p>
       {studies.length === 0 ? (
-        <p className="mb-4 font-sans text-[14px] text-muted-foreground">
-          Aucune étude pour l'instant. Donne un nom à la première, puis touche « Créer ».
-        </p>
+        <EmptyState icon="hugeicons:book-open-01" title="Aucune étude pour l'instant" className="mb-2 py-4">
+          Donne un nom à la première, puis touche « Créer ».
+        </EmptyState>
       ) : (
         <ul className="mb-4 flex flex-col gap-1.5">
           {studies.map((s) => {
@@ -65,7 +67,7 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
                     state === 'all' ? 'bg-primary/10' : 'bg-foreground/[0.06] hover:bg-primary/10',
                   )}
                 >
-                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                  <StudyMark color={s.color} icon={s.icon} size="md" />
                   <span className="min-w-0 flex-1">
                     <span className={cn('block truncate font-sans text-[14px] font-medium', state === 'all' && 'text-primary')}>
                       {s.name}

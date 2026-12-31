@@ -42,6 +42,8 @@ interface StudiesState extends StudiesSnapshot {
   createStudy: (name: string, color?: string) => string;
   renameStudy: (id: string, name: string) => void;
   setStudyColor: (id: string, color: string) => void;
+  /** Choisit l'icône d'une étude, ou la retire (`null`) pour revenir à la pastille de couleur. */
+  setStudyIcon: (id: string, icon: string | null) => void;
   removeStudy: (id: string) => void;
   /** Range les versets dans l'étude ; ceux qui y sont déjà restent à leur place. */
   addVerses: (studyId: string, verses: StudyVerseInput[]) => void;
@@ -100,6 +102,15 @@ export const useStudies = create<StudiesState>()(
             st.color = color;
             touch(st);
           }
+        }),
+
+      setStudyIcon: (id, icon) =>
+        set((s) => {
+          const st = s.studies.find((x) => x.id === id);
+          if (!st) return;
+          if (icon) st.icon = icon;
+          else delete st.icon;
+          touch(st);
         }),
 
       removeStudy: (id) =>
