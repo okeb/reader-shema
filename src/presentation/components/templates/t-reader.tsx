@@ -1,5 +1,6 @@
 'use client';
 
+import { showToast } from '@/src/presentation/stores/toast.store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
@@ -797,12 +798,7 @@ export function TReader({
   const verseActionsBundle: VerseActionsBundle = {
     count: selection.count,
     reference: verseActions.selectionReference,
-    linkCopied: verseActions.linkCopied,
-    onCopyLink: verseActions.copyLink,
-    verseCopied: verseActions.verseCopied,
-    onCopyVerse: verseActions.copyVerse,
-    shared: verseActions.shared,
-    onShare: verseActions.shareSelected,
+    onCopy: verseActions.copyPassage,
     onClear: clearSelection,
     // Comprendre
     originalLanguage: testamentLang,
@@ -1116,9 +1112,14 @@ export function TReader({
             : []
         }
         version={primaryId}
-        onSave={(noteId, vrs, text) => annotations.saveNote(noteId, vrs, text)}
+        onSave={(noteId, vrs, text) => {
+          const saved = annotations.saveNote(noteId, vrs, text);
+          if (saved) showToast(noteId ? 'Note enregistrée' : 'Note ajoutée', 'hugeicons:notebook-pen');
+          else if (noteId) showToast('Note supprimée', 'hugeicons:delete-02');
+        }}
         onDelete={(noteId) => {
           annotations.removeNote(noteId);
+          showToast('Note supprimée', 'hugeicons:delete-02');
           if (activeNoteId === noteId) setActiveNoteId(null);
         }}
         onClose={() => {

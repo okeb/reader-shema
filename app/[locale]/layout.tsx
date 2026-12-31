@@ -19,6 +19,7 @@ import { ThemeProvider } from '@/src/presentation/providers/theme-provider';
 import { QueryProvider } from '@/src/presentation/providers/query-client-provider';
 import { StoreHydrationProvider } from '@/src/presentation/providers/store-hydration-provider';
 import { CommandPalette } from '@/src/presentation/components/organisms/o-command-palette';
+import { ToastHost } from '@/src/presentation/components/molecules/m-toast-host';
 import { FaviconSync } from '@/src/presentation/components/atoms/a-favicon-sync';
 import { AccountProvider } from '@/src/presentation/components/organisms/o-account-provider';
 import { isAuthConfigured } from '@/lib/auth/server';
@@ -119,6 +120,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                   <CommandPalette />
                   {/* Sync du favicon avec la préférence `appIcon` (spec 32 §5.5). */}
                   <FaviconSync />
+                  {/* Petit message de fin d'action (copié, note enregistrée…), en haut de l'écran. */}
+                  <ToastHost />
                 </AccountProvider>
               </StoreHydrationProvider>
             </QueryProvider>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
-import { formatPassage, formatPassageForCopy } from '@/src/domain/services/passage-formatter.service';
-import { copyText, shareOrCopy } from '@/src/presentation/lib/clipboard';
+import { useCallback, useMemo } from 'react';
+import { formatPassageForCopy } from '@/src/domain/services/passage-formatter.service';
+import { copyText } from '@/src/presentation/lib/clipboard';
+import { showToast } from '@/src/presentation/stores/toast.store';
 import { compressVerses } from '@/src/domain/value-objects/verse-selection.vo';
 import { getVersion } from '@/src/shared/constants/bible-versions';
 import type { BiblicalVerse, ChapterVerse } from '@/src/domain/entities';
@@ -68,9 +69,6 @@ export function useVerseActions({
   studies,
   annotations,
 }: UseVerseActionsArgs) {
-  const [linkCopied, setLinkCopied] = useState(false);
-  const [verseCopied, setVerseCopied] = useState(false);
-  const [shared, setShared] = useState(false);
 
   // Id stable d'un signet : `${version}:${bookId}:${chapter}:${verse}` (indépendant du mode).
   const bmIdFor = useCallback(
@@ -107,21 +105,6 @@ export function useVerseActions({
     return map;
   }, [mode, cards, verses, bookId, chapter, bookName]);
 
-  // Copie le lien du passage courant, en y inscrivant le thème **appliqué** (classe `.dark` sur
-  // <html> → gère « système ») et la version active.
-  const copyLink = useCallback(() => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('version', version);
-    url.searchParams.set(
-      'theme',
-      document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-    );
-    void copyText(url.toString());
-    setLinkCopied(true);
-    setTimeout(() => setLinkCopied(false), 2000);
-  }, [version]);
-
   // Texte formaté de la sélection pour la **copie** : en-tête « Livre Chapitre », un verset par
   // ligne numéroté, puis la version en toutes lettres sur la dernière ligne. Vide si vide.
   const selectionVerseCopyText = useCallback(() => {
@@ -137,16 +120,6 @@ export function useVerseActions({
       versionLabel: getVersion(version).label,
     });
   }, [selection.selectedIds, selectionData, mode, bookName, chapter, version]);
-
-  // Copie le contenu de la sélection (versets + référence + version en toutes lettres) dans le
-  // presse-papier, avec un feedback d'icône « copié » de 2 s.
-  const copyVerse = useCallback(() => {
-    const text = selectionVerseCopyText();
-    if (!text) return;
-    void copyText(text);
-    setVerseCopied(true);
-    setTimeout(() => setVerseCopied(false), 2000);
-  }, [selectionVerseCopyText]);
 
   // Partage la sélection via la feuille native (`navigator.share`) : texte formaté + lien qui encode
   // la sélection (read → `v=` compressé, refs → URL `refs=` courante) + thème appliqué. Repli copie
@@ -165,38 +138,29 @@ export function useVerseActions({
     return `${bookName} ${chapter}:${compressVerses(versesNos).replace(/,/g, ', ')}`;
   }, [selection.selectedIds, selectionData, mode, bookName, chapter]);
 
-  const shareSelected = useCallback(async () => {
+  // « Copier » (un seul geste, spec 47 revue le 2026-12-31) : le texte de la sélection (versets,
+  // référence, version en toutes lettres) puis le lien qui y mène (`v=` en lecture, version, thème
+  // appliqué). Un message en haut de l'écran confirme la copie.
+  const copyPassage = useCallback(() => {
     if (typeof window === 'undefined') return;
-    const items = selection.selectedIds
-      .map((id) => selectionData.get(id))
-      .filter((d): d is SelectionEntry => d != null)
-      .sort((a, b) => a.sortKey - b.sortKey);
-    if (items.length === 0) return;
-
-    const text = formatPassage(items, {
-      mode,
-      bookName,
-      chapter,
-      versionTag: getVersion(version).shortLabel,
-    });
-
+    const text = selectionVerseCopyText();
+    if (!text) return;
     const url = new URL(window.location.href);
     url.searchParams.set('version', version);
-    url.searchParams.set(
-      'theme',
-      document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-    );
+    url.searchParams.set('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     if (mode === 'read') {
-      const versesNos = items.map((it) => it.verse ?? 0).filter((n) => n > 0);
+      const versesNos = selection.selectedIds
+        .map((id) => selectionData.get(id)?.verse ?? 0)
+        .filter((n) => n > 0)
+        .sort((x, y) => x - y);
       if (versesNos.length > 0) url.searchParams.set('v', compressVerses(versesNos));
     }
-    // refs mode : l'URL porte déjà `refs=` ; pas de schéma pour une sous-sélection de cartes.
-
-    const outcome = await shareOrCopy({ title: selectionReference, text, url: url.toString() });
-    if (outcome === 'cancelled') return; // feuille fermée → pas de feedback de succès
-    setShared(true);
-    setTimeout(() => setShared(false), 2000);
-  }, [selection.selectedIds, selectionData, mode, bookName, chapter, version, selectionReference]);
+    void copyText(`${text}\n\n${url.toString()}`).then((ok) =>
+      ok
+        ? showToast(selection.selectedIds.length > 1 ? 'Versets copiés avec leur lien' : 'Verset copié avec son lien')
+        : showToast('Copie impossible sur cet appareil', 'hugeicons:alert-circle'),
+    );
+  }, [selectionVerseCopyText, version, mode, selection.selectedIds, selectionData]);
 
   // --- Études (spec 56/47) ---
 
@@ -250,13 +214,19 @@ export function useVerseActions({
   const studyColorOf = useCallback((verseId: string) => studyColorById.get(verseId), [studyColorById]);
 
   const toggleStudyForSelection = useCallback(
-    (studyId: string) => studies.toggleVerses(studyId, selectionStudyItems),
+    (studyId: string) => {
+      const study = studies.studies.find((s) => s.id === studyId);
+      const allIn = !!study && selectionStudyItems.every((it) => study.verses.some((v) => v.id === it.id));
+      studies.toggleVerses(studyId, selectionStudyItems);
+      if (study) showToast(allIn ? `Retiré de « ${study.name} »` : `Ajouté à « ${study.name} »`);
+    },
     [studies, selectionStudyItems],
   );
   const createStudyForSelection = useCallback(
     (name: string) => {
       const id = studies.createStudy(name);
       studies.addVerses(id, selectionStudyItems);
+      showToast(`Ajouté à la nouvelle étude « ${name.trim() || 'Nouvelle étude'} »`);
     },
     [studies, selectionStudyItems],
   );
@@ -300,6 +270,7 @@ export function useVerseActions({
         if (allSame) annotations.removeHighlight(id);
         else annotations.setHighlight(id, color);
       }
+      if (selectedBookmarkIds.length > 0) showToast(allSame ? 'Surlignage retiré' : 'Verset surligné', allSame ? 'hugeicons:eraser' : 'hugeicons:highlighter');
     },
     [selectedBookmarkIds, annotations],
   );
@@ -331,12 +302,7 @@ export function useVerseActions({
   return {
     selectionData,
     selectionReference,
-    linkCopied,
-    copyLink,
-    verseCopied,
-    copyVerse,
-    shared,
-    shareSelected,
+    copyPassage,
     selectedBookmarkIds,
     selectionStudyItems,
     selectionStudyCount,
