@@ -283,6 +283,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       className={cn(
                         'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
@@ -398,6 +399,7 @@ export function ReaderContent({
                       ref={(el) => {
                         if (v.number === highlightFirst) highlightRef.current = el;
                       }}
+                      data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
                       onMouseEnter={isSel ? () => hover.startHoverCluster(id) : undefined}
                       onMouseLeave={isSel ? hover.endHoverCluster : undefined}
