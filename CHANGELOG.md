@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.15.0] : 2026-12-31
+
 ### Ajouté
 
 - **Recherche par mot** : tape un mot, « paralytique » ou « péchés », pour trouver les versets qui le contiennent dans la version que tu lis, sans souci des accents ni des majuscules. Le mot est surligné dans chaque verset ; touche-le pour l'ouvrir. Une référence comme « Mc 1:7 » marche toujours, même sans connexion.
