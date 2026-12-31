@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.18.1] : 2026-12-31
+
+### Corrigé
+
+- **Doodle sur iPhone** : le doodle reprend sa place en haut à gauche, au lieu de s'afficher au milieu de la barre.
+
 ## [0.18.0] : 2026-12-31
 
 ### Modifié

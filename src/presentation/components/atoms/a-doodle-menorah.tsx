@@ -198,6 +198,7 @@ export function DoodleMenorah({ ref, still = false, enter = false }: DoodleArtPr
       ref={svgRef}
       className={cn('dd-art', enter && 'dd-enter', still && 'dd-still')}
       viewBox={MENORAH_VIEWBOX}
+      preserveAspectRatio="xMinYMid meet"
       aria-hidden="true"
     >
       <defs>
