@@ -67,13 +67,14 @@ La sortie est une capacité de `BottomSheet` (`onExited`, appelé une fois la fe
 
 - **Image :** format de la Bible photographiée, 72 × 104 px, coins arrondis à 6 px, légère ombre portée.
 - **Sans image :** un rectangle gris des mêmes dimensions (`bg-foreground/[0.08]`) prend sa place. Toutes les lignes gardent la même mise en page.
-- **À droite :** nom de la version, sigle, puis le verset affiché dans cette version.
+- **À droite :** nom de la version (17 px, semi-gras), sigle (11 px), puis sa présentation en 13 px gris : traducteur, édition, droits (`about` dans `bible-versions.ts`). Le nom domine, la présentation reste discrète.
+- **Plus de verset cité** (décision du 2026-12-31) : la feuille présente les versions, elle ne compare plus un verset. La ligne « Le même verset, … dans chaque version » est retirée.
 - **Espacement :** 8 px entre deux versions. Un trait fin (`border-white/[8%]`) sépare la liste de « Comparer avec… ».
 - **BYM :** la couverture vient d'une photo de l'utilisateur. Elle était coupée à gauche et en haut : on a recadré à l'intérieur des coutures, puis redessiné un bord régulier tout autour (surpiqûre, coins arrondis, léger relief), et exporté en `bym.webp` de 360 × 519 px.
 
 ## 5. Accessibilité
 
-- **Image :** son texte alternatif est « Couverture de la {nom de la version} ». Le rectangle gris est décoratif (`aria-hidden`).
+- **Image :** son texte alternatif est « Couverture : {nom de la version} ». Le rectangle gris est décoratif (`aria-hidden`).
 - **Dock caché :** pendant le choix, il sort du parcours au clavier (`inert`, `aria-hidden`).
 - **Choix :** chaque version garde `aria-pressed`. La feuille garde le piège du focus et la fermeture par Échap.
 
@@ -95,4 +96,8 @@ La sortie est une capacité de `BottomSheet` (`onExited`, appelé une fois la fe
 
 ## 8. Questions ouvertes
 
-- **Images :** BYM est fournie. Segond 1910 et Darby 1885 attendent leur couverture et affichent en attendant le rectangle gris.
+- **Images :** toutes fournies.
+  - **BYM :** photo de l'utilisateur.
+  - **Segond 1910 :** page de titre de l'édition de Paris, 1910, page 5 de [La Sainte Bible, trad. Segond, éd. 1910](https://commons.wikimedia.org/wiki/File:La_Sainte_Bible,_trad._Segond,_ed._1910.djvu).
+  - **Darby 1885 :** page de titre de l'édition de La Haye, 1885-88, page 3 de [Darby – La sainte Bible, édition de 1885-88](https://commons.wikimedia.org/wiki/File:Darby_-_La_sainte_Bible,_%C3%A9dition_de_1885-88.pdf).
+  - Les deux scans sont dans le domaine public (Wikimedia Commons). Ils sont recadrés au format livre, l'encre teintée sur un papier crème, avec un double filet et des coins arrondis. Le tampon de numérisation a été retiré.

@@ -54,6 +54,7 @@ import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
 import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
+import { openAfterDock } from '@/src/presentation/lib/dock-away';
 import { FocusControl } from '@/src/presentation/components/molecules/m-focus-control';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-panel';
@@ -922,7 +923,7 @@ export function TReader({
         notesPanelOpen={notesPanelOpen}
         toggleNotesPanel={toggleNotesPanel}
         onOpenFavorites={openFavorites}
-        onOpenTextSettings={() => setTextSettingsOpen(true)}
+        onOpenTextSettings={() => openAfterDock(() => setTextSettingsOpen(true))}
         canPrev={canPrev}
         canNext={canNext}
         goPrev={goPrev}
