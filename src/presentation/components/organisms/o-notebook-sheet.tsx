@@ -1,5 +1,6 @@
 'use client';
 
+import { showToast } from '@/src/presentation/stores/toast.store';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
@@ -270,6 +271,7 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
           e.preventDefault();
           if (!name.trim()) return;
           createStudy(name.trim());
+          showToast(`Étude « ${name.trim()} » créée`);
           setName('');
         }}
       >
@@ -374,6 +376,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
       lines.push('');
     }
     if (await copyText(lines.join('\n').trim())) {
+      showToast('Étude copiée');
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     }
@@ -531,6 +534,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
             onClick={() => {
               if (!confirmDelete) return setConfirmDelete(true);
               removeStudy(study.id);
+              showToast('Étude supprimée', 'hugeicons:delete-02');
               onBack();
             }}
             className={cn(

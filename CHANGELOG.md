@@ -9,6 +9,18 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
+
+### Modifié
+
+- **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.
+
+### Corrigé
+
+- **Défilement** : la page ne reste plus bloquée après avoir ouvert puis fermé certains menus.
+
 ## [0.19.1] : 2026-12-31
 
 ### Modifié
