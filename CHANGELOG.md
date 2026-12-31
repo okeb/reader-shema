@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.19.0] : 2026-12-31
+
 ### Ajouté
 
 - **Études** : dans « Modifier », choisis une icône pour ton étude parmi des suggestions, ou cherche-la dans toute la collection d'icônes ; elle remplace la pastille de couleur dans les listes.
