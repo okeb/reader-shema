@@ -110,6 +110,8 @@ export function ReaderDock({
             'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 md:hidden',
             GLASS_PILL,
             DOCK_BAR,
+            // Pilule : ses bouts suivent les ronds de Carnet et Texte (56 px + 6 px de marge).
+            'rounded-full',
             'transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100',
             hidden && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
             pickerOpen && 'pointer-events-none !translate-y-[calc(100%+28px)] !opacity-0',
@@ -130,7 +132,7 @@ export function ReaderDock({
             <span
               role="group"
               aria-label="Chapitre et recherche"
-              className="mx-1 flex h-14 min-w-0 flex-[3] items-center rounded-full bg-foreground/[0.08] px-1.5"
+              className="mx-1 flex h-14 min-w-0 flex-1 items-center rounded-full bg-foreground/[0.08] px-1.5"
             >
               {arrows && (
                 <button
@@ -167,7 +169,11 @@ export function ReaderDock({
                 </button>
               )}
             </span>
-            <button type="button" onClick={onOpenTextSettings} className={cn(DOCK_ACTION_BTN, 'hover:bg-primary/10')}>
+            <button
+              type="button"
+              onClick={onOpenTextSettings}
+              className={cn(DOCK_ACTION_BTN, 'w-14 flex-none rounded-full hover:bg-primary/10')}
+            >
               <Icon icon="hugeicons:text-font" aria-hidden className={DOCK_ACTION_ICON} />
               <span className={DOCK_ACTION_LABEL}>Texte</span>
             </button>
