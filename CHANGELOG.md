@@ -11,10 +11,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
+- **Questions en lisant** : au téléphone, sur dix-neuf chapitres, une question se cherche dans le texte. Touche le verset qui répond : une piste te guide, et l'explication s'ouvre dessous. Rien n'est noté.
 - **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
 
 ### Modifié
 
+- **Questions au choix** : au téléphone, elles viennent après la lecture du chapitre. Une réponse différente n'est plus signalée en rouge.
+- **Questions et versions** : avec la Segond et la Darby, les questions emploient les noms usuels.
 - **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
 - **Fin de chapitre** : deux tuiles côte à côte remplacent la grande carte orange : « Précédent » à gauche, « Suivant » à droite avec l'intertitre du chapitre.
 - **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.

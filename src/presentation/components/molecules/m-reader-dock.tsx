@@ -24,6 +24,8 @@ const DOCK_NAV_BTN =
   'grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/10';
 
 interface ReaderDockProps {
+  /** Une barre prend la place du dock (question à repérer, spec 54). */
+  away?: boolean;
   mode: ReaderMode;
   /** Pointeur tactile : le dock mute en cluster d'actions quand des versets sont sélectionnés. */
   coarse: boolean;
@@ -58,6 +60,7 @@ interface ReaderDockProps {
  * cluster d'actions de verset ; le mode focus se règle depuis les réglages (ou `s`).
  */
 export function ReaderDock({
+  away = false,
   mode,
   coarse,
   selectionCount,
@@ -87,6 +90,7 @@ export function ReaderDock({
     return () => window.removeEventListener('bym:dock-away', onPicker);
   }, []);
   const arrows = mode === 'read';
+  if (away) return null;
 
   return (
     <>

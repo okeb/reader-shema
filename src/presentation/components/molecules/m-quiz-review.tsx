@@ -20,14 +20,14 @@ const ROW = 'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm';
 
 const ROW_STATUS: Record<Status, string> = {
   correct: 'border-green-600/40 bg-green-600/10 dark:border-green-400/40 dark:bg-green-400/10',
-  wrong: 'border-destructive/40 bg-destructive/10',
+  wrong: 'border-foreground/20 bg-foreground/[0.04]',
   missed: 'border-dashed border-green-600/50 dark:border-green-400/50',
   neutral: 'border-transparent opacity-50',
 };
 
 const ICON_STATUS: Record<Status, { icon: string; cls: string }> = {
   correct: { icon: 'ph:check-circle-fill', cls: 'text-green-600 dark:text-green-400' },
-  wrong: { icon: 'ph:x-circle-fill', cls: 'text-destructive' },
+  wrong: { icon: 'ph:x-circle-fill', cls: 'text-muted-foreground' },
   missed: { icon: 'ph:check-circle', cls: 'text-green-600 dark:text-green-400' },
   neutral: { icon: 'ph:circle', cls: 'text-muted-foreground/40' },
 };
@@ -37,7 +37,7 @@ function Tag({ status, children }: { status: Status; children: React.ReactNode }
     <span
       className={cn(
         'ml-auto shrink-0 text-[11px] font-semibold uppercase tracking-wide',
-        status === 'wrong' ? 'text-destructive' : 'text-green-700 dark:text-green-400',
+        status === 'wrong' ? 'text-muted-foreground' : 'text-green-700 dark:text-green-400',
       )}
     >
       {children}
@@ -70,7 +70,7 @@ function Row({
 /**
  * Récapitulatif des choix après validation : la liste reste affichée, verrouillée, et chaque
  * ligne indique ce que l'utilisateur a choisi et si c'était juste.
- *  - « single » : bonne réponse ✓ verte, choix erroné ✗ rouge (« Ta réponse »), autres grisés.
+ *  - « single » : bonne réponse ✓ verte, autre choix ✗ gris (« Ta réponse »), autres grisés.
  *  - « multiple » : bien coché ✓, coché à tort ✗, bonne réponse oubliée en pointillé (« Oubliée »).
  *  - « order » : l'ordre proposé, position par position, puis l'ordre correct si différent.
  */

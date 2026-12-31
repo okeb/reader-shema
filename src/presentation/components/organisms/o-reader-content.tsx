@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, type RefObject, useMemo } from 'react';
+import { Fragment, type CSSProperties, type KeyboardEvent, type RefObject, useMemo } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { ChapterVerse, BookInfo } from '@/src/domain/entities';
@@ -17,7 +17,12 @@ import { VerseNumber } from '@/src/presentation/components/atoms/a-verse-number'
 import { AAudioVerseButton } from '@/src/presentation/components/atoms/a-audio-verse-button';
 import { BookInfoPanel } from '@/src/presentation/components/molecules/m-book-info-panel';
 import { VersionCredits } from '@/src/presentation/components/molecules/m-version-credits';
+import { FindAnswer, goToFindAnswer } from '@/src/presentation/components/molecules/m-find-answer';
+import { FindQuestionCard } from '@/src/presentation/components/molecules/m-find-question';
+import { QuizCard } from '@/src/presentation/components/molecules/m-quiz-card';
+import type { FindQuestion } from '@/src/presentation/hooks/use-find-question';
 import { NextChapterCard } from '@/src/presentation/components/molecules/m-next-chapter-card';
+import { getFindData } from '@/src/shared/constants/quiz';
 import type { ChapterRef } from '@/src/presentation/lib/reader-helpers';
 import { VerseActions, type VerseActionsBundle } from '@/src/presentation/components/molecules/m-verse-actions';
 import { HoverCluster as HoverClusterView } from '@/src/presentation/components/molecules/m-hover-cluster';
@@ -30,7 +35,8 @@ type ReadBlock =
   | { kind: 'title'; key: string; text: string }
   | { kind: 'paragraph'; key: string; verses: ChapterVerse[] };
 
-function buildBlocks(verses: ChapterVerse[]): ReadBlock[] {
+/** `splitAfter` : le bloc s'arrête après ce verset, pour glisser une explication dessous (spec 54). */
+function buildBlocks(verses: ChapterVerse[], splitAfter?: number): ReadBlock[] {
   const blocks: ReadBlock[] = [];
   let current: ChapterVerse[] = [];
 
@@ -49,7 +55,7 @@ function buildBlocks(verses: ChapterVerse[]): ReadBlock[] {
       flush();
     }
     current.push(v);
-    if (v.paragraphe === 'end') flush();
+    if (v.paragraphe === 'end' || v.number === splitAfter) flush();
   }
   flush();
   return blocks;
@@ -76,6 +82,11 @@ interface ReaderContentProps {
   onNavigateQuiz?: (bookId: string, chapter: number, verse: string) => void;
   /** Marque une question quiz comme répondue (persistance). */
   onQuizSeen?: (quizId: string) => void;
+  /** Téléphone : question à repérer dans le texte (spec 54), sinon la carte au choix suit le texte. */
+  findQuestion?: FindQuestion | null;
+  /** Ouvre le panneau du verset depuis l'explication. */
+  onKeepVerse?: (verse: number) => void;
+  reduceMotion?: boolean;
   /** Crédits de version (pied du chapitre). */
   primary: BibleVersion;
   /** Versets surlignés (depuis l'URL `?v=`) + cible de l'auto-scroll. */
@@ -156,6 +167,9 @@ export function ReaderContent({
   quizzes,
   onNavigateQuiz,
   onQuizSeen,
+  findQuestion = null,
+  onKeepVerse,
+  reduceMotion = false,
   primary,
   highlightSet,
   highlightFirst,
@@ -189,7 +203,26 @@ export function ReaderContent({
   prevChapter = null,
   onGoChapter,
 }: ReaderContentProps) {
-  const blocks = useMemo(() => buildBlocks(verses), [verses]);
+  // Explication ouverte sous le verset qui répond (spec 54).
+  const answerAt = findQuestion?.answered ? findQuestion.find.showAt : undefined;
+  const blocks = useMemo(() => buildBlocks(verses, answerAt), [verses, answerAt]);
+  // Pendant la recherche, un verset se choisit aussi au clavier.
+  const huntProps = (id: string) =>
+    findQuestion?.hunting
+      ? {
+          tabIndex: 0,
+          role: 'button',
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            handleVerseClick(id);
+          },
+        }
+      : undefined;
+  const answerAfter = (block: ReadBlock) =>
+    findQuestion && answerAt != null && block.kind === 'paragraph' && block.verses.at(-1)?.number === answerAt ? (
+      <FindAnswer question={findQuestion} reduceMotion={reduceMotion} onKeep={(n) => onKeepVerse?.(n)} />
+    ) : null;
 
   // Au moins un verset du chapitre a de l'audio (pilule d'en-tête, spec 37).
   const hasAudio = useMemo(() => verses.some((v) => v.audio), [verses]);
@@ -236,7 +269,7 @@ export function ReaderContent({
   );
 
   return (
-    <article className="mt-24 px-4 pb-28 pt-6">
+    <article className={cn('mt-24 px-4 pt-6', findQuestion?.hunting ? 'pb-72' : 'pb-28')}>
       <div className={cn('mx-auto', maxWCls)}>
         <BookInfoPanel
           bookName={bookName}
@@ -244,13 +277,17 @@ export function ReaderContent({
           chapter={chapter}
           open={infoOpen}
           onToggle={onToggleInfo}
-          quizzes={quizzes}
+          quizzes={coarse ? undefined : quizzes}
           onNavigateQuiz={onNavigateQuiz}
           onQuizSeen={onQuizSeen}
           hasAudio={hasAudio}
           isAudioPlaying={isAudioPlaying}
           onToggleListen={onToggleListen}
         />
+
+        {findQuestion && (
+          <FindQuestionCard question={findQuestion} onGoToAnswer={() => goToFindAnswer(reduceMotion)} />
+        )}
 
         {/* Texte du chapitre */}
         <div className={cn('gap-10', wrapCls)}>
@@ -268,7 +305,8 @@ export function ReaderContent({
               </h3>
             ) : layout === 'verses' ? (
               // Affichage verset par verset : numéro en colonne + texte.
-              <div key={block.key} className="mb-3 break-inside-avoid">
+              <Fragment key={block.key}>
+              <div className="mb-3 break-inside-avoid">
                 {block.verses.map((v, vi) => {
                   const isHl = highlightSet.has(v.number);
                   const id = verseId(bookId, chapter, v.number);
@@ -290,6 +328,7 @@ export function ReaderContent({
                       }}
                       data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
+                      {...huntProps(id)}
                       className={cn(
                         'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
                         (isSel || isHl) && !focusMode && 'border-l-2 border-primary bg-primary/5',
@@ -377,10 +416,12 @@ export function ReaderContent({
                   );
                 })}
               </div>
+              {answerAfter(block)}
+              </Fragment>
             ) : (
               // Affichage continu : texte au fil (numéros en exposant, masqués en mode "plain").
+              <Fragment key={block.key}>
               <p
-                key={block.key}
                 style={textSizeStyle}
                 className="mb-4 select-text font-reader text-black antialiased dark:text-white"
               >
@@ -405,6 +446,7 @@ export function ReaderContent({
                       }}
                       data-verse={v.number}
                       onClick={() => handleVerseClick(id)}
+                      {...huntProps(id)}
                       onMouseEnter={isSel ? () => hover.startHoverCluster(id) : undefined}
                       onMouseLeave={isSel ? hover.endHoverCluster : undefined}
                       style={{
@@ -492,9 +534,16 @@ export function ReaderContent({
                   );
                 })}
               </p>
+              {answerAfter(block)}
+              </Fragment>
             ),
           )}
         </div>
+
+        {/* Téléphone : la question au choix vient après la lecture (spec 54). */}
+        {coarse && !findQuestion && quizzes && quizzes.length > 0 && onNavigateQuiz && !getFindData(quizzes[0].id) && (
+          <QuizCard quizzes={quizzes} onNavigate={onNavigateQuiz} onSeen={(id) => onQuizSeen?.(id)} />
+        )}
 
         {onGoChapter && (
           <NextChapterCard

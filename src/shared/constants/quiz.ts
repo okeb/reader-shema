@@ -1,3 +1,6 @@
+import { FIND_QUESTIONS, type FindData } from "./quiz-find";
+import { USUAL_TEXTS } from "./quiz-usual";
+
 export type QuizChoice = { id: string; text: string };
 
 export type QuizType = "single" | "multiple" | "order";
@@ -484,10 +487,25 @@ const QUIZZES: Quiz[] = [
   },
 ];
 
-export function getQuiz(bookId: string, chapter: number): Quiz | null {
-  return QUIZZES.find((q) => q.bookId === bookId && q.chapter === chapter) ?? null;
+/** Espaces insécables avant « ? ! : ; » et dans les guillemets : aucun signe seul en début de ligne. */
+const nbsp = (text: string) => text.replace(/« /g, "«\u00a0").replace(/ ([»?!:;])/g, "\u00a0$1");
+
+/** Question avec les noms et les mots de la version lue : ceux de `quiz.ts` en BYM, usuels ailleurs. */
+function inVersion(quiz: Quiz, versionId?: string): Quiz {
+  const q = !versionId || versionId === "bym" ? quiz : { ...quiz, ...USUAL_TEXTS[quiz.id] };
+  return {
+    ...q,
+    prompt: nbsp(q.prompt),
+    explanation: nbsp(q.explanation),
+    choices: q.choices.map((c) => ({ ...c, text: nbsp(c.text) })),
+  };
 }
 
-export function getQuizzes(bookId: string, chapter: number): Quiz[] {
-  return QUIZZES.filter((q) => q.bookId === bookId && q.chapter === chapter);
+export function getQuizzes(bookId: string, chapter: number, versionId?: string): Quiz[] {
+  return QUIZZES.filter((q) => q.bookId === bookId && q.chapter === chapter).map((q) => inVersion(q, versionId));
+}
+
+/** Données « à repérer » d'une question (spec 54), ou `null` si elle reste une question au choix. */
+export function getFindData(quizId: string): FindData | null {
+  return FIND_QUESTIONS[quizId] ?? null;
 }
