@@ -260,3 +260,4 @@ Des étincelles en losange montent.
 - **Point de couleur** sur le coin du logo pendant l'occasion ; le logo garde son lien vers l'accueil.
 - **Feuille du doodle** (`m-doodle-sheet.tsx`, remplace le menu de l'icône d'info, retirée) : toucher le doodle ou le point l'ouvre. Le dessin en grand (il rejoue son entrée et réagit au toucher), le nom, l'explication, les versets en pastilles, puis « Source » avec le lien Wikipédia (`source` des occasions). La Bible du dimanche n'a pas de source.
 - **Ménorah** : cadre élargi (`-14 -12 128 134`), elle occupe environ 80 % de la hauteur.
+- **Correctif iPhone (0.18.1)** : dans un `<button>`, Safari calculait mal la largeur du dessin (`aspect-ratio`) et le centrait au milieu de la barre. Le doodle du logo est maintenant un bloc `role="button"`, et chaque dessin est calé à gauche de son cadre (`preserveAspectRatio="xMinYMid meet"`).
