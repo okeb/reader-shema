@@ -248,3 +248,7 @@ Des étincelles en losange montent.
   être produit) ; Lottie écarté (même problème d'outil de création) ; 3D (three.js, Spline) écartée
   (perd le style, poids, invisible à 80 px). Le SVG en code permet d'itérer sur le dessin sans
   outil externe.
+
+## Hanoukka à date fixe (2026-12-31)
+
+À la demande de l'utilisateur, le doodle de Hanoukka (ménorah) revient chaque année du 25 décembre au 1er janvier (`kind: "season"`), sans suivre les dates hébraïques. Il l'emporte sur le doodle du dimanche (priorité 100).

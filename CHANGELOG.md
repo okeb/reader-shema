@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Doodle de Hanoukka** : la ménorah remplace le logo chaque année, du 25 décembre au 1er janvier.
+
 ## [0.17.0] : 2026-12-31
 
 ### Ajouté
