@@ -15,6 +15,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Modifié
 
+- **Carnet** : chaque bouton a son icône à côté du libellé (Études, Surlignés, Notes, Créer, Modifier, Supprimer).
 - **Barre du haut** : elle est collée tout en haut de l'écran, sans marge au-dessus.
 
 ## [0.18.2] : 2026-12-31
