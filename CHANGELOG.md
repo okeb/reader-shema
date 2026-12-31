@@ -9,8 +9,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
+
 ### Corrigé
 
+- **Questions de chapitre** : plusieurs réponses ne correspondaient pas au texte de la Bible de Yéhoshoua ha Mashiah, notamment en Exode 3, Psaume 1 et Genèse 4.
 - **Favoris, reprise de lecture et historique** : ils sont de nouveau conservés quand tu recharges la page ou reviens plus tard, même sans compte. L'accueil propose bien le dernier chapitre lu, et ajouter un favori n'efface plus les précédents.
 - **Synchronisation** : un signet, un surlignage ou une note supprimés sur un appareil ne réapparaissent plus depuis un autre.
 

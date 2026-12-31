@@ -40,7 +40,7 @@ export function QuizExplanation({
       ? "Raté : l'ordre n'est pas le bon"
       : isMultiple
         ? 'Pas tout à fait : voir la correction ci-dessus'
-        : 'Raté';
+        : 'Pas tout à fait';
 
   return (
     <div className="animate-in fade-in duration-300">
