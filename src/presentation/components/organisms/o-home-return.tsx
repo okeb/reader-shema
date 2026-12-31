@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { StudyMark } from '@/src/presentation/components/atoms/a-study-mark';
 import { Link, useRouter } from '@/i18n/routing';
 import { getBookById } from '@/src/shared/constants/bible-books';
 import { getVersion } from '@/src/shared/constants/bible-versions';
@@ -160,7 +161,7 @@ export function HomeReturn({ logoSrc }: { logoSrc: string | null }) {
             aside={<span className="font-sans text-[12px] text-muted-foreground">{plural(study.verses.length, 'verset')}</span>}
           >
             <span className="flex items-center gap-2">
-              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: study.color }} />
+              <StudyMark color={study.color} icon={study.icon} />
               <span className="truncate font-sans text-[18px] font-semibold text-foreground">{study.name}</span>
             </span>
             {studyNotes > 0 && <span className="mt-0.5 block font-sans text-[13px] text-muted-foreground">{plural(studyNotes, 'note')}</span>}

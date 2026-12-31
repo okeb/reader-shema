@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Études** : dans « Modifier », choisis une icône pour ton étude parmi des suggestions, ou cherche-la dans toute la collection d'icônes ; elle remplace la pastille de couleur dans les listes.
+
 ### Modifié
 
 - **Barre du haut** : elle est collée tout en haut de l'écran, sans marge au-dessus.

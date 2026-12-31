@@ -85,3 +85,11 @@ MODIFIER
 - **Présenter** : ouvre la spec 50.
 - **Fichiers** : la section 5 citait les anciens panneaux, supprimés avec la spec 48.
 
+
+## Icône d'une étude (2026-12-31)
+
+À la demande de l'utilisateur, une étude peut porter une icône de la collection de l'app (Hugeicons).
+
+- **Choix** : dans « Modifier », le rond à gauche du nom déplie le sélecteur : « Aucune » (pastille de couleur), 40 suggestions, et une recherche dans toute la collection (mots anglais, service Iconify, celui d'où l'app charge déjà ses icônes ; seuls les mots tapés partent).
+- **Affichage** : l'icône, dans la couleur de l'étude, remplace la pastille dans le carnet, le sélecteur d'étude et l'accueil (`StudyMark`).
+- **Données** : champ facultatif `icon` (`hugeicons:…`), synchronisé avec l'étude ; un nom invalide est écarté à la lecture (`isStudyIconName`).

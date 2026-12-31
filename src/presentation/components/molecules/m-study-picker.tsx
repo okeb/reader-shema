@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { StudyMark } from '@/src/presentation/components/atoms/a-study-mark';
 import type { Study } from '@/src/domain/entities/study.entity';
 import { DOCK_PILL, DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { BottomSheet } from './m-bottom-sheet';
@@ -65,7 +66,7 @@ export function StudyPicker({ open, onClose, onExited, reference, studies, verse
                     state === 'all' ? 'bg-primary/10' : 'bg-foreground/[0.06] hover:bg-primary/10',
                   )}
                 >
-                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                  <StudyMark color={s.color} icon={s.icon} size="md" />
                   <span className="min-w-0 flex-1">
                     <span className={cn('block truncate font-sans text-[14px] font-medium', state === 'all' && 'text-primary')}>
                       {s.name}

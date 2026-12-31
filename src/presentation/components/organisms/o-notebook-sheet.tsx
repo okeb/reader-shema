@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { StudyMark } from '@/src/presentation/components/atoms/a-study-mark';
+import { StudyIconPicker } from '@/src/presentation/components/molecules/m-study-icon-picker';
 import type { Study, StudyVerse } from '@/src/domain/entities/study.entity';
 import type { Note } from '@/src/domain/entities';
 import { BIBLE_BOOKS, getBookById } from '@/src/shared/constants/bible-books';
@@ -220,7 +222,7 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
                   className="flex w-full flex-col gap-1 rounded-[16px] bg-foreground/[0.06] px-4 py-3 text-left transition-colors hover:bg-primary/10"
                 >
                   <span className="flex items-center gap-2">
-                    <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+                    <StudyMark color={s.color} icon={s.icon} />
                     <span className="min-w-0 flex-1 truncate font-sans text-[15px] font-semibold text-foreground">{s.name}</span>
                     <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-4 w-4 text-muted-foreground" />
                   </span>
@@ -300,10 +302,12 @@ interface StudyDetailProps {
  * retrait (avec « Annuler » six secondes) et la suppression.
  */
 function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassage, onEditNote, onAddNote, onPresent }: StudyDetailProps) {
-  const { moveVerse, removeVerses, insertVerse, renameStudy, removeStudy, addVerses } = useStudies.getState();
+  const { moveVerse, removeVerses, insertVerse, renameStudy, removeStudy, addVerses, setStudyIcon } = useStudies.getState();
   const highlights = useAnnotations((s) => s.highlights);
   const [name, setName] = useState(study.name);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Choix de l'icône, déplié sous le nom dans « Modifier ».
+  const [iconsOpen, setIconsOpen] = useState(false);
   const [removed, setRemoved] = useState<{ verse: StudyVerse; index: number } | null>(null);
   const [copied, setCopied] = useState(false);
   const studyNotes = notesOfStudy(study, notes);
@@ -311,6 +315,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
   useEffect(() => {
     setName(study.name);
     setConfirmDelete(false);
+    setIconsOpen(false);
   }, [study.name, mode]);
 
   // « Annuler » reste six secondes.
@@ -414,6 +419,19 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
     return (
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label={study.icon ? "Changer l'icône de l'étude" : "Choisir une icône pour l'étude"}
+            aria-expanded={iconsOpen}
+            aria-controls="carnet-study-icons"
+            onClick={() => setIconsOpen((o) => !o)}
+            className={cn(
+              'grid h-12 w-12 shrink-0 place-items-center rounded-full bg-foreground/[0.08] transition-colors hover:bg-primary/10',
+              iconsOpen && 'ring-2 ring-primary',
+            )}
+          >
+            <StudyMark color={study.color} icon={study.icon} size="md" />
+          </button>
           <label htmlFor="carnet-study-name" className="sr-only">
             Nom de l'étude
           </label>
@@ -437,6 +455,18 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
             OK
           </button>
         </div>
+        {iconsOpen && (
+          <div id="carnet-study-icons" className="animate-in fade-in slide-in-from-top-1 duration-200">
+            <StudyIconPicker
+              color={study.color}
+              value={study.icon}
+              onChange={(icon) => {
+                setStudyIcon(study.id, icon);
+                setIconsOpen(false);
+              }}
+            />
+          </div>
+        )}
         {study.verses.length > 0 && (
           <ol className="flex flex-col divide-y divide-white/[8%]">
             {study.verses.map((v, i) => (
