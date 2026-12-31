@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Fin de chapitre** : « Suivant » a le même style que « Précédent », au-dessus du nom du chapitre ; la tuile passe en orange vif quand tu la touches et quand tu arrives tout en bas de la page.
+
 ## [0.19.2] : 2026-12-31
 
 ### Modifié

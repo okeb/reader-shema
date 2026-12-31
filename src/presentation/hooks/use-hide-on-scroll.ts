@@ -53,3 +53,33 @@ export function useHideOnScroll(enabled = true): { hidden: boolean; atEnd: boole
 
   return { hidden, atEnd };
 }
+
+/**
+ * Vrai quand on a défilé tout en bas de la page (même zone que `atEnd` du dock). Sert à allumer la
+ * tuile « Suivant » de fin de chapitre, comme le bouton « Next » d'une documentation (spec 45).
+ */
+export function useAtPageEnd(): boolean {
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setAtEnd(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - END_ZONE);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(document.body);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return atEnd;
+}
