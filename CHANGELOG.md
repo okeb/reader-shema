@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.19.1] : 2026-12-31
+
 ### Modifié
 
 - **Doodles** : le dessin a désormais la taille du logo et ne déborde plus ; le point de couleur sur le logo est retiré.
