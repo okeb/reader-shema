@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
@@ -20,7 +20,12 @@ interface BottomSheetProps {
   clear?: boolean;
   /** Classes additionnelles sur la feuille (hauteur, etc.). */
   className?: string;
+  /** Appelé quand la sortie est finie (la feuille a glissé hors de l'écran). */
+  onExited?: () => void;
 }
+
+/** Durée de la sortie (ms), alignée sur `duration-[250ms]` des classes de sortie. */
+const EXIT_MS = 250;
 
 /**
  * Feuille qui monte du bas de l'écran (refonte mobile, spec 42) : coins arrondis en haut, bouton
@@ -28,8 +33,38 @@ interface BottomSheetProps {
  * Rendue par portail. L'entrée glisse depuis le bas (`tailwindcss-animate`), coupée par
  * « Réduire les animations » comme le reste de l'app.
  */
-export function BottomSheet({ open, onClose, title, children, clear = false, className }: BottomSheetProps) {
+export function BottomSheet({
+  open,
+  onClose,
+  title,
+  children,
+  clear = false,
+  className,
+  onExited,
+}: BottomSheetProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // À la fermeture, la feuille reste montée le temps de glisser vers le bas, puis disparaît.
+  const [rendered, setRendered] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  const onExitedRef = useRef(onExited);
+  useEffect(() => {
+    onExitedRef.current = onExited;
+  }, [onExited]);
+  useEffect(() => {
+    if (open) {
+      setRendered(true);
+      setLeaving(false);
+      return;
+    }
+    if (!rendered) return;
+    setLeaving(true);
+    const id = window.setTimeout(() => {
+      setRendered(false);
+      setLeaving(false);
+      onExitedRef.current?.();
+    }, EXIT_MS);
+    return () => window.clearTimeout(id);
+  }, [open, rendered]);
   useScrollLock(open);
   useFocusTrap(open, ref);
 
@@ -45,11 +80,15 @@ export function BottomSheet({ open, onClose, title, children, clear = false, cla
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open || typeof document === 'undefined') return null;
+  if (!rendered || typeof document === 'undefined') return null;
 
   return createPortal(
     <div
-      className={cn('fixed inset-0 z-[60] flex items-end', !clear && 'bg-black/40 animate-in fade-in duration-200')}
+      className={cn(
+        'fixed inset-0 z-[60] flex items-end',
+        !clear && 'bg-black/40 animate-in fade-in duration-200',
+        leaving && 'pointer-events-none animate-out fade-out fill-mode-forwards duration-[250ms]',
+      )}
       onClick={onClose}
     >
       <div
@@ -60,7 +99,10 @@ export function BottomSheet({ open, onClose, title, children, clear = false, cla
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-background px-5 pt-2 text-foreground',
-          'pb-[calc(env(safe-area-inset-bottom,0px)+20px)] animate-in slide-in-from-bottom duration-300 ease-out',
+          'pb-[calc(env(safe-area-inset-bottom,0px)+20px)]',
+          leaving
+            ? 'animate-out slide-out-to-bottom fill-mode-forwards duration-[250ms] ease-in'
+            : 'animate-in slide-in-from-bottom duration-300 ease-out',
           clear ? 'shadow-[0_-12px_40px_rgba(0,0,0,0.25)]' : 'shadow-2xl',
           className,
         )}
