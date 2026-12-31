@@ -193,10 +193,13 @@ export function ReaderDock({
           clusterMode
             ? DOCK_BAR
             : 'overflow-x-auto rounded-full px-1.5 py-1',
+          // Une feuille s'ouvre depuis le panneau du verset (Comparer, Étude) : il glisse d'abord vers le bas.
+          clusterMode && 'transition-[transform,opacity] duration-300 ease-out',
+          clusterMode && pickerOpen && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
         )}
       >
         {clusterMode ? (
-          <div className="animate-fade-in-up flex w-full items-center">
+          <div data-verse-panel className="animate-fade-in-up flex w-full items-center">
             <VerseActions bare {...verseActions} />
           </div>
         ) : (

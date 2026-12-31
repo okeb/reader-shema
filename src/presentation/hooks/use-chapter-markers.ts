@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { getBookById } from '@/src/shared/constants/bible-books';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
-import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
+import { useStudies } from '@/src/presentation/stores/studies.store';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
 import { useAudioManifest } from '@/src/presentation/hooks/use-audio-manifest';
 
@@ -29,8 +29,7 @@ export function useChapterMarkers() {
   const primaryId = useActiveVersion((s) => s.primaryId);
   const highlights = useAnnotations((s) => s.highlights);
   const notes = useAnnotations((s) => s.notes);
-  const bookmarks = useBookmarks((s) => s.bookmarks);
-  const groups = useBookmarks((s) => s.groups);
+  const studies = useStudies((s) => s.studies);
   const { chaptersByOsis } = useAudioManifest();
 
   // bookId → chapitre → couleur → nb de versets.
@@ -74,26 +73,26 @@ export function useChapterMarkers() {
     return { byChapter, byBook };
   }, [notes, primaryId]);
 
-  // Signets : bookId → chapitre → couleur de groupe → nb ; bookId → couleur → nb.
+  // Études (spec 56) : bookId → chapitre → couleur d'étude → nb ; bookId → couleur → nb.
   const bookmarksIndex = useMemo(() => {
-    const colorOf = new Map(groups.map((g) => [g.id, g.color]));
     const byChapter = new Map<string, Map<number, Map<string, number>>>();
     const byBook = new Map<string, Map<string, number>>();
-    for (const b of bookmarks) {
-      if (b.version !== primaryId) continue;
-      const color = colorOf.get(b.groupId);
-      if (!color) continue;
-      let chapters = byChapter.get(b.bookId);
-      if (!chapters) byChapter.set(b.bookId, (chapters = new Map()));
-      let colors = chapters.get(b.chapter);
-      if (!colors) chapters.set(b.chapter, (colors = new Map()));
-      colors.set(color, (colors.get(color) ?? 0) + 1);
-      let bookColors = byBook.get(b.bookId);
-      if (!bookColors) byBook.set(b.bookId, (bookColors = new Map()));
-      bookColors.set(color, (bookColors.get(color) ?? 0) + 1);
+    for (const st of studies) {
+      for (const b of st.verses) {
+        if (b.version !== primaryId || !b.bookId || b.chapter == null) continue;
+        const color = st.color;
+        let chapters = byChapter.get(b.bookId);
+        if (!chapters) byChapter.set(b.bookId, (chapters = new Map()));
+        let colors = chapters.get(b.chapter);
+        if (!colors) chapters.set(b.chapter, (colors = new Map()));
+        colors.set(color, (colors.get(color) ?? 0) + 1);
+        let bookColors = byBook.get(b.bookId);
+        if (!bookColors) byBook.set(b.bookId, (bookColors = new Map()));
+        bookColors.set(color, (bookColors.get(color) ?? 0) + 1);
+      }
     }
     return { byChapter, byBook };
-  }, [bookmarks, groups, primaryId]);
+  }, [studies, primaryId]);
 
   const bookSummaries = useMemo(() => {
     const out = new Map<string, HighlightSummary>();
