@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.14.0] : 2026-12-31
+
 ### Ajouté
 
 - **Accueil au retour sur téléphone** : reprends au verset où tu t'étais arrêté, retrouve ton étude en cours et un verset que tu avais surligné, puis tes passages lus récemment.
