@@ -549,7 +549,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
                     type="button"
                     onClick={() => onEditNote(n.id)}
                     aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}
-                    className="flex gap-2 text-left font-sans text-[13px] leading-snug text-foreground/85 transition-colors hover:text-primary"
+                    className="flex gap-2 text-left font-sans text-[14px] leading-snug text-foreground/85 transition-colors hover:text-primary"
                   >
                     <Icon icon="hugeicons:pencil-edit-01" aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span className="whitespace-pre-line">

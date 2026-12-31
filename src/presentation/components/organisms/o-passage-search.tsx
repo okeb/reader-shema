@@ -17,7 +17,7 @@ import { ConfirmDialog } from '@/src/presentation/components/molecules/m-confirm
 /** Exemples de « À essayer » : une référence, puis des mots. */
 const TRY = ['Jean 3:16', 'berger', 'lumière', 'pardon'];
 
-const LABEL = 'font-sans text-[13px] font-semibold text-foreground';
+const LABEL = 'font-sans text-[14px] font-semibold text-foreground';
 const CHIP =
   'inline-flex h-10 items-center rounded-full bg-foreground/[0.08] px-3.5 font-sans text-[14px] text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 const ROW = 'flex w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors';
@@ -237,7 +237,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           aria-hidden
           className={cn('h-5 w-5 shrink-0', item.kind === 'ref' ? 'text-primary' : 'text-muted-foreground')}
         />
-        <span className="min-w-0 flex-1 truncate font-sans text-[14px] font-medium">
+        <span className="min-w-0 flex-1 truncate font-sans text-[15px] font-medium">
           {item.kind === 'ref' && !onPick ? `Aller à ${item.label}` : item.label}
         </span>
         {item.kind === 'ref' && active && <span className="hidden font-sans text-xs text-muted-foreground md:inline">↵</span>}
