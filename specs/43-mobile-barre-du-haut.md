@@ -1,6 +1,6 @@
 # Spec 43 — Barre du haut : la version remplace la roue
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 12 (dock), spec 51 (réglages)
+> **Statut** : Livré (2026-12-31) · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 12 (dock), spec 51 (réglages)
 >
 > Modification **M1** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -67,6 +67,8 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 - [ ] La roue a disparu, et les flèches de chapitre sont dans le dock
 - [ ] Aucun réglage actuel n’a disparu
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Téléphone seulement** (sous le point de rupture `md`). Sur ordinateur, la roue, les flèches du haut et la version dans le dock restent comme avant.
+- Le choix de version s'ouvre dans une feuille du bas (`m-bottom-sheet`). Le verset cité est le premier visible sous la barre, ou le verset 1.
+- Le contenu de la roue passe dans « Texte et affichage » ([spec 51](51-mobile-reglages.md)), et les flèches dans le dock ([spec 44](44-mobile-dock-trois-zones.md)).

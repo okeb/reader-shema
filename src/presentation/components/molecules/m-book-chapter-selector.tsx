@@ -15,6 +15,8 @@ interface BookChapterSelectorProps {
   onPrev: () => void;
   onNext: () => void;
   onSelect: (bookId: string, chapter: number) => void;
+  /** Faux : flèches masquées sur mobile, où elles vivent dans le dock (spec 43). Défaut vrai. */
+  mobileArrows?: boolean;
 }
 
 const ARROW_BTN =
@@ -32,7 +34,9 @@ export function BookChapterSelector({
   onPrev,
   onNext,
   onSelect,
+  mobileArrows = true,
 }: BookChapterSelectorProps) {
+  const arrowVis = mobileArrows ? '' : 'max-md:hidden';
   const [open, setOpen] = useState(false);
   const [popBookId, setPopBookId] = useState(bookId);
   const [search, setSearch] = useState('');
@@ -118,7 +122,7 @@ export function BookChapterSelector({
   return (
     <div ref={ref} className="relative flex items-center justify-center gap-1">
       {/* Chapitre précédent */}
-      <button disabled={!canPrev} onClick={onPrev} className={cn(ARROW_BTN, 'pl-1.5 pr-3')}>
+      <button disabled={!canPrev} onClick={onPrev} className={cn(ARROW_BTN, 'pl-1.5 pr-3', arrowVis)}>
         <Icon icon="hugeicons:arrow-left-01" className="h-4 w-4 shrink-0" />
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium opacity-0 transition-all duration-300 group-hover:ml-1 group-hover:max-w-[64px] group-hover:opacity-100">
           Chap. {chapter - 1}
@@ -140,7 +144,7 @@ export function BookChapterSelector({
       </button>
 
       {/* Chapitre suivant */}
-      <button disabled={!canNext} onClick={onNext} className={cn(ARROW_BTN, 'pl-3 pr-1.5')}>
+      <button disabled={!canNext} onClick={onNext} className={cn(ARROW_BTN, 'pl-3 pr-1.5', arrowVis)}>
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium opacity-0 transition-all duration-300 group-hover:mr-1 group-hover:max-w-[64px] group-hover:opacity-100">
           Chap. {chapter + 1}
         </span>

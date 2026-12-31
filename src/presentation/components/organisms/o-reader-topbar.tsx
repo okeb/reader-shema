@@ -9,6 +9,7 @@ import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-butto
 import { BookChapterSelector } from '@/src/presentation/components/molecules/m-book-chapter-selector';
 import { ReferenceChips } from '@/src/presentation/components/molecules/m-reference-chips';
 import { AppearanceMenu } from '@/src/presentation/components/molecules/m-appearance-menu';
+import { VersionPicker } from '@/src/presentation/components/molecules/m-version-picker';
 import { DoodleLogo } from '@/src/presentation/components/molecules/m-doodle-logo';
 import { DoodleRenderer } from '@/src/presentation/components/molecules/m-doodle-renderer';
 import { useDoodle } from '@/src/presentation/hooks/use-doodle';
@@ -119,7 +120,7 @@ export function ReaderTopbar({
         )}
 
         {/* Sélecteur / chips — centré. La retraite (translate-y + opacity) vit sur la pilule interne. */}
-        <div className="pointer-events-auto absolute left-1/2 top-1/2 flex max-w-[92vw] -translate-x-1/2 -translate-y-1/2 justify-center">
+        <div className="pointer-events-auto absolute left-1/2 top-1/2 flex max-w-[92vw] max-md:max-w-[calc(100vw-12rem)] -translate-x-1/2 -translate-y-1/2 justify-center">
           <div
             className={cn(
               'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',
@@ -143,6 +144,7 @@ export function ReaderTopbar({
                 onPrev={goPrev}
                 onNext={goNext}
                 onSelect={navigate}
+                mobileArrows={false}
               />
             )}
           </div>
@@ -177,7 +179,14 @@ export function ReaderTopbar({
               <span className="text-xs">⌘</span>K
             </kbd>
           </button>
-          <div className="pointer-events-auto">
+          {/* Mobile (spec 43) : la version lue remplace la roue, dont le contenu passe dans la
+              feuille « Texte et affichage » du dock (spec 51). Ordinateur : roue inchangée. */}
+          {mode === 'read' && (
+            <div className="pointer-events-auto md:hidden">
+              <VersionPicker variant="sheet" bookId={bookId} chapter={chapter} />
+            </div>
+          )}
+          <div className="pointer-events-auto hidden md:block">
             <AppearanceMenu onOpenHelp={onOpenHelp} />
           </div>
         </div>

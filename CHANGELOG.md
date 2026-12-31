@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Barre du haut sur téléphone** : la version lue s'affiche en haut à droite. La toucher ouvre le choix de la version, qui montre le même verset dans chaque traduction, et la comparaison. Le numéro du chapitre s'affiche en grand à côté du titre.
+
 ### Corrigé
 
 - **Favoris, reprise de lecture et historique** : ils sont de nouveau conservés quand tu recharges la page ou reviens plus tard, même sans compte. L'accueil propose bien le dernier chapitre lu, et ajouter un favori n'efface plus les précédents.
