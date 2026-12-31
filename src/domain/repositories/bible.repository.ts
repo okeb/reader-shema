@@ -1,4 +1,5 @@
 import type {
+  WordSearchResult,
   ChapterVerse,
   BiblicalVerse,
   StrongToken,
@@ -56,4 +57,10 @@ export interface IBibleRepository {
    * Liste vide si le livre n'a pas changé ou si le journal est indisponible. Spec 40.
    */
   getTextRevisionBook(version: VersionId, date: string, osis: string): Promise<TextRevisionBook>;
+
+  /**
+   * Recherche par mot dans une version (spec 46), via `GET /search?q=&version=&limit=`. Sans tenir
+   * compte des accents ni des majuscules ; au plus `limit` versets.
+   */
+  searchVerses(version: VersionId, text: string, limit: number): Promise<WordSearchResult>;
 }
