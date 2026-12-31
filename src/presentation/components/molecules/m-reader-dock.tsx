@@ -13,7 +13,6 @@ import {
 } from '@/src/presentation/components/atoms/a-floating-button';
 import { ReadingSettings } from './m-reading-settings';
 import { VersionPicker } from './m-version-picker';
-import { DockOverflow } from './m-dock-overflow';
 import { DockCarnet } from './m-dock-carnet';
 import { VerseActions, type VerseActionsBundle } from './m-verse-actions';
 import { useHideOnScroll } from '@/src/presentation/hooks/use-hide-on-scroll';
@@ -35,14 +34,10 @@ interface ReaderDockProps {
   /** Panneau Historique ouvert → bouton Historique mis en évidence. */
   historyPanelOpen: boolean;
   toggleHistoryPanel: () => void;
-  /** Panneau Signets ouvert (bouton groupé « actif »). */
-  bookmarkPanelOpen: boolean;
-  toggleBookmarkPanel: () => void;
-  /** Panneau « Mes notes » ouvert (bouton groupé « actif »). */
-  notesPanelOpen: boolean;
-  toggleNotesPanel: () => void;
-  /** Navigue vers la page dédiée Favoris. */
-  onOpenFavorites: () => void;
+  /** Carnet ouvert (spec 48) : bouton « Carnet » mis en évidence. */
+  carnetOpen: boolean;
+  /** Ouvre le carnet : études, surlignés, notes. */
+  onOpenCarnet: () => void;
   /** Téléphone : ouvre la feuille « Texte et affichage » (spec 51). */
   onOpenTextSettings: () => void;
   /** Téléphone : flèches de chapitre au centre du dock (spec 44). */
@@ -70,11 +65,8 @@ export function ReaderDock({
   verseActions,
   historyPanelOpen,
   toggleHistoryPanel,
-  bookmarkPanelOpen,
-  toggleBookmarkPanel,
-  notesPanelOpen,
-  toggleNotesPanel,
-  onOpenFavorites,
+  carnetOpen,
+  onOpenCarnet,
   onOpenTextSettings,
   canPrev,
   canNext,
@@ -110,27 +102,21 @@ export function ReaderDock({
             'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 md:hidden',
             GLASS_PILL,
             DOCK_BAR,
+            // Pilule : ses bouts suivent les ronds de Carnet et Texte (56 px + 6 px de marge).
+            'rounded-full',
             'transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100',
             hidden && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
             pickerOpen && 'pointer-events-none !translate-y-[calc(100%+28px)] !opacity-0',
           )}
         >
           <span className="animate-fade-in-up flex w-full items-center px-1.5 py-1.5">
-            <DockCarnet
-              bookmarkPanelOpen={bookmarkPanelOpen}
-              toggleBookmarkPanel={toggleBookmarkPanel}
-              notesPanelOpen={notesPanelOpen}
-              toggleNotesPanel={toggleNotesPanel}
-              historyPanelOpen={historyPanelOpen}
-              toggleHistoryPanel={toggleHistoryPanel}
-              onOpenFavorites={onOpenFavorites}
-            />
+            <DockCarnet active={carnetOpen || historyPanelOpen} onOpen={onOpenCarnet} />
             {/* Zone centrale (spec 44) : ‹ Rechercher › réunis dans une même pastille, un ton plus
                 clair que le dock. Flèches de 44 px, icône seule avec un nom accessible. */}
             <span
               role="group"
               aria-label="Chapitre et recherche"
-              className="mx-1 flex h-14 min-w-0 flex-[3] items-center rounded-full bg-foreground/[0.08] px-1.5"
+              className="mx-1 flex h-14 min-w-0 flex-1 items-center rounded-full bg-foreground/[0.08] px-1.5"
             >
               {arrows && (
                 <button
@@ -167,7 +153,11 @@ export function ReaderDock({
                 </button>
               )}
             </span>
-            <button type="button" onClick={onOpenTextSettings} className={cn(DOCK_ACTION_BTN, 'hover:bg-primary/10')}>
+            <button
+              type="button"
+              onClick={onOpenTextSettings}
+              className={cn(DOCK_ACTION_BTN, 'w-14 flex-none rounded-full hover:bg-primary/10')}
+            >
               <Icon icon="hugeicons:text-font" aria-hidden className={DOCK_ACTION_ICON} />
               <span className={DOCK_ACTION_LABEL}>Texte</span>
             </button>
@@ -187,10 +177,13 @@ export function ReaderDock({
           clusterMode
             ? DOCK_BAR
             : 'overflow-x-auto rounded-full px-1.5 py-1',
+          // Une feuille s'ouvre depuis le panneau du verset (Comparer, Étude) : il glisse d'abord vers le bas.
+          clusterMode && 'transition-[transform,opacity] duration-300 ease-out',
+          clusterMode && pickerOpen && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
         )}
       >
         {clusterMode ? (
-          <div className="animate-fade-in-up flex w-full items-center">
+          <div data-verse-panel className="animate-fade-in-up flex w-full items-center">
             <VerseActions bare {...verseActions} />
           </div>
         ) : (
@@ -211,16 +204,11 @@ export function ReaderDock({
                 colonnes, renvois, mode focus — panneau unique. Disposition cachée hors lecture
                 (mode refs = cartes, pas de mise en page). */}
             <ReadingSettings showLayout={mode === 'read'} />
-            {/* Outils personnels regroupés (Signets + Notes + Favoris) derrière un seul déclencheur,
-                sur le modèle du menu « Plus d'actions » du cluster de verset. Raccourcis B/N/F
-                inchangés (gérés par useReaderShortcuts). */}
-            <DockOverflow
-              bookmarkPanelOpen={bookmarkPanelOpen}
-              toggleBookmarkPanel={toggleBookmarkPanel}
-              notesPanelOpen={notesPanelOpen}
-              toggleNotesPanel={toggleNotesPanel}
-              onOpenFavorites={onOpenFavorites}
-            />
+            {/* Carnet (spec 48) : études, surlignés et notes au même endroit. Raccourcis B, N et F
+                (gérés par useReaderShortcuts) : études, notes, étude « Favoris ». */}
+            <FloatingButton active={carnetOpen} title="Mon carnet (B)" aria-label="Mon carnet" onClick={onOpenCarnet}>
+              <Icon icon="hugeicons:notebook-02" className="h-[18px] w-[18px]" />
+            </FloatingButton>
           </>
         )}
       </div>

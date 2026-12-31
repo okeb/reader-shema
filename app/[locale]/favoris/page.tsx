@@ -3,16 +3,16 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { Link, useRouter } from '@/i18n/routing';
-import { useFavorites } from '@/src/presentation/stores/favorites.store';
+import { useStudies } from '@/src/presentation/stores/studies.store';
+import { FAVORITES_STUDY_ID, type StudyVerse } from '@/src/domain/entities/study.entity';
 import { getVersion } from '@/src/shared/constants/bible-versions';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { DataTransfer } from '@/src/presentation/components/molecules/m-data-transfer';
 import { SiteFooter } from '@/src/presentation/components/molecules/m-footer';
 import { useAccountAvailability } from '@/src/presentation/components/organisms/o-account-provider';
-import type { FavoriteVerse } from '@/src/domain/entities';
 
 /** Lien localisé vers la lecture au bon verset, ou null si la référence n'est pas localisable. */
-function favoriteHref(f: FavoriteVerse): { pathname: '/read'; query: Record<string, string> } | null {
+function favoriteHref(f: StudyVerse): { pathname: '/read'; query: Record<string, string> } | null {
   if (!f.bookId || !f.chapter) return null;
   const query: Record<string, string> = { livre: f.bookId, chap: String(f.chapter) };
   if (f.verse) query.v = String(f.verse);
@@ -20,16 +20,17 @@ function favoriteHref(f: FavoriteVerse): { pathname: '/read'; query: Record<stri
 }
 
 /**
- * Page des favoris (route localisée `/favoris` / `/favorites`). Liste les versets favoris
- * regroupés par version, triés du plus récent au plus ancien. Raccourci « F » revient au lecteur
+ * Page des favoris (route localisée `/favoris` / `/favorites`). Elle montre l'étude « Favoris »
+ * (spec 56), qui reprend les anciens favoris, regroupée par version, dans l'ordre de l'étude. Raccourci « F » revient au lecteur
  * (réciproque du raccourci lecteur → favoris). Inclut le bloc de transfert de données.
  *
  * Porté de l'ancien `app/favoris/page.tsx`.
  */
 export default function FavorisPage() {
-  const favorites = useFavorites((s) => s.favorites);
-  const remove = useFavorites((s) => s.remove);
-  const hydrated = useFavorites((s) => s.hydrated);
+  const study = useStudies((s) => s.studies.find((x) => x.id === FAVORITES_STUDY_ID));
+  const favorites = study?.verses ?? [];
+  const remove = (id: string) => useStudies.getState().removeVerses(FAVORITES_STUDY_ID, [id]);
+  const hydrated = useStudies((s) => s.hydrated);
   const router = useRouter();
   const [helpOpen, setHelpOpen] = useState(false);
   const { authEnabled } = useAccountAvailability();
@@ -56,7 +57,7 @@ export default function FavorisPage() {
   }, [router]);
 
   // Tri récent → ancien, puis regroupement par version (préparation multi-version).
-  const sorted = [...favorites].sort((a, b) => b.createdAt - a.createdAt);
+  const sorted = favorites;
   const versionIds = Array.from(new Set(sorted.map((f) => f.version)));
   const plural = favorites.length > 1 ? 's' : '';
 
@@ -88,7 +89,7 @@ export default function FavorisPage() {
             </div>
             <p className="text-muted-foreground">Aucun favori pour l’instant.</p>
             <p className="mt-1 text-sm text-muted-foreground/70">
-              Sélectionnez des versets dans le lecteur, puis touchez le cœur.
+              Touche un verset dans le lecteur, puis « Étude », et coche « Favoris ».
             </p>
             {authEnabled && (
               <button

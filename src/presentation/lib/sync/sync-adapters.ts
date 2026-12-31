@@ -17,6 +17,8 @@ import { useReadingPosition } from '@/src/presentation/stores/reading-position.s
 import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
+import { studiesSnapshot, useStudies } from '@/src/presentation/stores/studies.store';
+import { parseSnapshot } from '@/src/domain/services/study.service';
 import { applyReaderPrefs, getReaderPrefs } from '@/src/presentation/stores/reader-preferences.store';
 
 /**
@@ -199,6 +201,27 @@ const historyAdapter: SyncAdapter = {
   },
 };
 
+// --- études (spec 56) -------------------------------------------------------------
+//
+// Kind « ensemble » : au pull, on FUSIONNE (une étude par id, la plus récemment modifiée l'emporte ;
+// reprises et suppressions s'additionnent). Les anciens kinds (favoris, signets) restent tirés : ce
+// qu'un appareil resté sur l'ancienne version y publie rejoint les études par la reprise.
+
+const studiesAdapter: SyncAdapter = {
+  kind: 'studies',
+  merge: true,
+  serialize() {
+    return JSON.stringify(studiesSnapshot());
+  },
+  hydrate(parsed) {
+    useStudies.getState().mergeRemote(parseSnapshot(parsed));
+  },
+  hasLocal() {
+    const s = useStudies.getState();
+    return s.studies.length > 0 || s.imported.length > 0 || s.deleted.length > 0;
+  },
+};
+
 // --- réglages de lecture (opt-in) ----------------------------------------------
 
 const readerPrefsAdapter: SyncAdapter = {
@@ -228,5 +251,6 @@ export const syncAdapters: Partial<Record<SyncKind, SyncAdapter>> = {
   notes: notesAdapter,
   highlights: highlightsAdapter,
   history: historyAdapter,
+  studies: studiesAdapter,
   readerPrefs: readerPrefsAdapter,
 };

@@ -9,6 +9,22 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.14.0] : 2026-12-31
+
+### Ajouté
+
+- **Accueil au retour sur téléphone** : reprends au verset où tu t'étais arrêté, retrouve ton étude en cours et un verset que tu avais surligné, puis tes passages lus récemment.
+- **Comparer un verset** : touche un verset, puis « Comparer », pour le lire dans chaque version, les mots qui diffèrent soulignés.
+- **Mon carnet** : un seul endroit pour tes études, tes versets surlignés et tes notes, sur téléphone comme sur ordinateur. Ouvre une étude pour remettre ses versets dans l'ordre de ton choix.
+- **Études** : range un verset dans une ou plusieurs études avec « Étude », ou crée-en une sur place. Tes signets et tes favoris y sont repris automatiquement, sans rien perdre.
+
+### Modifié
+
+- **Panneau du verset** : toucher un verset ouvre trois groupes, Comprendre (Grec ou Hébreu, Comparer, Renvois), Surligner (six couleurs, sans détour) et Garder (Noter, Étude). Sur ordinateur, la barre flottante reprend les mêmes groupes. « Noter » n'apparaît que pour des versets qui se suivent.
+- **Signets, notes et favoris** : leurs panneaux laissent place au carnet. Rien n'est perdu : tes signets et tes favoris y deviennent des études.
+- **Audio d'un verset** : par défaut, le bouton n'apparaît que sur le verset touché.
+- **Dock sur téléphone** : il prend la forme d'une pilule, et Carnet et Texte s'éclairent en rond au survol.
+
 ## [0.13.4] : 2026-12-31
 
 ### Modifié

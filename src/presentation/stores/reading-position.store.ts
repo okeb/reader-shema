@@ -23,6 +23,8 @@ interface ReadingPositionState {
   position: ReadingPosition | null;
   hydrated: boolean;
   save: (pos: Omit<ReadingPosition, 'at'>) => void;
+  /** Met à jour le verset lu dans le chapitre en cours, sans changer de chapitre. */
+  saveVerse: (bookId: string, chapter: number, verse: number, heading?: string) => void;
   clear: () => void;
 }
 
@@ -34,7 +36,22 @@ export const useReadingPosition = create<ReadingPositionState>()(
 
       save: (pos) =>
         set((s) => {
-          s.position = { ...pos, at: typeof Date !== 'undefined' ? Date.now() : 0 };
+          // Même chapitre : on garde le verset déjà noté (changement de version, rechargement).
+          const prev = s.position;
+          const keep =
+            prev && prev.bookId === pos.bookId && prev.chapter === pos.chapter
+              ? { verse: prev.verse, heading: prev.heading }
+              : {};
+          s.position = { ...keep, ...pos, at: typeof Date !== 'undefined' ? Date.now() : 0 };
+        }),
+      saveVerse: (bookId, chapter, verse, heading) =>
+        set((s) => {
+          const p = s.position;
+          if (!p || p.bookId !== bookId || p.chapter !== chapter) return;
+          if (p.verse === verse && p.heading === heading) return;
+          p.verse = verse;
+          p.heading = heading;
+          p.at = Date.now();
         }),
       clear: () =>
         set((s) => {

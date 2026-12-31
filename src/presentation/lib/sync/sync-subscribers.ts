@@ -6,6 +6,7 @@ import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
+import { useStudies } from '@/src/presentation/stores/studies.store';
 import { notifyLocalChange } from './sync-engine';
 
 /**
@@ -73,7 +74,16 @@ export function attachSyncSubscribers(): () => void {
     }
   });
 
+  // Études (spec 56) : kind « ensemble », republié à chaque modification locale.
+  const unsubStudies = useStudies.subscribe((s, prev) => {
+    if (!prev.hydrated) return;
+    if (s.studies !== prev.studies || s.imported !== prev.imported || s.deleted !== prev.deleted) {
+      notifyLocalChange('studies');
+    }
+  });
+
   return () => {
+    unsubStudies();
     unsubFavorites();
     unsubPosition();
     unsubBookmarks();

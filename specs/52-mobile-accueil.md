@@ -1,6 +1,6 @@
 # Spec 52 — Accueil : lire tout de suite, ou reprendre
 
-> **Statut** : En cours · première visite livrée (2026-12-31), retour au lot 2 · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md))
+> **Statut** : Livré sur develop (2026-12-31) · première visite en ligne (0.13.0), retour en ligne avec la version 0.14.0 · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md))
 >
 > Modification **M10** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -118,9 +118,9 @@ Le logo et le titre prennent près de la moitié de l’écran. La carte dit à 
 
 ## 6. Critères d'acceptation
 
-- [ ] Un nouveau visiteur voit « Qu’avez-vous envie de lire ? », puis plus après son premier passage
-- [ ] « Reprendre » ramène au bon verset, même après avoir fermé le site
-- [ ] Sans étude ni surlignage, l’accueil ne montre aucun bloc vide
+- [x] Un nouveau visiteur voit « Qu’avez-vous envie de lire ? », puis plus après son premier passage
+- [x] « Reprendre » ramène au bon verset, même après avoir fermé le site
+- [x] Sans étude ni surlignage, l’accueil ne montre aucun bloc vide
 
 ## 7. Décisions
 
@@ -130,4 +130,9 @@ Le logo et le titre prennent près de la moitié de l’écran. La carte dit à 
 - **Doodles :** le doodle du jour prend la place du logo, en haut à gauche, sur l'accueil comme dans la barre du lecteur.
 - **Première visite** (`o-first-visit.tsx`) : affichée quand il n'y a ni position de lecture ni historique ; elle disparaît après le premier passage ouvert. « Pourquoi les Bibles diffèrent » montre Marc 2:5 en Segond et en BYM, le mot traduit surligné, puis le mot grec G863.
 - **Verset signalé :** « Lire » ouvre le chapitre avec `?v=`, qui garde le verset signalé comme le reste du lecteur, et non deux secondes seulement.
-- **Au retour** (Reprendre, Étude en cours, Vous aviez surligné) : lot 2, avec le carnet.
+- **Au retour** (`o-home-return.tsx`, téléphone, livré le 2026-12-31) : en haut, le logo (ou le doodle) et la version. Puis des cartes au style du dock, chacune masquée sans contenu :
+  - **Reprendre** : livre, chapitre et verset lus, avec l'intertitre de la section (spec 56) ; ouvre le chapitre à ce verset. Le numéro du chapitre s'affiche en grand, dans l'accent ;
+  - **Étude en cours** : la dernière étude ouverte dans le carnet, sinon la dernière modifiée, avec ses nombres de versets et de notes ; ouvre l'étude dans le carnet ;
+  - **Vous aviez surligné** : un verset surligné de la version lue, qui change chaque jour, seules ses lignes colorées ; ouvre le passage ;
+  - **Choisir un chapitre**, puis **Lus récemment** (six passages de l'historique).
+  Le dock est celui de la lecture sans les flèches : Carnet (ouvre le carnet dans la lecture), Rechercher, Texte. Pas de bouton de thème ni de boutons Favoris et Signets. Sur ordinateur, « Reprendre » rouvre aussi le verset lu, et « Signets » devient « Mon carnet ».

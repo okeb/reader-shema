@@ -19,6 +19,7 @@ import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { BRAND_ICON_LOGOS, appIconPath } from '@/src/shared/constants/brand-logos';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { FirstVisit } from '@/src/presentation/components/organisms/o-first-visit';
+import { HomeReturn } from '@/src/presentation/components/organisms/o-home-return';
 
 /** Ratio natif des fichiers icône (1254 × 1254, carré). */
 const ICON_W = 1254;
@@ -93,7 +94,15 @@ export function HomeScreen() {
 
   const hasPosition = posHydrated && position != null;
   const heroHref = hasPosition
-    ? { pathname: '/read' as const, query: { livre: position!.bookId, chap: String(position!.chapter) } }
+    ? {
+        pathname: '/read' as const,
+        query: {
+          livre: position!.bookId,
+          chap: String(position!.chapter),
+          // Reprendre ramène au verset lu (spec 56), pas seulement au chapitre.
+          ...(position!.verse ? { v: String(position!.verse) } : {}),
+        },
+      }
     : { pathname: '/read' as const, query: { livre: 'jean', chap: '1' } };
   const heroLabel = hasPosition ? 'Reprendre la lecture' : 'Commencer la lecture';
   const heroRef = hasPosition ? position!.reference : 'Jean 1';
@@ -102,6 +111,8 @@ export function HomeScreen() {
   // téléphone, l'accueil devient « Qu'avez-vous envie de lire ? » ; il disparaît dès le premier
   // passage ouvert (la lecture enregistre position et historique). Ordinateur : accueil habituel.
   const firstVisit = posHydrated && histHydrated && position == null && history.length === 0;
+  // Au retour (spec 52, lot 2) : sur téléphone, Reprendre, Étude en cours, Vous aviez surligné.
+  const returning = posHydrated && histHydrated && !firstVisit;
 
   return (
     <>
@@ -111,10 +122,16 @@ export function HomeScreen() {
           <SiteFooter />
         </div>
       )}
+      {returning && (
+        <div className="md:hidden">
+          <HomeReturn logoSrc={logoSrc} />
+          <SiteFooter className="pb-36" />
+        </div>
+      )}
       <div
         className={cn(
           'relative min-h-screen overflow-hidden bg-background text-foreground',
-          firstVisit && 'max-md:hidden',
+          (firstVisit || returning) && 'max-md:hidden',
         )}
       >
         {/* Texture de fond subtile en haut — teinte de `foreground` (contrastée dans chaque thème). */}
@@ -264,11 +281,11 @@ export function HomeScreen() {
                 Favoris
               </Link>
               <Link
-                href={{ pathname: '/read', query: { signets: '1' } }}
+                href={{ pathname: '/read', query: { carnet: 'etudes' } }}
                 className="flex items-center justify-center gap-2 px-4 py-4 text-sm text-muted-foreground transition-colors hover:bg-primary/5 hover:text-primary"
               >
-                <Icon icon="hugeicons:all-bookmark" className="h-4 w-4" />
-                Signets
+                <Icon icon="hugeicons:notebook-02" className="h-4 w-4" />
+                Mon carnet
               </Link>
             </div>
           </section>
