@@ -30,6 +30,8 @@ export interface Study {
   name: string;
   /** Couleur (hex), reprise du groupe de signets d'origine. */
   color: string;
+  /** Icône choisie (nom Hugeicons, ex. « hugeicons:book-open-01 ») ; sans elle, une pastille de couleur. */
+  icon?: string;
   createdAt: number;
   /** Dernière modification (nom, couleur, versets, ordre) : départage deux appareils. */
   updatedAt: number;

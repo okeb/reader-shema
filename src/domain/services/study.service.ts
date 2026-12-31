@@ -183,6 +183,11 @@ export function isValidStudy(x: unknown): x is Study {
   );
 }
 
+/** Nom d'icône accepté pour une étude : une icône de la collection Hugeicons. */
+export function isStudyIconName(x: unknown): x is string {
+  return typeof x === 'string' && /^hugeicons:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(x);
+}
+
 /** Lit un état inconnu (stockage, synchronisation, sauvegarde) en écartant ce qui est malformé. */
 export function parseSnapshot(x: unknown): StudiesSnapshot {
   if (!x || typeof x !== 'object') return EMPTY_SNAPSHOT;
@@ -190,6 +195,9 @@ export function parseSnapshot(x: unknown): StudiesSnapshot {
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []);
   const studies = (Array.isArray(o.studies) ? o.studies : [])
     .filter(isValidStudy)
-    .map((s) => ({ ...s, verses: s.verses.filter(isValidStudyVerse) }));
+    .map((s) => {
+      const { icon, ...rest } = s;
+      return { ...rest, ...(isStudyIconName(icon) ? { icon } : {}), verses: s.verses.filter(isValidStudyVerse) };
+    });
   return { studies, imported: strings(o.imported), deleted: strings(o.deleted) };
 }
