@@ -9,6 +9,16 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.18.0] : 2026-12-31
+
+### Modifié
+
+- **Doodles** : comme sur Google ou YouTube, le doodle joue quelques secondes puis laisse la place au logo, qui reste ; il revient à l'arrivée sur l'accueil et à chaque chapitre. Un point de couleur sur le logo rappelle l'occasion. Toucher le doodle ou ce point ouvre une feuille avec le dessin en grand, son explication, les versets à lire et un lien « En savoir plus » vers Wikipédia. La ménorah est un peu plus petite.
+- **Comparer** : une ligne par version, avec sa pastille ; les mots qui changent par rapport à ta version sont surlignés.
+- **Passages liés** : chaque passage tient en deux lignes ; touche-le pour l'ouvrir.
+- **Barre du haut** : quand tu fais défiler, un voile discret passe derrière elle pour que le texte ne se mélange plus aux boutons.
+- **Blocs** : les menus et les feuilles n'ont plus de bordure.
+
 ## [0.17.1] : 2026-12-31
 
 ### Corrigé

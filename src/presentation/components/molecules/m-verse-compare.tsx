@@ -24,9 +24,9 @@ interface VerseCompareProps {
 }
 
 /**
- * « Comparer » (spec 47) : le verset dans chaque version, les mots qui diffèrent soulignés. La
- * comparaison ignore les majuscules, les accents et la ponctuation (`compareTexts`). Soulignés,
- * pas seulement colorés, pour ne rien dire par la seule couleur.
+ * « Comparer » (spec 47) : le verset dans chaque version, une ligne par version avec sa pastille.
+ * Les mots qui diffèrent de la version lue sont surlignés dans les autres (`<mark>`). La
+ * comparaison ignore les majuscules, les accents et la ponctuation (`compareTexts`).
  */
 export function VerseCompare({ open, onClose, onExited, reference, items, primaryId }: VerseCompareProps) {
   const versions = useMemo(
@@ -49,47 +49,54 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
       open={open}
       onClose={onClose}
       onExited={onExited}
-      title={`Comparer · ${reference}`}
+      title={reference}
+      kicker="Comparer"
       className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
-      <p className="mb-4 font-sans text-[13px] text-muted-foreground">
-        Les mots soulignés diffèrent d'une version à l'autre.
-      </p>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         {items.map((item) => {
           const texts = versions.map((_, i) => results[i]?.data?.[item.id] ?? '');
-          const tokens = compareTexts(texts);
+          // Chaque version est comparée à la version lue (en tête de liste), pas aux autres entre elles.
+          const tokens = texts.map((t, i) => (i === 0 ? compareTexts([t])[0] : compareTexts([texts[0], t])[1]));
           return (
-            <section key={item.id} className="flex flex-col gap-3">
+            <section key={item.id}>
               {items.length > 1 && (
-                <h3 className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Verset {item.verse}
-                </h3>
+                <h3 className="font-sans text-[13px] font-semibold text-muted-foreground">Verset {item.verse}</h3>
               )}
-              {versions.map((v, i) => (
-                <div key={v.id} className="rounded-[16px] bg-foreground/[0.06] px-4 py-3">
-                  <p className={cn('mb-1 font-sans text-[12px] font-semibold', v.id === primaryId ? 'text-primary' : 'text-muted-foreground')}>
-                    {v.label}
-                  </p>
-                  {texts[i] ? (
-                    <p className="font-serif text-[15px] leading-relaxed text-foreground">
-                      {tokens[i].map((t, k) =>
-                        t.differs ? (
-                          <span key={k} className="underline decoration-primary decoration-2 underline-offset-[5px]">
-                            {t.text}
-                          </span>
-                        ) : (
-                          <span key={k}>{t.text}</span>
-                        ),
+              <ul className="divide-y divide-white/[8%]">
+                {versions.map((v, i) => (
+                  <li key={v.id} className="flex gap-3 py-3">
+                    <span
+                      title={v.label}
+                      className={cn(
+                        'mt-0.5 h-6 w-14 shrink-0 rounded-full text-center font-sans text-[12px] font-semibold leading-6',
+                        v.id === primaryId ? 'bg-primary/15 text-primary' : 'bg-foreground/[0.08] text-muted-foreground',
                       )}
-                    </p>
-                  ) : (
-                    <p className="font-sans text-[13px] text-muted-foreground">
-                      {loading ? 'Chargement…' : 'Ce verset manque dans cette version.'}
-                    </p>
-                  )}
-                </div>
-              ))}
+                    >
+                      {v.shortLabel}
+                    </span>
+                    {texts[i] ? (
+                      <p className="min-w-0 font-reader text-[15px] leading-[1.6] text-foreground">
+                        {tokens[i].map((t, k) =>
+                          // Les mots qui changent ne sont marqués que dans les autres versions : la
+                          // version lue sert de repère. <mark> les signale aussi aux lecteurs d'écran.
+                          t.differs && v.id !== primaryId ? (
+                            <mark key={k} className="rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]">
+                              {t.text}
+                            </mark>
+                          ) : (
+                            <span key={k}>{t.text}</span>
+                          ),
+                        )}
+                      </p>
+                    ) : (
+                      <p className="font-sans text-[13px] text-muted-foreground">
+                        {loading ? 'Chargement…' : 'Ce verset manque dans cette version.'}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </section>
           );
         })}

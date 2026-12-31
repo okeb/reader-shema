@@ -15,7 +15,6 @@ import { PassageLauncher } from '@/src/presentation/components/molecules/m-passa
 import { SiteFooter } from '@/src/presentation/components/molecules/m-footer';
 import { ShortcutsHelp } from '@/src/presentation/components/molecules/m-shortcuts-help';
 import { DoodleLogo } from '@/src/presentation/components/molecules/m-doodle-logo';
-import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { BRAND_ICON_LOGOS, appIconPath } from '@/src/shared/constants/brand-logos';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { FirstVisit } from '@/src/presentation/components/organisms/o-first-visit';
@@ -71,7 +70,6 @@ export function HomeScreen() {
   // Doodle (spec 18) : un doodle dessiné actif remplace l'icône du bloc marque par son illustration.
   // Même montage que la topbar (`o-reader-topbar`) : clic → animation, icône d'info → dropdown.
   const { doodle } = useDoodle();
-  const coarse = useCoarsePointer();
   const art = doodle?.art;
 
   // Raccourcis : « Échap » reprend la lecture (auto-reprise), « ? » affiche l'aide (miroir favoris).
@@ -145,27 +143,28 @@ export function HomeScreen() {
           </div>
 
           {/* Bloc marque — icône carrée themed sur tuile, logotype, tagline serif. Un doodle actif
-              (spec 18) remplace l'icône par son illustration (clic → animation, icône d'info →
-              dropdown d'explication). */}
+              (spec 18) joue quelques secondes puis se fond dans l'icône (cf. `DoodleLogo`). */}
           <header className="flex flex-col items-center pt-16 text-center">
-            {doodle && art ? (
-              <DoodleLogo doodle={{ ...doodle, art }} coarse={coarse} className="h-28" />
-            ) : (
-              <div className="flex h-28 w-28 items-center justify-center">
-                {/* Icône carrée colorée (cf. favicon `/brand-icon`) : variante choisie par
-                    l'utilisateur, ou tirage aléatoire si `appIcon === 'auto'`. */}
-                {logoSrc && (
-                  <Image
-                    src={logoSrc}
-                    alt=""
-                    width={ICON_W}
-                    height={ICON_H}
-                    priority
-                    className="h-19 w-19 md:h-21 md:w-21"
-                  />
-                )}
-              </div>
-            )}
+            <DoodleLogo
+              doodle={doodle && art ? { ...doodle, art } : null}
+              className="h-28"
+              logo={
+                <div className="flex h-28 w-28 items-center justify-center">
+                  {/* Icône carrée colorée (cf. favicon `/brand-icon`) : variante choisie par
+                      l'utilisateur, ou tirage aléatoire si `appIcon === 'auto'`. */}
+                  {logoSrc && (
+                    <Image
+                      src={logoSrc}
+                      alt=""
+                      width={ICON_W}
+                      height={ICON_H}
+                      priority
+                      className="h-19 w-19 md:h-21 md:w-21"
+                    />
+                  )}
+                </div>
+              }
+            />
             <h1 className="mt-6 font-serif text-3xl font-semibold tracking-tighter">Shema&nbsp;Reader</h1>
             <p className="mt-1.5 font-reader text-base text-muted-foreground">
               La Parole du Seigneur Yehoshoua tout simplement

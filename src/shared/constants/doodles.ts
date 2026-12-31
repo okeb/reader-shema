@@ -110,6 +110,7 @@ export const DOODLES: Doodle[] = [
       { ref: { bookId: "exode", chapter: 3, v: "1-14" } },
       { ref: { bookId: "exode", chapter: 12, v: "1-14" } },
     ],
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Pessa%27h" },
     when: {
       kind: "hebrewManual",
       years: {
@@ -132,6 +133,7 @@ export const DOODLES: Doodle[] = [
       { ref: { bookId: "jean", chapter: 8, v: "12" } },
       { ref: { bookId: "levitique", chapter: 24, v: "2-4" } },
     ],
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Hanoucca" },
     when: { kind: "season", from: { day: 25, month: 12 }, to: { day: 1, month: 1 } },
     priority: 100,
     art: "menorah",
@@ -142,6 +144,7 @@ export const DOODLES: Doodle[] = [
     description:
       "Don de la Torah au Sinaï et effusion de l'Esprit : les prémices de la moisson et la nouvelle alliance.",
     verseRef: { bookId: "exode", chapter: 20, v: "1-17" },
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Chavouot" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-05-22", end: "2026-05-23" } } },
     priority: 100,
   },
@@ -151,6 +154,7 @@ export const DOODLES: Doodle[] = [
     description:
       "Tête de l'année : son du shofar, mémoire de la création et appel à la repentance.",
     verseRef: { bookId: "levitique", chapter: 23, v: "23-25" },
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Roch_Hachana" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-12", end: "2026-09-13" } } },
     priority: 100,
   },
@@ -160,6 +164,7 @@ export const DOODLES: Doodle[] = [
     description:
       "Le grand jour des expiations : figure du pardon accompli une fois pour toutes en Yéhoshoua ha Mashiah.",
     verseRef: { bookId: "levitique", chapter: 16, v: "29-34" },
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Yom_Kippour" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-21", end: "2026-09-21" } } },
     priority: 100,
   },
@@ -169,6 +174,7 @@ export const DOODLES: Doodle[] = [
     description:
       "Les tentes : mémoire de la marche au désert et joie de la récolte — Dieu qui habite parmi nous.",
     verseRef: { bookId: "levitique", chapter: 23, v: "33-44" },
+    source: { label: "En savoir plus sur Wikipédia", url: "https://fr.wikipedia.org/wiki/Souccot" },
     when: { kind: "hebrewManual", years: { 2026: { start: "2026-09-26", end: "2026-10-02" } } },
     priority: 100,
   },

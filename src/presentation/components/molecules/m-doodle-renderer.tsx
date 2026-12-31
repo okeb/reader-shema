@@ -27,6 +27,10 @@ export interface DoodleRendererProps {
   focus?: boolean;
   /** Hauteur (ex. `h-[4.5rem] md:h-20`) ; la largeur suit le format du dessin. */
   className?: string;
+  /** Rejoue l'entrée à chaque montage (doodle qui revient, feuille du doodle), pas une fois par jour. */
+  replay?: boolean;
+  /** Toucher le dessin le fait réagir. Faux quand le toucher ouvre autre chose. Défaut : vrai. */
+  reactive?: boolean;
 }
 
 /**
@@ -36,12 +40,12 @@ export interface DoodleRendererProps {
  * - **Clic** (hors focus) : réaction du dessin (`trigger()`).
  * - **Figé** en mode focus et sous réduction des animations (préférence OS ou réglage du lecteur).
  */
-export function DoodleRenderer({ id, art, label, focus = false, className }: DoodleRendererProps) {
+export function DoodleRenderer({ id, art, label, focus = false, className, replay = false, reactive = true }: DoodleRendererProps) {
   const artRef = useRef<DoodleArtHandle>(null);
   const markSeen = useDoodleSeen((s) => s.markSeen);
   const isSeenToday = useDoodleSeen((s) => s.isSeenToday);
   // Décidé une fois au montage : rejouer l'entrée à chaque rendu la relancerait.
-  const [enter] = useState(() => !focus && !isSeenToday(id));
+  const [enter] = useState(() => !focus && (replay || !isSeenToday(id)));
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
@@ -56,9 +60,9 @@ export function DoodleRenderer({ id, art, label, focus = false, className }: Doo
     <span
       role="img"
       aria-label={label}
-      className={cn('inline-block select-none', !still && 'cursor-pointer', className)}
+      className={cn('inline-block select-none', !still && reactive && 'cursor-pointer', className)}
       style={{ aspectRatio: aspect }}
-      onPointerDown={still ? undefined : () => artRef.current?.trigger()}
+      onPointerDown={still || !reactive ? undefined : () => artRef.current?.trigger()}
     >
       <Component ref={artRef} still={still} enter={enter && !still} />
     </span>
