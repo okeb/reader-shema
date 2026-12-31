@@ -5,8 +5,14 @@ import { BOOKMARK_COLORS } from './bookmark.entity';
  * `bymHighlights` (surlignages) + `bymNotes` (notes). Cf. spec 11.
  */
 
-/** Palette des feutres de surlignage — reprend les couleurs des signets (cohérence visuelle). */
-export const HIGHLIGHT_COLORS = BOOKMARK_COLORS;
+/**
+ * Feutres proposés pour surligner : jaune, vert, bleu, rose (spec 47). Un surlignage d'une autre
+ * couleur de l'ancienne palette (`BOOKMARK_COLORS`) reste affiché et peut toujours être retiré.
+ */
+export const HIGHLIGHT_COLORS = ['#eab308', '#10b981', '#3b82f6', '#ec4899'];
+
+/** Toutes les couleurs qu'un surlignage peut porter (palette actuelle, puis l'ancienne). */
+export const ALL_HIGHLIGHT_COLORS = [...HIGHLIGHT_COLORS, ...BOOKMARK_COLORS.filter((c) => !HIGHLIGHT_COLORS.includes(c))];
 
 /** Surlignages : `verseId → couleur`. Clé verset = `${version}:${bookId}:${chapter}:${verse}`. */
 export type HighlightMap = Record<string, string>;

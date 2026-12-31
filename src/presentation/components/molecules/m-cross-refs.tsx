@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/src/presentation/components/atoms/a-skeleton';
+import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
+import { BottomSheet } from '@/src/presentation/components/molecules/m-bottom-sheet';
 import { crossRefSlug, formatCrossRef, type CrossRef } from '@/src/presentation/lib/cross-refs-format';
 import { runQuery } from '@/src/presentation/hooks/use-cqrs';
 import { createGetReferencesQuery } from '@/src/application/factories/bible';
@@ -20,18 +21,21 @@ export interface CrossRefsProps {
   /** Navigue vers un renvoi (le pop reste ouvert pour enchaîner sur desktop). */
   onNavigate: (ref: CrossRef) => void;
   onClose: () => void;
+  /** Appelé quand la feuille a fini de glisser vers le bas (le dock peut remonter). */
+  onExited?: () => void;
 }
 
 type State = 'loading' | 'loaded' | 'error';
 
 /**
- * Renvois d'un verset (cross-references) : bottom sheet sur mobile, popover centré sur desktop.
+ * Renvois d'un verset, « Passages liés » : feuille au style du dock (spec 47), centrée sur
+ * ordinateur. Chaque passage : sa référence, puis le verset en entier dans la police de lecture.
  * Charge les extraits à la demande (`getReferences` via CQRS, version active), liste navigable.
  *
  * Porté de l'ancien `components/molecules/m-cross-refs.tsx`. Adapté au `CrossRef` du domaine
  * (`verseStart`/`verseEnd` au lieu de `vStart`/`vEnd`) + `getReferences` routé par CQRS.
  */
-export function CrossRefs({ open, reference, refs, version, onNavigate, onClose }: CrossRefsProps) {
+export function CrossRefs({ open, reference, refs, version, onNavigate, onClose, onExited }: CrossRefsProps) {
   const [state, setState] = useState<State>('loading');
   // Extrait par slug "bookId/chap/vStart[-vEnd]".
   const [excerpts, setExcerpts] = useState<Map<string, string>>(new Map());
@@ -66,81 +70,50 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose 
     };
   }, [open, reference, version, refs]);
 
-  // Échap = ferme.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/30 px-0 backdrop-blur-sm sm:items-center sm:px-4"
-      onMouseDown={onClose}
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      onExited={onExited}
+      title="Passages liés"
+      className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
-      <div
-        className={cn(
-          'flex max-h-[75vh] w-full max-w-md flex-col overflow-hidden bg-popover shadow-2xl',
-          'rounded-t-2xl sm:rounded-2xl',
-          'animate-fade-in-up',
-        )}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:link-02" className="h-5 w-5 shrink-0 text-primary" />
-          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">Renvois · {reference}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Fermer"
-            aria-label="Fermer les renvois"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
-          >
-            <Icon icon="ph:x" className="h-4 w-4" />
-          </button>
-        </div>
-
-        {state === 'error' ? (
-          <p className="px-4 py-8 text-center text-sm text-muted-foreground">Renvois indisponibles.</p>
-        ) : (
-          <ul className="overflow-y-auto py-1">
-            {refs.map((ref) => {
-              const slug = crossRefSlug(ref);
-              const key = `${ref.bookId}/${ref.chapter}/${ref.verseStart}`;
-              const excerpt = excerpts.get(key);
-              return (
-                <li key={slug}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(ref)}
-                    className="flex w-full flex-col gap-0.5 px-4 py-2.5 text-left transition-colors hover:bg-accent focus:bg-accent focus:outline-none"
-                  >
-                    <span className="text-[12px] font-semibold uppercase tracking-wide text-primary">
-                      {formatCrossRef(ref)}
+      <p className="-mt-1 mb-2 font-sans text-[14px] text-muted-foreground">{reference}</p>
+      {state === 'error' ? (
+        <p className="py-6 font-sans text-[14px] text-muted-foreground">
+          Les passages liés n'ont pas pu être chargés. Vérifie ta connexion.
+        </p>
+      ) : (
+        <ul className="divide-y divide-white/[10%]">
+          {refs.map((ref) => {
+            const slug = crossRefSlug(ref);
+            const key = `${ref.bookId}/${ref.chapter}/${ref.verseStart}`;
+            const excerpt = excerpts.get(key);
+            return (
+              <li key={slug}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(ref)}
+                  className="group flex w-full flex-col gap-1.5 py-4 text-left focus:outline-none"
+                >
+                  <span className="font-sans text-[15px] font-semibold text-primary group-hover:underline group-focus-visible:underline">
+                    {formatCrossRef(ref)}
+                  </span>
+                  {state === 'loading' ? (
+                    <span className="flex flex-col gap-2 pt-1">
+                      <Skeleton className="h-4 w-full rounded" />
+                      <Skeleton className="h-4 w-2/3 rounded" />
                     </span>
-                    {state === 'loading' ? (
-                      <Skeleton className="h-3 w-2/3 rounded" />
-                    ) : excerpt ? (
-                      <span className="line-clamp-2 text-[13px] leading-snug text-foreground/80">
-                        {excerpt}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </div>
+                  ) : excerpt ? (
+                    <span className="line-clamp-5 font-reader text-[17px] leading-[1.6] text-foreground">{excerpt}</span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </BottomSheet>
   );
 }
 

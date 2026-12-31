@@ -14,6 +14,7 @@ import { HIGHLIGHT_COLORS } from '@/src/domain/entities';
 
 /** Nom de chaque feutre, pour les lecteurs d'écran (la couleur seule ne dit rien). */
 const HIGHLIGHT_NAMES: Record<string, string> = {
+  '#eab308': 'jaune',
   '#f97316': 'orange',
   '#8b5cf6': 'violet',
   '#10b981': 'vert',
@@ -22,6 +23,9 @@ const HIGHLIGHT_NAMES: Record<string, string> = {
   '#ec4899': 'rose',
 };
 export const highlightName = (c: string) => HIGHLIGHT_NAMES[c] ?? c;
+
+/** Teinte claire d'une pastille de feutre, comme sur le papier. */
+const swatchTint = (c: string) => `color-mix(in srgb, ${c} 45%, white)`;
 
 export interface VerseActionsProps {
   /** Nombre de versets sélectionnés. */
@@ -77,12 +81,16 @@ const PILL_BTN =
   'flex h-11 min-w-[54px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 const PILL_LABEL = 'whitespace-nowrap font-sans text-[10px] font-medium leading-none';
 
-/** Bouton du panneau (téléphone) : pastille arrondie, icône et mot sur une ligne. */
+/** Tuile « Comprendre » du panneau (téléphone) : icône au-dessus du mot. */
+const PANEL_TILE =
+  'flex h-[68px] min-w-0 flex-1 flex-col items-center justify-center gap-1.5 rounded-2xl bg-foreground/[0.1] px-1 font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+
+/** Pastille « Garder » du panneau (téléphone) : icône et mot sur une ligne. */
 const PANEL_BTN =
-  'flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-foreground/[0.08] px-2 font-sans text-[13px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-foreground/[0.1] px-4 font-sans text-[15px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 
 /** Titre de groupe du panneau. */
-const GROUP_TITLE = 'shrink-0 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground';
+const GROUP_TITLE = 'shrink-0 font-sans text-[15px] text-muted-foreground';
 
 /** Icône ronde de 44 px de l'en-tête (copier, fermer). */
 const HEAD_BTN =
@@ -208,7 +216,7 @@ export function VerseActions({
       key: 'origin',
       label: originalLanguage,
       title: `Mots ${originalLanguage === 'Grec' ? 'grecs' : 'hébreux'} du verset`,
-      icon: <OriginGlyph lang={originalLanguage} className={bare ? 'text-[18px]' : 'text-[16px]'} />,
+      icon: <OriginGlyph lang={originalLanguage} className={bare ? 'text-[20px]' : 'text-[16px]'} />,
       run: onStrongs,
       active: strongsOpen,
     },
@@ -216,14 +224,14 @@ export function VerseActions({
       key: 'compare',
       label: 'Comparer',
       title: 'Le verset dans chaque version',
-      icon: <Icon icon="hugeicons:git-compare" aria-hidden className={iconSize} />,
+      icon: <Icon icon="hugeicons:layout-2-column" aria-hidden className={bare ? 'h-5 w-5' : iconSize} />,
       run: onCompare,
     },
     {
       key: 'refs',
       label: 'Renvois',
       title: 'Les passages liés',
-      icon: <Icon icon="hugeicons:link-02" aria-hidden className={iconSize} />,
+      icon: <Icon icon="hugeicons:link-02" aria-hidden className={bare ? 'h-5 w-5' : iconSize} />,
       run: onCrossRefs,
     },
   ];
@@ -236,17 +244,18 @@ export function VerseActions({
         aria-pressed={u.key === 'origin' ? u.active : undefined}
         title={u.title}
         onClick={stop(u.run!)}
-        className={cn(bare ? PANEL_BTN : PILL_BTN, u.active && 'bg-primary/10 text-primary')}
+        className={cn(bare ? PANEL_TILE : PILL_BTN, u.active && 'bg-primary/10 text-primary')}
       >
-        {u.icon}
+        {bare ? <span className="grid h-6 place-items-center">{u.icon}</span> : u.icon}
         <span className={bare ? 'truncate' : PILL_LABEL}>{u.label}</span>
       </button>
     ));
 
   // --- Surligner ---
   const swatches = onHighlight && (
-    <span role="group" aria-label="Surligner" className={cn('flex items-center', bare ? 'gap-1.5 min-[360px]:gap-2' : 'gap-1 px-1')}>
-      {HIGHLIGHT_COLORS.map((c) => {
+    <span role="group" aria-label="Surligner" className={cn('flex items-center', bare ? 'gap-2' : 'gap-1 px-1')}>
+      {/* Une sélection surlignée dans une couleur de l'ancienne palette garde sa pastille, pour la retirer. */}
+      {(highlightColor && !HIGHLIGHT_COLORS.includes(highlightColor) ? [highlightColor, ...HIGHLIGHT_COLORS] : HIGHLIGHT_COLORS).map((c) => {
         const active = highlightColor === c;
         return (
           <button
@@ -257,13 +266,12 @@ export function VerseActions({
             title={active ? 'Retirer le surlignage' : `Surligner en ${highlightName(c)}`}
             onClick={stop(() => onHighlight(c))}
             className={cn(
-              'grid shrink-0 place-items-center rounded-full transition-transform hover:scale-110',
-              bare ? 'h-7 w-7 min-[360px]:h-8 min-[360px]:w-8' : 'h-6 w-6',
-              active && 'ring-2 ring-white ring-offset-2 ring-offset-[#1f1e1c]',
+              'grid shrink-0 place-items-center rounded-full transition-transform hover:scale-105',
+              bare ? 'h-10 w-10 min-[360px]:h-11 min-[360px]:w-11' : 'h-6 w-6',
             )}
-            style={{ backgroundColor: c }}
+            style={{ backgroundColor: swatchTint(c) }}
           >
-            {active && <Icon icon="hugeicons:tick-02" aria-hidden className="h-4 w-4 text-white" />}
+            {active && <Icon icon="hugeicons:tick-02" aria-hidden className={cn('text-[#1f1e1c]', bare ? 'h-5 w-5' : 'h-4 w-4')} />}
           </button>
         );
       })}
@@ -276,7 +284,7 @@ export function VerseActions({
       {onNote && (
         <button type="button" onClick={stop(onNote)} title={hasNote ? 'Modifier la note' : 'Noter'} className={bare ? PANEL_BTN : PILL_BTN}>
           <span className="relative flex">
-            <Icon icon="hugeicons:note-edit" aria-hidden className={iconSize} />
+            <Icon icon="hugeicons:pencil-edit-01" aria-hidden className={bare ? 'h-5 w-5' : iconSize} />
             {hasNote && <span aria-hidden className="absolute -right-1 -top-0.5 h-[7px] w-[7px] rounded-full bg-primary" />}
           </span>
           <span className={bare ? undefined : PILL_LABEL}>Noter</span>
@@ -290,7 +298,7 @@ export function VerseActions({
           title="Ranger dans une étude"
           className={cn(bare ? PANEL_BTN : PILL_BTN, studyCount > 0 && 'text-primary')}
         >
-          <Icon icon={studyCount > 0 ? 'hugeicons:bookmark-check-02' : 'hugeicons:bookmark-add-02'} aria-hidden className={iconSize} />
+          <Icon icon={studyCount > 0 ? 'hugeicons:folder-check' : 'hugeicons:folder-add'} aria-hidden className={bare ? 'h-5 w-5' : iconSize} />
           <span className={bare ? undefined : PILL_LABEL}>Étude</span>
           {studyCount > 0 && (
             <span className="sr-only">
@@ -305,9 +313,9 @@ export function VerseActions({
   // Téléphone : panneau dans le dock.
   if (bare) {
     return (
-      <span className={cn('flex w-full flex-col gap-3 px-3 pb-3 pt-1.5', className)}>
-        <span className="flex items-center gap-1">
-          <span className="min-w-0 flex-1 truncate pl-1 font-sans text-[15px] font-semibold text-foreground">
+      <span className={cn('flex w-full flex-col gap-3 px-4 pb-4 pt-2', className)}>
+        <span className="-mr-2 flex items-center gap-1">
+          <span className="min-w-0 flex-1 truncate font-serif text-[22px] font-bold tracking-tight text-foreground">
             {reference || versesLabel}
           </span>
           {send}
@@ -317,7 +325,7 @@ export function VerseActions({
         </span>
         {understandBtns.length > 0 && (
           <span role="group" aria-label="Comprendre" className="flex flex-col gap-2">
-            <span aria-hidden className={cn(GROUP_TITLE, 'pl-1')}>
+            <span aria-hidden className={GROUP_TITLE}>
               Comprendre
             </span>
             <span className="flex gap-2">{understandBtns}</span>
@@ -325,17 +333,17 @@ export function VerseActions({
         )}
         {swatches && (
           <span className="flex items-center justify-between gap-2">
-            <span aria-hidden className={cn(GROUP_TITLE, 'pl-1')}>
+            <span aria-hidden className={GROUP_TITLE}>
               Surligner
             </span>
             {swatches}
           </span>
         )}
-        <span role="group" aria-label="Garder" className="-mx-3 flex items-center gap-2 border-t border-white/[8%] px-3 pt-3">
-          <span aria-hidden className={cn(GROUP_TITLE, 'px-1')}>
+        <span role="group" aria-label="Garder" className="flex items-center justify-between gap-2 border-t border-white/[10%] pt-3">
+          <span aria-hidden className={GROUP_TITLE}>
             Garder
           </span>
-          <span className="flex flex-1 gap-2">{keepBtns}</span>
+          <span className="flex gap-2">{keepBtns}</span>
         </span>
       </span>
     );

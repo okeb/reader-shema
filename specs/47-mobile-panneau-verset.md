@@ -114,3 +114,13 @@ Les outils se rangent selon la question du lecteur, et aucun n’est caché derr
 - **Audio** : le réglage par défaut devient « Sélection ». Il ne change pas pour qui l'a déjà réglé.
 - **Soulignement ondulé** et repères du sélecteur de chapitres : ils suivent la couleur de la première étude qui contient le verset.
 - **Six pastilles sur 320 px** : 6 × 28 px et 5 × 6 px tiennent avec le mot « Surligner ».
+
+### Retouches (2026-12-31, après la 0.14.0)
+
+D'après les captures du prototype envoyées par l'utilisateur :
+- **En-tête** : la référence en serif gras, 22 px.
+- **Comprendre** : trois tuiles de 68 px de haut, l'icône au-dessus du mot.
+- **Surligner** : quatre feutres, jaune, vert, bleu et rose (`HIGHLIGHT_COLORS`), affichés en teinte claire, 44 px, coche sombre sur l'actif. Les surlignages des anciennes couleurs (orange, violet, rouge) restent affichés ; si la sélection en porte une, sa pastille s'ajoute en tête pour pouvoir la retirer.
+- **Garder** : libellé à gauche, Noter (crayon) et Étude (dossier) en pastilles à droite, sous un filet.
+- **Renvois** : la feuille « Passages liés » (`m-cross-refs.tsx`), au style du dock : la référence du verset sous le titre, puis chaque passage, sa référence en orange et son texte dans la police de lecture (cinq lignes au plus). Le dock s'efface avant elle.
+- **Reste à faire** : la fiche du mot grec ou hébreu du prototype relève de la spec 55 (lot 5) ; « Grec » ouvre encore le panneau Strong actuel. La fenêtre de note garde son ancien style.

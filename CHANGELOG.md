@@ -9,6 +9,11 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Panneau du verset sur téléphone** : de grandes tuiles pour Grec, Comparer et Renvois, quatre feutres clairs (jaune, vert, bleu, rose) et les boutons Noter et Étude bien visibles. Un verset surligné dans une ancienne couleur garde sa pastille, pour retirer le surlignage.
+- **Passages liés** : les renvois d'un verset s'ouvrent dans une feuille, chaque passage en toutes lettres dans la police de lecture.
+
 ## [0.14.0] : 2026-12-31
 
 ### Ajouté
