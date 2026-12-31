@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.20.0] : 2026-12-31
+
 ### Ajouté
 
 - **Mots d'origine sous le texte** : dans « Texte », coche Grec (ou Hébreu), Prononciation ou Numéro pour voir sous chaque mot français le mot d'origine qui lui correspond. Une ligne en haut du chapitre rappelle ton choix, et le verset que tu lis reste à sa place quand l'affichage change.
