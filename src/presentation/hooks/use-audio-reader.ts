@@ -23,6 +23,8 @@ interface AudioTrack {
 export interface AudioReaderState {
   /** Vrai si une piste joue. */
   isPlaying: boolean;
+  /** Vrai si une lecture est en cours, même en pause (lecteur flottant affiché). */
+  isActive: boolean;
   /** Numéro du verset en cours (null si idle ou pendant la piste titre). */
   currentVerse: number | null;
   /** Au moins un verset du passage a de l'audio. */
@@ -39,6 +41,8 @@ export interface AudioReaderState {
   next: () => void;
   /** Verset précédent qui a de l'audio. */
   prev: () => void;
+  /** Démarre la lecture continue dès que le passage suivant est chargé (enchaînement de chapitre). */
+  playWhenReady: () => void;
 }
 
 export interface AudioReader extends AudioReaderState {
@@ -53,6 +57,10 @@ interface UseAudioReaderOptions {
   /** Clé de réinitialisation : quand elle change, l'audio en cours est stoppé
    *  et la playlist reconstruite. Défaut : `${bookId}:${chapter}`. */
   resetKey?: string;
+  /** Vrai tant que les versets du passage se chargent (retarde `playWhenReady`). */
+  loading?: boolean;
+  /** Appelé quand la dernière piste du passage se termine d'elle-même (pas sur `stop`). */
+  onEnd?: () => void;
 }
 
 /**
@@ -70,7 +78,11 @@ export function useAudioReader(
   chapter: number,
   options: UseAudioReaderOptions = {},
 ): AudioReader {
-  const { includeTitle = true, resetKey = `${bookId}:${chapter}` } = options;
+  const { includeTitle = true, resetKey = `${bookId}:${chapter}`, loading = false, onEnd } = options;
+  const onEndRef = useRef(onEnd);
+  onEndRef.current = onEnd;
+  // Lecture demandée pour le prochain passage chargé (enchaînement de chapitre).
+  const pendingPlayRef = useRef(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentIndex, setCurrentIndex] = useState<number | null>(null);
@@ -158,6 +170,7 @@ export function useAudioReader(
       const nxt = idx + dir;
       if (nxt < 0 || nxt >= list.length) {
         stop();
+        if (dir === 1) onEndRef.current?.();
         return;
       }
       playIndex(nxt);
@@ -228,9 +241,23 @@ export function useAudioReader(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey]);
 
+  // Enchaînement : déclaré après la réinitialisation, pour jouer après son `stop()` quand le
+  // chapitre suivant est déjà en cache. On attend les versets et le manifest (piste titre).
+  const manifestPending = manifestQ.isFetching;
+  useEffect(() => {
+    if (!pendingPlayRef.current || loading || manifestPending) return;
+    pendingPlayRef.current = false;
+    if (playlist.length > 0) playIndex(0);
+  }, [resetKey, loading, manifestPending, playlist, playIndex]);
+
+  const playWhenReady = useCallback(() => {
+    pendingPlayRef.current = true;
+  }, []);
+
   return {
     audioRef,
     isPlaying,
+    isActive: currentIndex != null,
     currentVerse,
     hasAudio,
     playChapter,
@@ -239,5 +266,6 @@ export function useAudioReader(
     stop,
     next,
     prev,
+    playWhenReady,
   };
 }

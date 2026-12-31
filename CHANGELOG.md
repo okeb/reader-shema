@@ -9,6 +9,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.17.0] : 2026-12-31
+
+### Ajouté
+
+- **Lecture audio** : pendant l'écoute, un petit lecteur flotte au-dessus du dock pour mettre en pause, reprendre ou arrêter. Choisis d'enchaîner le chapitre suivant ou de t'arrêter à la fin du chapitre ; ton choix est gardé.
+- **Écran d'accueil du téléphone** : quand tu ajoutes le site à l'écran d'accueil sur iPhone ou Android, il apparaît avec le logo doré et le nom « ShemaBible ».
+
 ## [0.16.0] : 2026-12-31
 
 ### Ajouté
