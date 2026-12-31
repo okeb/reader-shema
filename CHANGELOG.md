@@ -9,16 +9,18 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
-### Modifié
-
-- **Barre du haut sur téléphone** : la version lue s'affiche en haut à droite. La toucher ouvre le choix de la version, qui montre le même verset dans chaque traduction, et la comparaison. Le numéro du chapitre s'affiche en grand à côté du titre.
-- **Réglages sur téléphone** : la roue et « Aa » ne font plus qu'un. « Aa » ouvre « Texte et affichage », une feuille qui monte du bas sans assombrir le texte, pour voir l'effet en direct. La taille du texte et le thème sont visibles d'emblée, tous les autres réglages restent sous « Plus de réglages ».
-- **Dock sur téléphone** : trois zones sous le pouce. « Carnet » à gauche réunit signets, notes, favoris et historique ; « Rechercher » au centre, entre les flèches du chapitre précédent et suivant ; « Aa Texte » à droite. Le dock s'efface quand tu descends dans le texte et revient dès que tu remontes, ou en fin de chapitre.
+## [0.13.0] : 2026-12-31
 
 ### Ajouté
 
 - **Lire la suite** : sur téléphone, sous le dernier verset, une carte propose le chapitre suivant avec son premier intertitre, ou le livre suivant au dernier chapitre. Un lien ramène au chapitre précédent. La flèche › du dock s'allume en fin de lecture, et un balayage horizontal sur le texte change de chapitre, sans gêner le geste retour du téléphone. Le nouveau chapitre s'ouvre en haut de page.
 - **Première visite sur téléphone** : l'accueil montre un texte plutôt qu'un logo. « Qu'avez-vous envie de lire ? » propose un début de récit, une prière ou une parole de sagesse, affichés en grand ; « Lire » ouvre le chapitre sur ce verset. Tu peux aussi chercher un passage, choisir un chapitre, ou découvrir pourquoi deux Bibles ne disent pas le même mot. Cet accueil laisse la place à l'accueil habituel dès ta première lecture.
+
+### Modifié
+
+- **Barre du haut sur téléphone** : la version lue s'affiche en haut à droite. La toucher ouvre le choix de la version, qui montre le même verset dans chaque traduction, et la comparaison. Le numéro du chapitre s'affiche en grand à côté du titre.
+- **Réglages sur téléphone** : la roue et « Aa » ne font plus qu'un. « Aa » ouvre « Texte et affichage », une feuille qui monte du bas sans assombrir le texte, pour voir l'effet en direct. La taille du texte et le thème sont visibles d'emblée, tous les autres réglages restent sous « Plus de réglages ».
+- **Dock sur téléphone** : trois zones sous le pouce. « Carnet » à gauche réunit signets, notes, favoris et historique ; « Rechercher » au centre, entre les flèches du chapitre précédent et suivant ; « Aa Texte » à droite. Le dock s'efface quand tu descends dans le texte et revient dès que tu remontes, ou en fin de chapitre.
 
 ### Corrigé
 
