@@ -65,6 +65,7 @@ import { CrossRefs } from '@/src/presentation/components/molecules/m-cross-refs'
 import { VerseRevision } from '@/src/presentation/components/molecules/m-verse-revision';
 import { HistoryPanel } from '@/src/presentation/components/molecules/m-history-panel';
 import { NotebookSheet, type NotebookTarget } from '@/src/presentation/components/organisms/o-notebook-sheet';
+import { StudyPresenter } from '@/src/presentation/components/organisms/o-study-presenter';
 import type { StudyVerse } from '@/src/domain/entities/study.entity';
 import { NoteViewer } from '@/src/presentation/components/molecules/m-note-viewer';
 import { NoteEditor } from '@/src/presentation/components/molecules/m-note-editor';
@@ -138,6 +139,8 @@ export function TReader({
   // --- Panneaux Signets / Notes + éditeur & lecteur de note (Phase 5) ------------
   // Carnet (spec 48) : études, surlignés, notes. Remplace les panneaux Signets, Mes notes, Favoris.
   const [carnet, setCarnet] = useState<NotebookTarget | null>(null);
+  // Étude présentée en plein écran (spec 50).
+  const [presenting, setPresenting] = useState<string | null>(null);
   // Une note modifiée depuis le carnet y ramène à la fermeture de l'éditeur.
   // Après l'éditeur ouvert depuis le carnet, le carnet revient là où il était (spec 48, 49).
   const noteFromCarnetRef = useRef<NotebookTarget | null>(null);
@@ -1041,9 +1044,22 @@ export function TReader({
         onOpenPassage={openPassageFromCarnet}
         onEditNote={editNoteFromCarnet}
         onAddNote={addNoteFromCarnet}
+        onPresent={(id) => {
+          setCarnet(null);
+          setPresenting(id);
+        }}
         onOpenHistory={() => {
           setCarnet(null);
           setHistoryPanelOpen(true);
+        }}
+      />
+
+      <StudyPresenter
+        studyId={presenting}
+        onClose={() => {
+          const id = presenting;
+          setPresenting(null);
+          if (id) setCarnet({ tab: 'etudes', studyId: id });
         }}
       />
 

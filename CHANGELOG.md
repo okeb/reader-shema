@@ -11,6 +11,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
+- **Présenter** : depuis une étude, « Présenter » l'affiche en plein écran, un verset à la fois en très grand, ta note dessous. Avance avec les flèches, d'un geste ou au clavier ; masque les notes pour montrer l'écran ; règle la taille du texte. L'écran ne se met pas en veille.
 - **Études** : une étude s'ouvre maintenant pour être relue au calme, chaque verset en entier avec sa note. « + Verset » cherche un passage ou un mot et l'ajoute ; « Copier toute l'étude » copie les versets et les notes. « Modifier » permet de renommer, de changer l'ordre et de retirer un verset, avec « Annuler » si tu te trompes.
 
 ### Modifié

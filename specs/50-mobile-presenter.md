@@ -1,6 +1,6 @@
 # Spec 50 — Présenter : l’aide-mémoire de celui qui parle
 
-> **Statut** : Proposé · **Priorité** : 🟢 Basse · **Effort** : M · **Dépendances** : [spec 49](49-mobile-etude.md)
+> **Statut** : Livré sur develop (2026-12-31) · **Priorité** : 🟢 Basse · **Effort** : M · **Dépendances** : [spec 49](49-mobile-etude.md)
 >
 > Modification **M8** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -71,9 +71,15 @@ Celui qui parle devant un groupe retrouve son verset et sa note d’un coup d’
 
 ## 6. Critères d'acceptation
 
-- [ ] L’ordre choisi dans l’étude est celui de la présentation
-- [ ] L’écran reste allumé pendant la présentation
+- [x] L’ordre choisi dans l’étude est celui de la présentation
+- [x] L’écran reste allumé pendant la présentation (Wake Lock demandé ; non vérifié sur un vrai téléphone)
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-Aucune à ce jour.
+- **Composant** : `o-study-presenter.tsx`, ouvert par « Présenter » en bas d'une étude du carnet (aussi sur ordinateur) ; « Quitter » ou Échap rouvre l'étude dans le carnet.
+- **Toujours sombre** (`#141312`), quel que soit le thème.
+- **Taille du verset** : six crans de 22 à 46 px (30 px au départ), gardés dans `bym:presenter` (`presenter.store.ts`). La barre et les boutons restent à l'échelle de l'app.
+- **Notes** : chaque note sous le premier de ses versets dans l'ordre de l'étude, comme dans l'étude. « Notes » masque aussi leur nombre à l'ouverture.
+- **Avancer** : flèches de 48 px, balayage d'au moins 60 px plus horizontal que vertical, → ← Page suivante Page précédente. « Précédent » sur le premier verset revient à l'ouverture. Une barre fine montre la progression.
+- **Veille** : `navigator.wakeLock.request('screen')`, redemandé au retour sur l'onglet ; un refus passe en silence.
+
