@@ -1,6 +1,6 @@
 # Spec 52 — Accueil : lire tout de suite, ou reprendre
 
-> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md))
+> **Statut** : En cours · première visite livrée (2026-12-31), retour au lot 2 · **Priorité** : 🔴 Haute · **Effort** : M · **Dépendances** : specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md))
 >
 > Modification **M10** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -122,9 +122,12 @@ Le logo et le titre prennent près de la moitié de l’écran. La carte dit à 
 - [ ] « Reprendre » ramène au bon verset, même après avoir fermé le site
 - [ ] Sans étude ni surlignage, l’accueil ne montre aucun bloc vide
 
-## 7. Questions ouvertes
+## 7. Décisions
 
-- **Ordinateur :** le carnet et l’accueil s’appliquent-ils aussi au grand écran ?
-- **Passages de la première visite :** quels versets choisir dans toute la Bible ? Piste : un récit, une prière, une parole de sagesse.
-- **Ouverture du site :** la racine mène aujourd’hui à l’accueil. Faut-il la garder ainsi, ou ouvrir directement la lecture au retour, comme dans le prototype ?
-- **Doodles :** le logo d’occasion de l’accueil doit-il garder une place dans le nouvel écran ?
+- **Ordinateur :** non. La refonte vaut pour le téléphone seulement (sous `md`) ; l'ordinateur garde l'accueil actuel.
+- **Passages de la première visite :** « Le début » Marc 1:1, « Une prière » Psaumes 23:1, « Sagesse » Proverbes 3:5. Le texte vient de la version par défaut du site (BYM).
+- **Ouverture du site :** la racine mène toujours à l'accueil.
+- **Doodles :** le doodle du jour prend la place du logo, en haut à gauche, sur l'accueil comme dans la barre du lecteur.
+- **Première visite** (`o-first-visit.tsx`) : affichée quand il n'y a ni position de lecture ni historique ; elle disparaît après le premier passage ouvert. « Pourquoi les Bibles diffèrent » montre Marc 2:5 en Segond et en BYM, le mot traduit surligné, puis le mot grec G863.
+- **Verset signalé :** « Lire » ouvre le chapitre avec `?v=`, qui garde le verset signalé comme le reste du lecteur, et non deux secondes seulement.
+- **Au retour** (Reprendre, Étude en cours, Vous aviez surligné) : lot 2, avec le carnet.

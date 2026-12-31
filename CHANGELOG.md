@@ -18,6 +18,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Ajouté
 
 - **Lire la suite** : sur téléphone, sous le dernier verset, une carte propose le chapitre suivant avec son premier intertitre, ou le livre suivant au dernier chapitre. Un lien ramène au chapitre précédent. La flèche › du dock s'allume en fin de lecture, et un balayage horizontal sur le texte change de chapitre, sans gêner le geste retour du téléphone. Le nouveau chapitre s'ouvre en haut de page.
+- **Première visite sur téléphone** : l'accueil montre un texte plutôt qu'un logo. « Qu'avez-vous envie de lire ? » propose un début de récit, une prière ou une parole de sagesse, affichés en grand ; « Lire » ouvre le chapitre sur ce verset. Tu peux aussi chercher un passage, choisir un chapitre, ou découvrir pourquoi deux Bibles ne disent pas le même mot. Cet accueil laisse la place à l'accueil habituel dès ta première lecture.
 
 ### Corrigé
 

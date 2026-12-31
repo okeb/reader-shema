@@ -90,4 +90,5 @@ Les autres critères sont dans la spec de chaque modification.
 ## 8. Risques et questions ouvertes
 
 - **Avant de développer le lot 2 :** montrer le prototype à trois ou quatre lecteurs et demander : « Où irais-tu pour garder ce verset pour une étude ? » S’ils hésitent, changer les mots avant le design.
-- **Ordinateur :** le carnet et l’accueil s’appliquent-ils aussi au grand écran ?
+- **Ordinateur :** tranché le 2026-12-31, la refonte vaut pour le téléphone seulement (sous le point de rupture `md`). L'ordinateur reste comme avant.
+- **Lot 1 livré** le 2026-12-31 (version 0.13.0) : specs 43, 44, 45, 51 et la première visite de la spec 52.
