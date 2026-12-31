@@ -18,7 +18,6 @@ import { useActiveVersion } from '@/src/presentation/stores/active-version.store
 import { useReadingPosition } from '@/src/presentation/stores/reading-position.store';
 import { useStrongResume } from '@/src/presentation/stores/strong-resume.store';
 import { useNavigationHistory } from '@/src/presentation/stores/navigation-history.store';
-import { useBookmarks } from '@/src/presentation/stores/bookmarks.store';
 import { useStudies } from '@/src/presentation/stores/studies.store';
 import { useAnnotations } from '@/src/presentation/stores/annotations.store';
 import { useQuizSeen } from '@/src/presentation/stores/quiz-seen.store';
@@ -64,9 +63,8 @@ import { StrongPanel } from '@/src/presentation/components/molecules/m-strong-pa
 import { StrongConcordance } from '@/src/presentation/components/molecules/m-strong-concordance';
 import { CrossRefs } from '@/src/presentation/components/molecules/m-cross-refs';
 import { VerseRevision } from '@/src/presentation/components/molecules/m-verse-revision';
-import { BookmarkPanel } from '@/src/presentation/components/molecules/m-bookmark-panel';
 import { HistoryPanel } from '@/src/presentation/components/molecules/m-history-panel';
-import { NotesPanel } from '@/src/presentation/components/molecules/m-notes-panel';
+import { NotebookSheet, type NotebookTarget } from '@/src/presentation/components/organisms/o-notebook-sheet';
 import { NoteViewer } from '@/src/presentation/components/molecules/m-note-viewer';
 import { NoteEditor } from '@/src/presentation/components/molecules/m-note-editor';
 
@@ -82,8 +80,8 @@ export interface TReaderProps {
   explicitTarget: boolean;
   /** Version imposée par l'URL `?version=` (appliquée une fois, non persistée). */
   initialVersionId?: string;
-  /** `?signets=1` — ouvre le panneau signets au montage. */
-  openBookmarksOnMount?: boolean;
+  /** `?carnet=` — ouvre le carnet au montage : un onglet (`etudes`, `surlignes`, `notes`) ou une étude. */
+  openCarnetOnMount?: string;
 }
 
 /**
@@ -106,7 +104,7 @@ export function TReader({
   highlight,
   explicitTarget,
   initialVersionId,
-  openBookmarksOnMount,
+  openCarnetOnMount,
 }: TReaderProps) {
   const router = useRouter();
   const locale = useLocale();
@@ -116,7 +114,6 @@ export function TReader({
   const { position, hydrated: posHydrated, save, saveVerse } = useReadingPosition();
   const { history, push, remove: removeHistoryEntry, clear: clearHistory } = useNavigationHistory();
   const studies = useStudies();
-  const bookmarks = useBookmarks();
   const annotations = useAnnotations();
   const selection = useVerseSelection();
   const coarse = useCoarsePointer();
@@ -138,10 +135,11 @@ export function TReader({
   );
 
   // --- Panneaux Signets / Notes + éditeur & lecteur de note (Phase 5) ------------
-  const [bookmarkPanelOpen, setBookmarkPanelOpen] = useState(false);
+  // Carnet (spec 48) : études, surlignés, notes. Remplace les panneaux Signets, Mes notes, Favoris.
+  const [carnet, setCarnet] = useState<NotebookTarget | null>(null);
+  // Une note modifiée depuis le carnet y ramène à la fermeture de l'éditeur.
+  const noteFromCarnetRef = useRef(false);
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
-  const [activeBookmarkId, setActiveBookmarkId] = useState<string | null>(null);
-  const [notesPanelOpen, setNotesPanelOpen] = useState(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   // Éditeur de note plein écran : verset ancre + versets à associer + note éditée (ou nouvelle).
   const [noteEditor, setNoteEditor] = useState<{
@@ -302,7 +300,7 @@ export function TReader({
   // liste interne (cf. useScrollLock). Sur desktop, les panneaux coexistent avec la lecture → pas
   // de verrou.
   const anyOverlayOpen =
-    strongsOpen || bookmarkPanelOpen || notesPanelOpen || historyPanelOpen || noteEditor != null || refsTarget != null ||
+    strongsOpen || historyPanelOpen || noteEditor != null || refsTarget != null ||
     revisionTarget != null;
   useScrollLock(coarse && anyOverlayOpen);
 
@@ -311,42 +309,24 @@ export function TReader({
     setStrongsOpen((v) => {
       const next = !v;
       if (next) {
-        setBookmarkPanelOpen(false);
-        setNotesPanelOpen(false);
         setHistoryPanelOpen(false);
       }
       return next;
     });
   }, []);
-  const toggleBookmarkPanel = useCallback(() => {
-    setBookmarkPanelOpen((v) => {
-      const next = !v;
-      if (next) {
-        setStrongsOpen(false);
-        setNotesPanelOpen(false);
-        setHistoryPanelOpen(false);
-      }
-      return next;
-    });
+  // Ouvre le carnet (le dock du téléphone s'efface d'abord). Raccourcis : B (études), N (notes).
+  const openCarnet = useCallback((target: NotebookTarget) => {
+    setStrongsOpen(false);
+    setHistoryPanelOpen(false);
+    openAfterDock(() => setCarnet(target));
   }, []);
-  const toggleNotesPanel = useCallback(() => {
-    setNotesPanelOpen((v) => {
-      const next = !v;
-      if (next) {
-        setStrongsOpen(false);
-        setBookmarkPanelOpen(false);
-        setHistoryPanelOpen(false);
-      }
-      return next;
-    });
-  }, []);
+  const toggleBookmarkPanel = useCallback(() => openCarnet({ tab: 'etudes' }), [openCarnet]);
+  const toggleNotesPanel = useCallback(() => openCarnet({ tab: 'notes' }), [openCarnet]);
   const toggleHistoryPanel = useCallback(() => {
     setHistoryPanelOpen((v) => {
       const next = !v;
       if (next) {
         setStrongsOpen(false);
-        setBookmarkPanelOpen(false);
-        setNotesPanelOpen(false);
       }
       return next;
     });
@@ -457,15 +437,15 @@ export function TReader({
     }
   }, [mode, cards, activeCardId]);
 
-  // `?signets=1` — ouvre le panneau signets au montage (respecte l'exclusivité du coin gauche).
+  // `?carnet=` (ou l'ancien `?signets=1`) — ouvre le carnet au montage, sur un onglet ou une étude.
   useEffect(() => {
-    if (bookmarksOpenedRef.current || !openBookmarksOnMount) return;
+    if (bookmarksOpenedRef.current || !openCarnetOnMount) return;
     bookmarksOpenedRef.current = true;
-    setStrongsOpen(false);
-    setNotesPanelOpen(false);
-    setBookmarkPanelOpen(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openBookmarksOnMount]);
+    const v = openCarnetOnMount;
+    openCarnet(
+      v === 'etudes' || v === 'surlignes' || v === 'notes' ? { tab: v } : v === '1' ? { tab: 'etudes' } : { tab: 'etudes', studyId: v },
+    );
+  }, [openCarnetOnMount, openCarnet]);
 
   // Reprise Strong : au retour d'une fiche /strong/[code] (bouton retour), restaure la sélection,
   // rouvre le panneau Strong et réactive le token mémorisé avant la navigation. One-shot, consomme
@@ -487,9 +467,8 @@ export function TReader({
 
   // --- Raccourcis clavier ----------------------------------------------------- @nolint
 
-  const openFavorites = useCallback(() => {
-    router.push(`/${locale}/favoris`);
-  }, [router, locale]);
+  // F : l'étude « Favoris », qui reprend les anciens favoris (spec 56).
+  const openFavorites = useCallback(() => openCarnet({ tab: 'etudes', studyId: 'favoris' }), [openCarnet]);
 
   // Clic sur une entrée d'historique : bascule la lecture sur la référence (préserve la sélection
   // `?v=` éventuelle). Tactile : on referme le tiroir pour révéler le verset derrière.
@@ -630,14 +609,25 @@ export function TReader({
 
   // --- Signets & notes (Phase 5) ---------------------------------------------- @nolint
 
-  // Clic sur un signet : la lecture bascule sur ce verset (surbrillance `?v=` + scroll).
-  const goToBookmark = useCallback(
-    (b: BookmarkVerse) => {
-      setActiveBookmarkId(b.id);
+  // Carnet : ouvrir un passage (le carnet se ferme, la lecture va au verset, signalé par `?v=`).
+  const openPassageFromCarnet = useCallback(
+    (b: string, c: number, v?: number) => {
+      setCarnet(null);
       setInfoOpen(false);
-      router.replace(`/${locale}/read?livre=${b.bookId}&chap=${b.chapter}&v=${b.verse}`, { scroll: false });
+      router.replace(`/${locale}/read?livre=${b}&chap=${c}${v ? `&v=${v}` : ''}`, { scroll: false });
     },
     [router, locale],
+  );
+  // Carnet : modifier une note, puis revenir à la liste des notes.
+  const editNoteFromCarnet = useCallback(
+    (id: string) => {
+      const n = annotations.getNote(id);
+      if (!n || !n.verses[0]) return;
+      noteFromCarnetRef.current = true;
+      setCarnet(null);
+      setNoteEditor({ anchorVerse: n.verses[0], initialVerses: n.verses, initialNoteId: n.id });
+    },
+    [annotations],
   );
 
   // Construit un VerseRef depuis un id de sélection (via selectionData).
@@ -752,7 +742,6 @@ export function TReader({
       router.replace(`/${locale}/read?livre=${anchor.bookId}&chap=${anchor.chapter}&v=${anchor.verse}`, {
         scroll: false,
       });
-      if (coarse) setNotesPanelOpen(false);
       // Ouvre le viewer pour cette note (et les autres notes du même verset).
       const allNotes = annotations.notesForVerse(anchor.verseId);
       setNoteViewer({
@@ -970,11 +959,8 @@ export function TReader({
         verseActions={verseActionsBundle}
         historyPanelOpen={historyPanelOpen}
         toggleHistoryPanel={toggleHistoryPanel}
-        bookmarkPanelOpen={bookmarkPanelOpen}
-        toggleBookmarkPanel={toggleBookmarkPanel}
-        notesPanelOpen={notesPanelOpen}
-        toggleNotesPanel={toggleNotesPanel}
-        onOpenFavorites={openFavorites}
+        carnetOpen={carnet != null}
+        onOpenCarnet={toggleBookmarkPanel}
         onOpenTextSettings={() => openAfterDock(() => setTextSettingsOpen(true))}
         canPrev={canPrev}
         canNext={canNext}
@@ -1030,26 +1016,18 @@ export function TReader({
         />
       )}
 
-      {/* Panneau des signets (rail gauche). */}
-      <BookmarkPanel
-        open={bookmarkPanelOpen}
-        groups={bookmarks.groups}
-        bookmarks={bookmarks.bookmarks}
-        activeId={activeBookmarkId}
-        onSelect={(id) => {
-          const b = bookmarks.bookmarks.find((x) => x.id === id);
-          if (b) goToBookmark(b);
-          // Tactile : on referme le tiroir pour révéler le verset derrière.
-          if (coarse) setBookmarkPanelOpen(false);
+      {/* Carnet (spec 48). */}
+      <NotebookSheet
+        target={carnet}
+        onClose={() => setCarnet(null)}
+        onExited={() => dockAway(false)}
+        version={primaryId}
+        onOpenPassage={openPassageFromCarnet}
+        onEditNote={editNoteFromCarnet}
+        onOpenHistory={() => {
+          setCarnet(null);
+          setHistoryPanelOpen(true);
         }}
-        onRemoveBookmark={(id) => {
-          bookmarks.remove(id);
-          if (activeBookmarkId === id) setActiveBookmarkId(null);
-        }}
-        onRenameGroup={bookmarks.renameGroup}
-        onSetGroupColor={bookmarks.setGroupColor}
-        onRemoveGroup={bookmarks.removeGroup}
-        onClose={() => setBookmarkPanelOpen(false)}
       />
 
       {/* Panneau de l'historique de navigation (rail gauche). */}
@@ -1060,19 +1038,6 @@ export function TReader({
         onRemove={removeHistoryEntry}
         onClear={clearHistory}
         onClose={() => setHistoryPanelOpen(false)}
-      />
-
-      {/* Panneau « Mes notes » (rail gauche). */}
-      <NotesPanel
-        open={notesPanelOpen}
-        notes={annotations.notesList()}
-        activeId={activeNoteId}
-        onSelect={goToNote}
-        onRemoveNote={(id) => {
-          annotations.removeNote(id);
-          if (activeNoteId === id) setActiveNoteId(null);
-        }}
-        onClose={() => setNotesPanelOpen(false)}
       />
 
       {/* Lecteur de note (lecture seule). */}
@@ -1112,7 +1077,13 @@ export function TReader({
           annotations.removeNote(noteId);
           if (activeNoteId === noteId) setActiveNoteId(null);
         }}
-        onClose={() => setNoteEditor(null)}
+        onClose={() => {
+          setNoteEditor(null);
+          if (noteFromCarnetRef.current) {
+            noteFromCarnetRef.current = false;
+            setCarnet({ tab: 'notes' });
+          }
+        }}
       />
 
       {/* Renvois d'un verset (cross-references). */}

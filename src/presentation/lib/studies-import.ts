@@ -17,6 +17,8 @@ export function attachStudiesImport(): () => void {
     const s = useStudies.getState();
     if (!b.hydrated || !f.hydrated || !s.hydrated) return;
     s.runImport({ groups: b.groups, bookmarks: b.bookmarks, favorites: f.favorites });
+    // L'étude « Favoris » existe toujours (sauf si le lecteur l'a supprimée) : on peut y ranger un verset.
+    useStudies.getState().ensureFavorites();
   };
   const unsubs = [
     useBookmarks.subscribe((st, prev) => {
