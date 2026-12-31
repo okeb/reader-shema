@@ -72,7 +72,7 @@ MODIFIER
 ## 6. Critères d'acceptation
 
 - [x] Un verset rangé dans une étude apparaît dans le carnet avec sa note
-- [ ] L’ordre choisi dans l’étude est celui de la présentation
+- [x] L’ordre choisi dans l’étude est celui de la présentation
 - [x] Une étude s’ouvre sans bouton de modification sur les versets ; retirer un verset peut s’annuler
 
 ## 7. Décisions
@@ -82,6 +82,6 @@ MODIFIER
 - **Copier toute l'étude** : le nom, puis chaque référence, son texte et ses notes (précédées d'un tiret).
 - **+ Verset** : la recherche de la spec 46 en mode « choisir » (`PassageSearch onPick`). Une référence liste les versets du chapitre ou du passage, une coche marque ceux déjà dans l'étude ; un mot donne ses versets. Le verset choisi est ajouté dans la version lue, et l'on revient à l'étude.
 - **Modifier** : le nom (enregistré en quittant le champ ou avec OK), les flèches, la croix, et « Supprimer cette étude » (« Toucher encore pour supprimer »). Après une croix, « Marc 2:6 retiré de l'étude · Annuler » reste six secondes ; « Annuler » remet le verset à sa place (`insertVerse`).
-- **Présenter** : le bouton vient avec la spec 50.
+- **Présenter** : ouvre la spec 50.
 - **Fichiers** : la section 5 citait les anciens panneaux, supprimés avec la spec 48.
 
