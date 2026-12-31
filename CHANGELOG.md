@@ -12,13 +12,28 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Ajouté
 
 - **Questions en lisant** : au téléphone, sur dix-neuf chapitres, une question se cherche dans le texte. Touche le verset qui répond : une piste te guide, et l'explication s'ouvre dessous. Rien n'est noté.
-- **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
 
 ### Modifié
 
 - **Questions au choix** : au téléphone, elles viennent après la lecture du chapitre. Une réponse différente n'est plus signalée en rouge.
 - **Questions et versions** : avec la Segond et la Darby, les questions emploient les noms usuels.
 - **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
+
+### Corrigé
+
+- **Changement de chapitre** : le texte du nouveau chapitre apparaît de nouveau en fondu, verset après verset, un peu plus vite qu'avant.
+
+## [0.19.3] : 2026-12-31
+
+### Modifié
+
+- **Fin de chapitre** : « Suivant » a le même style que « Précédent », au-dessus du nom du chapitre ; la tuile passe en orange vif quand tu la touches et quand tu arrives tout en bas de la page.
+
+## [0.19.2] : 2026-12-31
+
+### Modifié
+
+- **Confirmations** : la coche sur les boutons laisse place à un petit message en haut de l'écran après chaque action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), qui disparaît ensuite.
 - **Fin de chapitre** : deux tuiles côte à côte remplacent la grande carte orange : « Précédent » à gauche, « Suivant » à droite avec l'intertitre du chapitre.
 - **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.
 
@@ -164,7 +179,6 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Corrigé
 
-- **Questions de chapitre** : plusieurs réponses ne correspondaient pas au texte de la Bible de Yéhoshoua ha Mashiah, notamment en Exode 3, Psaume 1 et Genèse 4.
 - **Favoris, reprise de lecture et historique** : ils sont de nouveau conservés quand tu recharges la page ou reviens plus tard, même sans compte. L'accueil propose bien le dernier chapitre lu, et ajouter un favori n'efface plus les précédents.
 - **Synchronisation** : un signet, un surlignage ou une note supprimés sur un appareil ne réapparaissent plus depuis un autre.
 
