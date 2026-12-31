@@ -17,9 +17,9 @@ import { ConfirmDialog } from '@/src/presentation/components/molecules/m-confirm
 /** Exemples de « À essayer » : une référence, puis des mots. */
 const TRY = ['Jean 3:16', 'berger', 'lumière', 'pardon'];
 
-const LABEL = 'font-sans text-[15px] font-semibold text-foreground';
+const LABEL = 'font-sans text-[13px] font-semibold text-foreground';
 const CHIP =
-  'inline-flex h-11 items-center rounded-full bg-foreground/[0.08] px-4 font-sans text-[15px] text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
+  'inline-flex h-10 items-center rounded-full bg-foreground/[0.08] px-3.5 font-sans text-[14px] text-foreground transition-colors hover:bg-primary/10 hover:text-primary';
 const ROW = 'flex w-full items-center gap-3 rounded-2xl px-3 text-left transition-colors';
 
 const plural = (n: number) => `${n} verset${n > 1 ? 's' : ''}`;
@@ -199,8 +199,8 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
       return (
         <button {...common} type="button" className={cn(ROW, 'items-start py-3', active && 'bg-foreground/[0.08]')}>
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-[14px] font-semibold text-primary">{item.picked.reference}</span>
-            <span className="mt-1 block font-reader text-[17px] leading-[1.6] text-foreground">{item.picked.text}</span>
+            <span className="block font-sans text-[13px] font-semibold text-primary">{item.picked.reference}</span>
+            <span className="mt-1 block font-reader text-[15px] leading-[1.55] text-foreground">{item.picked.text}</span>
           </span>
           {pickMark(on)}
           {on && <span className="sr-only">(déjà dans l'étude)</span>}
@@ -212,8 +212,8 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
       return (
         <button {...common} type="button" className={cn(ROW, 'items-start gap-3 py-3', active && 'bg-foreground/[0.08]')}>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-sans text-[14px] font-semibold text-primary">{item.reference}</span>
-          <span className="font-reader text-[17px] leading-[1.6] text-foreground">
+          <span className="font-sans text-[13px] font-semibold text-primary">{item.reference}</span>
+          <span className="font-reader text-[15px] leading-[1.55] text-foreground">
             {markMatches(item.hit.text, terms).map((p, i) =>
               p.match ? (
                 <mark key={i} className="rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]">
@@ -237,7 +237,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           aria-hidden
           className={cn('h-5 w-5 shrink-0', item.kind === 'ref' ? 'text-primary' : 'text-muted-foreground')}
         />
-        <span className="min-w-0 flex-1 truncate font-sans text-[15px] font-medium">
+        <span className="min-w-0 flex-1 truncate font-sans text-[14px] font-medium">
           {item.kind === 'ref' && !onPick ? `Aller à ${item.label}` : item.label}
         </span>
         {item.kind === 'ref' && active && <span className="hidden font-sans text-xs text-muted-foreground md:inline">↵</span>}
@@ -250,7 +250,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {header}
-      <div className="flex h-14 shrink-0 items-center gap-3 rounded-full bg-foreground/[0.06] px-5 ring-2 ring-transparent transition-shadow focus-within:ring-primary/80">
+      <div className="flex h-12 shrink-0 items-center gap-3 rounded-full bg-foreground/[0.06] px-5 ring-2 ring-transparent transition-shadow focus-within:ring-primary/80">
         <Icon icon="hugeicons:search-01" aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
@@ -278,7 +278,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           autoCorrect="off"
           spellCheck={false}
           placeholder="Marc 2:5, paralytique…"
-          className="min-w-0 flex-1 bg-transparent font-sans text-[17px] text-foreground outline-none placeholder:text-muted-foreground/70"
+          className="min-w-0 flex-1 bg-transparent font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground/70"
         />
         {hasInput && (
           <button

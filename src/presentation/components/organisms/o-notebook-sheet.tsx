@@ -221,7 +221,7 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
                 >
                   <span className="flex items-center gap-2">
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-                    <span className="min-w-0 flex-1 truncate font-sans text-[16px] font-semibold text-foreground">{s.name}</span>
+                    <span className="min-w-0 flex-1 truncate font-sans text-[15px] font-semibold text-foreground">{s.name}</span>
                     <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-4 w-4 text-muted-foreground" />
                   </span>
                   {refs.length > 0 && (
@@ -258,7 +258,7 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
           onChange={(e) => setName(e.target.value)}
           placeholder="Nouvelle étude…"
           maxLength={60}
-          className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[15px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
         />
         <button type="submit" disabled={!name.trim()} className={cn(DOCK_PILL, 'bg-primary/10 font-semibold text-primary hover:bg-primary/20 disabled:opacity-40')}>
           Créer
@@ -443,7 +443,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
               <li key={v.id} className="flex items-center gap-1 py-2">
                 <div className="min-w-0 flex-1">
                   <p className="font-sans text-[14px] font-semibold text-primary">{v.reference}</p>
-                  <p className="truncate font-reader text-[15px] text-muted-foreground">{v.text}</p>
+                  <p className="truncate font-reader text-[14px] text-muted-foreground">{v.text}</p>
                 </div>
                 <button type="button" className={iconBtn} disabled={i === 0} aria-label={`Monter ${v.reference}`} onClick={() => moveVerse(study.id, i, i - 1)}>
                   <Icon icon="hugeicons:arrow-up-01" aria-hidden className="h-5 w-5" />
@@ -525,13 +525,13 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
             const color = highlights[v.id];
             const vNotes = notesByVerse.map.get(v.id) ?? [];
             return (
-              <li key={v.id} className="flex flex-col gap-1.5 py-4">
+              <li key={v.id} className="flex flex-col gap-1 py-3">
                 {v.bookId && v.chapter != null ? (
                   <RefLink label={v.reference} onClick={() => onOpenPassage(v.bookId!, v.chapter!, v.verse)} />
                 ) : (
                   <span className="font-sans text-[13px] font-semibold">{v.reference}</span>
                 )}
-                <p className="font-reader text-[17px] leading-[1.7] text-foreground">
+                <p className="font-reader text-[15px] leading-[1.6] text-foreground">
                   {color ? (
                     <span
                       className="rounded-[3px] px-0.5 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
@@ -549,7 +549,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
                     type="button"
                     onClick={() => onEditNote(n.id)}
                     aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}
-                    className="flex gap-2 text-left font-sans text-[14px] leading-snug text-foreground/85 transition-colors hover:text-primary"
+                    className="flex gap-2 text-left font-sans text-[13px] leading-snug text-foreground/85 transition-colors hover:text-primary"
                   >
                     <Icon icon="hugeicons:pencil-edit-01" aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span className="whitespace-pre-line">
@@ -562,7 +562,7 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
                   <button
                     type="button"
                     onClick={() => onAddNote(v)}
-                    className="flex w-fit items-center gap-2 font-sans text-[14px] text-muted-foreground transition-colors hover:text-primary"
+                    className="flex w-fit items-center gap-2 font-sans text-[13px] text-muted-foreground transition-colors hover:text-primary"
                   >
                     <Icon icon="hugeicons:pencil-edit-01" aria-hidden className="h-4 w-4" />
                     Ajouter une note
@@ -646,7 +646,7 @@ function HighlightsTab({ version, onOpenPassage }: { version: string; onOpenPass
           {g.list.map((it) => (
             <div key={it.key} className="flex flex-col gap-0.5">
               <RefLink label={`${g.title}:${it.verse}`} onClick={() => onOpenPassage(it.bookId, it.chapter, it.verse)} />
-              <p className="font-serif text-[16px] leading-[1.7] text-foreground">
+              <p className="font-serif text-[15px] leading-[1.6] text-foreground">
                 <span
                   className="rounded-[3px] px-0.5 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
                   style={{ backgroundColor: `color-mix(in srgb, ${it.color} 32%, transparent)` }}
@@ -682,7 +682,7 @@ function NotesTab({
         return (
           <li key={n.id} className="rounded-[16px] bg-foreground/[0.06] px-4 py-3">
             <button type="button" onClick={() => onEditNote(n.id)} className="w-full text-left" aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}>
-              <p className="line-clamp-4 whitespace-pre-line font-sans text-[15px] leading-snug text-foreground">{n.text || 'Note vide'}</p>
+              <p className="line-clamp-4 whitespace-pre-line font-sans text-[14px] leading-snug text-foreground">{n.text || 'Note vide'}</p>
             </button>
             {anchor && (
               <div className="mt-2">

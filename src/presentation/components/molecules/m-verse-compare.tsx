@@ -72,7 +72,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                     {v.label}
                   </p>
                   {texts[i] ? (
-                    <p className="font-serif text-[16px] leading-relaxed text-foreground">
+                    <p className="font-serif text-[15px] leading-relaxed text-foreground">
                       {tokens[i].map((t, k) =>
                         t.differs ? (
                           <span key={k} className="underline decoration-primary decoration-2 underline-offset-[5px]">

@@ -677,6 +677,11 @@ export function TReader({
       .filter((v): v is VerseRef => v !== null);
     const verses = selected.length > 0 ? selected : [anchorVerse];
     const notes = annotations.notesForVerses(verses.map((v) => v.verseId));
+    // Aucune note encore : on écrit tout de suite, sans écran intermédiaire.
+    if (notes.length === 0) {
+      setNoteEditor({ anchorVerse, initialVerses: verses, initialNoteId: null });
+      return;
+    }
     setNoteViewer({
       anchorVerse,
       notes,
