@@ -23,7 +23,7 @@ Cette spec donne le cadre et l'ordre. Chaque modification a sa propre spec.
 | M9 | [Réglages : un seul panneau au lieu de deux](51-mobile-reglages.md) | 🔴 Haute | M |
 | M10 | [Accueil : lire tout de suite, ou reprendre](52-mobile-accueil.md) | 🔴 Haute | M |
 | M11 | [Bouton « i » : le livre, les personnages et les scènes](53-mobile-infos-chapitre.md) | 🟠 Moyenne | M (technique) + éditorial |
-| M12 | [Question à repérer : lire en cherchant](54-mobile-question-a-reperer.md) | 🟢 Basse | M + éditorial |
+| M12 | [Questions : lire en cherchant](54-mobile-question-a-reperer.md) | 🟠 Moyenne | M + éditorial |
 | M13 | [Mots d’origine : le grec et l’hébreu sous le texte](55-mobile-mots-origine.md) | 🟠 Moyenne | L |
 | Données | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M |
 
@@ -35,7 +35,7 @@ Cette spec donne le cadre et l'ordre. Chaque modification a sa propre spec.
 | 2. Marquer et retrouver | [M5](47-mobile-panneau-verset.md) panneau du verset, [M6](48-mobile-carnet.md) carnet, [M10](52-mobile-accueil.md) accueil au retour, reprise des données | Un seul endroit pour tout ce qu’il garde |
 | 3. Chercher | [M4](46-mobile-recherche-par-mot.md) recherche par mot | Il trouve un verset sans connaître sa référence |
 | 4. Étudier et prêcher | [M7](49-mobile-etude.md) étude, [M8](50-mobile-presenter.md) présenter | Il prépare puis présente un message |
-| 5. Découvrir | [M11](53-mobile-infos-chapitre.md) infos du livre et du chapitre, [M12](54-mobile-question-a-reperer.md) question à repérer | Il voit qui parle, où, et lit avec une question en tête |
+| 5. Découvrir | [M11](53-mobile-infos-chapitre.md) infos du livre et du chapitre, pages de lieux, [M12](54-mobile-question-a-reperer.md) questions en lisant | Il voit qui parle, où, et lit avec une question en tête |
 | 6. Choisir un passage | Sélecteur de livre, de chapitre et de verset au téléphone (spec à écrire après validation du prototype) | Il va droit au verset, sans petite fenêtre |
 | 7. Mots d’origine | [M13](55-mobile-mots-origine.md) le grec et l’hébreu sous le texte | Il voit quel mot d’origine correspond à chaque mot |
 

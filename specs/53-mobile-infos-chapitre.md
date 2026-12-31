@@ -14,8 +14,8 @@ Le lecteur sait qui parle et où se passe la scène, sans quitter le texte.
 
 ## 3. Périmètre
 
-- **Inclus** : le comportement décrit ci-dessous, sur mobile.
-- **Exclu** (pour cette itération) : un résumé du chapitre.
+- **Inclus** : le comportement décrit ci-dessous, sur mobile, et la page d’un lieu (§ 4.2).
+- **Exclu** (pour cette itération) : un résumé du chapitre ; une carte que l’on déplace ou agrandit ; des photos ; une page par personnage.
 
 ## 4. Comportement et écrans
 
@@ -47,20 +47,23 @@ ONGLET PERSONNAGES ET SCÈNES
 | (Jésus) (Les scribes) (La foule)   |
 | (Les pharisiens) (Des gens)        |
 |                                    |
-| Où                                 |
+| Lieux à découvrir                  |
 | +--------------+  +--------------+ |
-| | Capernaüm    |  | Bord de mer  | |
+| | Capernaüm    |  | Mer de       | |
+| |              |  | Galilée      | |
 | | verset 1     |  | verset 13    | |
 | +--------------+  +--------------+ |
-| | Chez Lévi    |  | Champs de blé| |
-| | verset 15    |  | verset 23    | |
-| +--------------+  +--------------+ |
+|                                    |
+| Autres scènes                      |
+| 15   Chez Lévi, à table            |
+| 23   Des champs de blé             |
 +------------------------------------+
 ```
 
 - Le panneau s’ouvre sur « Livre », puis sur le dernier onglet choisi.
 - Le plan reste une simple liste : numéro de verset et titre. Toucher une ligne y mène.
-- « Qui parle » n’affiche que des noms, en boutons. « Où » affiche deux cartes par ligne : un dessin, le lieu, le verset. Toucher une carte mène au verset.
+- « Qui parle » n’affiche que des noms, en boutons. « Lieux à découvrir » affiche deux cartes par ligne : un dessin, le lieu, le verset. Toucher une carte ouvre la page du lieu (§ 4.2).
+- « Autres scènes » est une simple liste, pour les endroits sans page (une maison, des champs). Toucher une ligne mène au verset.
 - Texte de 16 px environ, cibles de 44 px au moins.
 
 Toucher un nom ferme le panneau et colore ses paroles dans le texte. Le reste passe en gris.
@@ -97,18 +100,70 @@ Toucher un nom ferme le panneau et colore ses paroles dans le texte. Le reste pa
 
 **Données par chapitre :** le plan, les lieux (nom, dessin, verset) et les paroles (nom, type, verset, début et fin). Les positions dépendent de la traduction : à saisir pour chaque version. Sans elles, colorer le verset entier.
 
+### 4.2 La page d’un lieu
+
+```text
++------------------------------------+
+| < Marc 2                          X|
+| Capernaüm                          |
+| Village de pêcheurs, sur la rive   |
+| nord de la mer de Galilée          |
+| +--------------------------------+ |
+| |          o Capernaüm           | |
+| |  Magdala o (  mer de  )        | |
+| | Tibériade o( Galilée  )        | |
+| | o Nazareth                     | |
+| +--------------------------------+ |
+| Emplacement largement accepté      |
+| Lire le passage, Marc 2:1          |
+|                                    |
+| Dans la Bible                      |
+| Nommé dans 16 versets              |
+| Jésus s'y installe   Matthieu 4:13 |
+| Il y enseigne           Marc 1:21  |
+|                                    |
+| Ce qu'on en sait                   |
+| Son nom veut dire...               |
+|                                    |
+| Pour aller plus loin               |
+| Capharnaüm                      [>]|
+| Wikipédia, en français             |
++------------------------------------+
+```
+
+- La page remplace le panneau. La flèche, avec le nom du chapitre, revient à l’onglet « Personnages et scènes ». La croix rend la lecture.
+- **La fiabilité est toujours écrite** : emplacement connu, largement accepté, discuté ou inconnu. Un lieu inconnu, comme Éden, n’a pas de carte.
+- **Dans la Bible** : trois à six moments importants, chacun avec sa référence, qui ouvre le passage. Pas la liste de tous les versets.
+- **Ce qu’on en sait** : deux ou trois faits courts. Ce qui est établi, ce qui vient d’une tradition et ce qu’on ignore sont dits séparément.
+- **Pour aller plus loin** : deux ou trois liens, le français d’abord. Chacun dit le site et la langue, et s’ouvre dans un nouvel onglet (`rel="noopener"`).
+- Un lieu nommé qui n’a pas encore de page reste dans « Autres scènes ».
+
+**Données d’un lieu** (`src/shared/constants/places.ts`, un seul fichier pour tous les chapitres) : identifiant, nom, autres noms, phrase courte, fiabilité, position, moments, faits, liens. Un chapitre désigne le lieu par son identifiant : la page de Capernaüm n’est écrite qu’une fois.
+
+**Carte** : un SVG préparé à l’avance, sans service de carte ni appel au réseau. Positions et tracés viennent de [Bible Geocoding Data](https://github.com/openbibleinfo/Bible-Geocoding-Data) (OpenBible, CC BY 4.0) et, pour l’eau, d’OpenStreetMap (ODbL). Créditer les deux sous la carte et sur la page `credits`.
+
+**Pour commencer** : Capernaüm, la mer de Galilée, le Jourdain et Éden, déjà rédigés dans le prototype et à relire.
+
 ## 5. Fichiers à modifier
 
 - `src/presentation/components/molecules/m-book-info-panel.tsx`
 - `src/presentation/components/organisms/o-reader-content.tsx`
 - `src/domain/entities/book-info.entity.ts`
 - `src/presentation/hooks/use-book-info.ts`
+- `src/shared/constants/places.ts` (nouveau)
+- `src/presentation/components/molecules/m-place-page.tsx` (nouveau)
+- `app/[locale]/(info)/credits/page.tsx` (crédits de la carte)
 
 ## 6. Critères d'acceptation
 
 - [ ] En Marc 2, toucher « Jésus » colore ses paroles ; seule la flèche du bas est orange au premier passage
 - [ ] « La foule » en Marc 2 n’affiche ni flèches ni numéro
 - [ ] En Marc 2:16, le passage s’allume avec les scribes comme avec les pharisiens
+- [ ] En Marc 2, toucher « Capernaüm » ouvre sa page ; la flèche revient au même onglet
+- [ ] Toucher « Chez Lévi » mène au verset 15
+- [ ] La page d’Éden dit « Emplacement inconnu » et n’a pas de carte
+- [ ] Toucher « Marc 1:21 » dans une page de lieu ouvre ce verset
+- [ ] La page d’un lieu s’affiche hors connexion, liens compris (seule leur ouverture demande le réseau)
 
 ## 7. Questions ouvertes
 
