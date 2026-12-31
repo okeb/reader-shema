@@ -11,12 +11,9 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [0.19.2] : 2026-12-31
 
-### Ajouté
-
-- **Messages de confirmation** : après une action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), un petit message apparaît en haut de l'écran puis disparaît.
-
 ### Modifié
 
+- **Confirmations** : la coche sur les boutons laisse place à un petit message en haut de l'écran après chaque action (copie, note ajoutée ou enregistrée, verset ajouté à une étude, surlignage, étude créée ou copiée), qui disparaît ensuite.
 - **Fin de chapitre** : deux tuiles côte à côte remplacent la grande carte orange : « Précédent » à gauche, « Suivant » à droite avec l'intertitre du chapitre.
 - **Copier** : un seul geste copie le texte du verset et son lien ; le menu de partage est retiré.
 
