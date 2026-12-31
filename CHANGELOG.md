@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Études** : une étude s'ouvre maintenant pour être relue au calme, chaque verset en entier avec sa note. « + Verset » cherche un passage ou un mot et l'ajoute ; « Copier toute l'étude » copie les versets et les notes. « Modifier » permet de renommer, de changer l'ordre et de retirer un verset, avec « Annuler » si tu te trompes.
+
 ## [0.15.0] : 2026-12-31
 
 ### Ajouté

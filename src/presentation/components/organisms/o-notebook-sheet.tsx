@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import type { Study } from '@/src/domain/entities/study.entity';
+import type { Study, StudyVerse } from '@/src/domain/entities/study.entity';
 import type { Note } from '@/src/domain/entities';
 import { BIBLE_BOOKS, getBookById } from '@/src/shared/constants/bible-books';
 import { getVersion } from '@/src/shared/constants/bible-versions';
@@ -14,6 +14,8 @@ import { useVersesText } from '@/src/presentation/hooks/use-verses-text';
 import { DOCK_PILL, DOCK_PILL_ACTIVE, DOCK_PILL_IDLE, DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { BottomSheet } from '@/src/presentation/components/molecules/m-bottom-sheet';
 import { useAccountAvailability } from '@/src/presentation/components/organisms/o-account-provider';
+import { PassageSearch } from '@/src/presentation/components/organisms/o-passage-search';
+import { copyText } from '@/src/presentation/lib/clipboard';
 
 export type NotebookTab = 'etudes' | 'surlignes' | 'notes';
 
@@ -31,8 +33,12 @@ interface NotebookSheetProps {
   version: string;
   /** Ouvre le passage dans la lecture (le carnet se ferme). */
   onOpenPassage: (bookId: string, chapter: number, verse?: number) => void;
-  /** Modifie une note (l'éditeur s'ouvre, puis le carnet revient sur les notes). */
-  onEditNote: (noteId: string) => void;
+  /** Modifie une note ; l'éditeur s'ouvre, puis le carnet revient sur `returnTo`. */
+  onEditNote: (noteId: string, returnTo: NotebookTarget) => void;
+  /** Nouvelle note sur un verset d'une étude ; le carnet revient ensuite sur l'étude. */
+  onAddNote: (verse: StudyVerse, returnTo: NotebookTarget) => void;
+  /** Présente l'étude en plein écran (spec 50). */
+  onPresent?: (studyId: string) => void;
   /** Ouvre l'historique de lecture. */
   onOpenHistory: () => void;
 }
@@ -73,16 +79,32 @@ function Empty({ children }: { children: ReactNode }) {
  *  - **Notes** : la note d'abord, puis la référence et deux lignes du passage.
  * En bas : l'historique, et « Retrouver sur tous vos appareils » sans compte connecté.
  */
-export function NotebookSheet({ target, onClose, onExited, version, onOpenPassage, onEditNote, onOpenHistory }: NotebookSheetProps) {
+export function NotebookSheet({
+  target,
+  onClose,
+  onExited,
+  version,
+  onOpenPassage,
+  onEditNote,
+  onAddNote,
+  onPresent,
+  onOpenHistory,
+}: NotebookSheetProps) {
   const open = target != null;
   const [tab, setTab] = useState<NotebookTab>('etudes');
-  const [studyId, setStudyId] = useState<string | null>(null);
+  const [studyId, setStudyIdRaw] = useState<string | null>(null);
+  const [studyMode, setStudyMode] = useState<StudyMode>('read');
+  const setStudyId = (id: string | null) => {
+    setStudyIdRaw(id);
+    setStudyMode('read');
+  };
 
   // Chaque ouverture repart de la cible demandée.
   useEffect(() => {
     if (!target) return;
     setTab(target.tab);
-    setStudyId(target.studyId ?? null);
+    setStudyIdRaw(target.studyId ?? null);
+    setStudyMode('read');
   }, [target]);
 
   const studies = useStudies((s) => s.studies);
@@ -104,11 +126,22 @@ export function NotebookSheet({ target, onClose, onExited, version, onOpenPassag
       open={open}
       onClose={onClose}
       onExited={onExited}
-      title={study ? study.name : 'Mon carnet'}
+      title={!study ? 'Mon carnet' : studyMode === 'edit' ? "Modifier l'étude" : studyMode === 'add' ? 'Ajouter un verset' : study.name}
       className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
       {study ? (
-        <StudyDetail study={study} notes={notes} onBack={() => setStudyId(null)} onOpenPassage={onOpenPassage} />
+        <StudyDetail
+          study={study}
+          notes={notes}
+          mode={studyMode}
+          setMode={setStudyMode}
+          version={version}
+          onBack={() => setStudyId(null)}
+          onOpenPassage={onOpenPassage}
+          onEditNote={(id) => onEditNote(id, { tab: 'etudes', studyId: study.id })}
+          onAddNote={(v) => onAddNote(v, { tab: 'etudes', studyId: study.id })}
+          onPresent={onPresent && (() => onPresent(study.id))}
+        />
       ) : (
         <>
           <div role="tablist" aria-label="Mon carnet" className="mb-4 flex gap-2">
@@ -130,7 +163,7 @@ export function NotebookSheet({ target, onClose, onExited, version, onOpenPassag
           <div role="tabpanel" id={`carnet-panel-${tab}`} aria-labelledby={`carnet-tab-${tab}`}>
             {tab === 'etudes' && <StudiesTab studies={studies} notes={notes} onOpen={(id) => setStudyId(id)} />}
             {tab === 'surlignes' && <HighlightsTab version={version} onOpenPassage={onOpenPassage} />}
-            {tab === 'notes' && <NotesTab notes={notes} onEditNote={onEditNote} onOpenPassage={onOpenPassage} />}
+            {tab === 'notes' && <NotesTab notes={notes} onEditNote={(id) => onEditNote(id, { tab: 'notes' })} onOpenPassage={onOpenPassage} />}
           </div>
           <div className="mt-5 flex flex-col gap-1 border-t border-white/[8%] pt-3">
             <button
@@ -235,136 +268,340 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
   );
 }
 
-function StudyDetail({
-  study,
-  notes,
-  onBack,
-  onOpenPassage,
-}: {
+/** Passage d'une note : « Marc 2:5 », « Marc 2:3-5 », ou « Marc 2:3 et 2 autres versets ». */
+function noteReference(n: Note): string {
+  const anchor = n.verses[0];
+  if (!anchor) return '';
+  const last = n.verses[n.verses.length - 1];
+  const follows = n.verses.every((v, i) => v.bookId === anchor.bookId && v.chapter === anchor.chapter && v.verse === anchor.verse + i);
+  if (n.verses.length === 1) return anchor.reference;
+  return follows ? `${anchor.reference}-${last.verse}` : `${anchor.reference} et ${plural(n.verses.length - 1, 'autre verset')}`;
+}
+
+export type StudyMode = 'read' | 'edit' | 'add';
+
+interface StudyDetailProps {
   study: Study;
   notes: Note[];
+  mode: StudyMode;
+  setMode: (m: StudyMode) => void;
+  version: string;
   onBack: () => void;
   onOpenPassage: (bookId: string, chapter: number, verse?: number) => void;
-}) {
-  const { moveVerse, removeVerses, renameStudy, removeStudy } = useStudies.getState();
-  const [renaming, setRenaming] = useState(false);
+  onEditNote: (noteId: string) => void;
+  onAddNote: (verse: StudyVerse) => void;
+  onPresent?: () => void;
+}
+
+/**
+ * Une étude (spec 49). En lecture : les versets dans l'ordre choisi, en entier, leur surlignage sur
+ * les lignes, chaque note sous son verset (une note sur plusieurs versets une seule fois, avec son
+ * passage) ; « + Verset » et « Présenter » restent en bas. « Modifier » donne le nom, l'ordre, le
+ * retrait (avec « Annuler » six secondes) et la suppression.
+ */
+function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassage, onEditNote, onAddNote, onPresent }: StudyDetailProps) {
+  const { moveVerse, removeVerses, insertVerse, renameStudy, removeStudy, addVerses } = useStudies.getState();
+  const highlights = useAnnotations((s) => s.highlights);
   const [name, setName] = useState(study.name);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [removed, setRemoved] = useState<{ verse: StudyVerse; index: number } | null>(null);
+  const [copied, setCopied] = useState(false);
   const studyNotes = notesOfStudy(study, notes);
-  const iconBtn =
-    'grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-30';
 
-  return (
-    <div className="flex flex-col gap-3">
+  useEffect(() => {
+    setName(study.name);
+    setConfirmDelete(false);
+  }, [study.name, mode]);
+
+  // « Annuler » reste six secondes.
+  useEffect(() => {
+    if (!removed) return;
+    const t = window.setTimeout(() => setRemoved(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [removed]);
+
+  // Chaque note se place sous le premier de ses versets dans l'ordre de l'étude.
+  const notesByVerse = useMemo(() => {
+    const map = new Map<string, Note[]>();
+    const covered = new Set<string>();
+    for (const n of studyNotes) {
+      const ids = new Set(n.verses.map((r) => r.verseId));
+      const first = study.verses.find((v) => ids.has(v.id));
+      if (!first) continue;
+      map.set(first.id, [...(map.get(first.id) ?? []), n]);
+      for (const id of ids) covered.add(id);
+    }
+    return { map, covered };
+  }, [studyNotes, study.verses]);
+
+  const saveName = () => {
+    if (name.trim() && name.trim() !== study.name) renameStudy(study.id, name);
+  };
+
+  const copyAll = async () => {
+    const lines: string[] = [study.name, ''];
+    for (const v of study.verses) {
+      lines.push(v.reference, v.text);
+      for (const n of notesByVerse.map.get(v.id) ?? []) lines.push(`— ${n.text}${n.verses.length > 1 ? ` (${noteReference(n)})` : ''}`);
+      lines.push('');
+    }
+    if (await copyText(lines.join('\n').trim())) {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const undoBar = removed && (
+    <div role="status" className="sticky bottom-[76px] z-10 mt-3 flex items-center gap-3 rounded-full bg-foreground/[0.14] py-1.5 pl-4 pr-1.5 font-sans text-[14px] text-foreground backdrop-blur">
+      <span className="min-w-0 flex-1 truncate">{removed.verse.reference} retiré de l'étude</span>
       <button
         type="button"
-        onClick={onBack}
+        onClick={() => {
+          insertVerse(study.id, removed.verse, removed.index);
+          setRemoved(null);
+        }}
+        className="h-9 rounded-full px-3 font-semibold text-primary transition-colors hover:bg-primary/10"
+      >
+        Annuler
+      </button>
+    </div>
+  );
+
+  const backRow = (label: string, onClick: () => void, right?: ReactNode) => (
+    <div className="flex items-center justify-between">
+      <button
+        type="button"
+        onClick={onClick}
         className="-ml-2 flex h-9 w-fit items-center gap-1 rounded-full px-2 font-sans text-[13px] font-medium text-primary transition-colors hover:bg-primary/10"
       >
         <Icon icon="hugeicons:arrow-left-01" aria-hidden className="h-4 w-4" />
-        Études
+        {label}
       </button>
+      {right}
+    </div>
+  );
+
+  // --- Ajouter un verset : la recherche, puis retour à l'étude ---
+  if (mode === 'add') {
+    return (
+      <div className="flex flex-col gap-3">
+        {backRow(study.name, () => setMode('read'))}
+        <PassageSearch
+          onPick={(p) => {
+            addVerses(study.id, [
+              {
+                id: `${version}:${p.bookId}:${p.chapter}:${p.verse}`,
+                version,
+                reference: p.reference,
+                text: p.text,
+                bookId: p.bookId,
+                chapter: p.chapter,
+                verse: p.verse,
+              },
+            ]);
+            setMode('read');
+          }}
+          pickedIds={new Set(study.verses.map((v) => v.id))}
+        />
+      </div>
+    );
+  }
+
+  // --- Modifier ---
+  if (mode === 'edit') {
+    const iconBtn =
+      'grid h-10 w-10 shrink-0 place-items-center rounded-full text-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-30';
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <label htmlFor="carnet-study-name" className="sr-only">
+            Nom de l'étude
+          </label>
+          <input
+            id="carnet-study-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={saveName}
+            onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
+            maxLength={60}
+            className="h-12 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              saveName();
+              setMode('read');
+            }}
+            className={cn(DOCK_PILL, DOCK_PILL_ACTIVE, 'px-5')}
+          >
+            OK
+          </button>
+        </div>
+        {study.verses.length > 0 && (
+          <ol className="flex flex-col divide-y divide-white/[8%]">
+            {study.verses.map((v, i) => (
+              <li key={v.id} className="flex items-center gap-1 py-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-sans text-[14px] font-semibold text-primary">{v.reference}</p>
+                  <p className="truncate font-reader text-[15px] text-muted-foreground">{v.text}</p>
+                </div>
+                <button type="button" className={iconBtn} disabled={i === 0} aria-label={`Monter ${v.reference}`} onClick={() => moveVerse(study.id, i, i - 1)}>
+                  <Icon icon="hugeicons:arrow-up-01" aria-hidden className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  className={iconBtn}
+                  disabled={i === study.verses.length - 1}
+                  aria-label={`Descendre ${v.reference}`}
+                  onClick={() => moveVerse(study.id, i, i + 1)}
+                >
+                  <Icon icon="hugeicons:arrow-down-01" aria-hidden className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  className={iconBtn}
+                  aria-label={`Retirer ${v.reference} de l'étude`}
+                  onClick={() => {
+                    removeVerses(study.id, [v.id]);
+                    setRemoved({ verse: v, index: i });
+                  }}
+                >
+                  <Icon icon="hugeicons:cancel-01" aria-hidden className="h-5 w-5" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <div className="mt-1 border-t border-white/[8%] pt-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirmDelete) return setConfirmDelete(true);
+              removeStudy(study.id);
+              onBack();
+            }}
+            className={cn(
+              DOCK_PILL,
+              'w-full',
+              confirmDelete ? 'bg-destructive/15 font-semibold text-destructive' : 'bg-foreground/[0.08] text-foreground hover:bg-destructive/10 hover:text-destructive',
+            )}
+          >
+            {confirmDelete ? 'Toucher encore pour supprimer' : 'Supprimer cette étude'}
+          </button>
+          {confirmDelete && (
+            <p role="status" className="mt-2 font-sans text-[12px] text-muted-foreground">
+              Les versets restent dans la Bible, et les notes dans l'onglet Notes ; seule cette étude disparaît.
+            </p>
+          )}
+        </div>
+        {undoBar}
+      </div>
+    );
+  }
+
+  // --- Lire ---
+  return (
+    <div className="flex flex-col gap-3">
+      {backRow(
+        'Études',
+        onBack,
+        <button
+          type="button"
+          onClick={() => setMode('edit')}
+          className="h-9 rounded-full px-3 font-sans text-[14px] font-semibold text-primary transition-colors hover:bg-primary/10"
+        >
+          Modifier
+        </button>,
+      )}
       <p className="font-sans text-[13px] text-muted-foreground">
         {plural(study.verses.length, 'verset')}
         {studyNotes.length > 0 && `, ${plural(studyNotes.length, 'note')}`}
       </p>
       {study.verses.length === 0 ? (
-        <Empty>Cette étude est vide. Touche un verset, puis « Étude », et coche « {study.name} ».</Empty>
+        <Empty>Cette étude est vide. Touche « + Verset » pour en chercher un, ou touche un verset dans la lecture, puis « Étude ».</Empty>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {study.verses.map((v, i) => {
-            const vNotes = notes.filter((n) => n.verses.some((r) => r.verseId === v.id));
+        <ol className="flex flex-col divide-y divide-white/[8%]">
+          {study.verses.map((v) => {
+            const color = highlights[v.id];
+            const vNotes = notesByVerse.map.get(v.id) ?? [];
             return (
-              <li key={v.id} className="flex gap-2 rounded-[16px] bg-foreground/[0.06] py-2.5 pl-4 pr-1.5">
-                <div className="min-w-0 flex-1">
-                  {v.bookId && v.chapter != null ? (
-                    <RefLink label={v.reference} onClick={() => onOpenPassage(v.bookId!, v.chapter!, v.verse)} />
+              <li key={v.id} className="flex flex-col gap-1.5 py-4">
+                {v.bookId && v.chapter != null ? (
+                  <RefLink label={v.reference} onClick={() => onOpenPassage(v.bookId!, v.chapter!, v.verse)} />
+                ) : (
+                  <span className="font-sans text-[13px] font-semibold">{v.reference}</span>
+                )}
+                <p className="font-reader text-[17px] leading-[1.7] text-foreground">
+                  {color ? (
+                    <span
+                      className="rounded-[3px] px-0.5 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+                      style={{ backgroundColor: `color-mix(in srgb, ${color} 32%, transparent)` }}
+                    >
+                      {v.text}
+                    </span>
                   ) : (
-                    <span className="font-sans text-[13px] font-semibold">{v.reference}</span>
+                    v.text
                   )}
-                  <p className="mt-0.5 line-clamp-2 font-serif text-[15px] leading-snug text-foreground/90">{v.text}</p>
-                  {vNotes.map((n) => (
-                    <p key={n.id} className="mt-1.5 flex gap-1.5 font-sans text-[13px] text-muted-foreground">
-                      <Icon icon="hugeicons:note-edit" aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span className="line-clamp-2">{n.text}</span>
-                    </p>
-                  ))}
-                </div>
-                <div className="flex shrink-0 flex-col items-center">
-                  <button type="button" className={iconBtn} disabled={i === 0} aria-label={`Monter ${v.reference}`} onClick={() => moveVerse(study.id, i, i - 1)}>
-                    <Icon icon="hugeicons:arrow-up-01" aria-hidden className="h-4 w-4" />
+                </p>
+                {vNotes.map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => onEditNote(n.id)}
+                    aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}
+                    className="flex gap-2 text-left font-sans text-[14px] leading-snug text-foreground/85 transition-colors hover:text-primary"
+                  >
+                    <Icon icon="hugeicons:pencil-edit-01" aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span className="whitespace-pre-line">
+                      {n.text || 'Note vide'}
+                      {n.verses.length > 1 && <span className="text-muted-foreground"> · {noteReference(n)}</span>}
+                    </span>
                   </button>
+                ))}
+                {vNotes.length === 0 && !notesByVerse.covered.has(v.id) && v.bookId && v.chapter != null && v.verse != null && (
                   <button
                     type="button"
-                    className={iconBtn}
-                    disabled={i === study.verses.length - 1}
-                    aria-label={`Descendre ${v.reference}`}
-                    onClick={() => moveVerse(study.id, i, i + 1)}
+                    onClick={() => onAddNote(v)}
+                    className="flex w-fit items-center gap-2 font-sans text-[14px] text-muted-foreground transition-colors hover:text-primary"
                   >
-                    <Icon icon="hugeicons:arrow-down-01" aria-hidden className="h-4 w-4" />
+                    <Icon icon="hugeicons:pencil-edit-01" aria-hidden className="h-4 w-4" />
+                    Ajouter une note
                   </button>
-                  <button type="button" className={iconBtn} aria-label={`Retirer ${v.reference} de l'étude`} onClick={() => removeVerses(study.id, [v.id])}>
-                    <Icon icon="hugeicons:cancel-01" aria-hidden className="h-4 w-4" />
-                  </button>
-                </div>
+                )}
               </li>
             );
           })}
         </ol>
       )}
-      <div className="mt-2 flex flex-col gap-2 border-t border-white/[8%] pt-3">
-        {renaming ? (
-          <form
-            className="flex items-center gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              renameStudy(study.id, name);
-              setRenaming(false);
-            }}
+      {study.verses.length > 0 && (
+        <button
+          type="button"
+          onClick={copyAll}
+          className="flex h-10 w-fit items-center gap-2 rounded-full px-1 font-sans text-[14px] text-foreground transition-colors hover:text-primary"
+        >
+          <Icon icon={copied ? 'hugeicons:checkmark-circle-02' : 'hugeicons:copy-01'} aria-hidden className={cn('h-[18px] w-[18px]', copied && 'text-green-500')} />
+          {copied ? 'Étude copiée' : "Copier toute l'étude"}
+        </button>
+      )}
+      {/* Fixes en bas de la feuille. */}
+      <div className="sticky -bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] z-10 -mx-5 mt-1 flex gap-2 bg-[#1f1e1c] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-3">
+        <button type="button" onClick={() => setMode('add')} className={cn(DOCK_PILL, DOCK_PILL_IDLE, 'flex items-center gap-1.5 px-5')}>
+          <Icon icon="hugeicons:add-01" aria-hidden className="h-[18px] w-[18px]" />
+          Verset
+        </button>
+        {onPresent && (
+          <button
+            type="button"
+            onClick={onPresent}
+            disabled={study.verses.length === 0}
+            className={cn(DOCK_PILL, 'flex flex-1 items-center justify-center gap-2 bg-primary font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40')}
           >
-            <label htmlFor="carnet-rename" className="sr-only">
-              Nouveau nom de l'étude
-            </label>
-            <input
-              id="carnet-rename"
-              autoFocus
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={60}
-              className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[15px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            />
-            <button type="submit" disabled={!name.trim()} className={cn(DOCK_PILL, DOCK_PILL_ACTIVE, 'disabled:opacity-40')}>
-              Renommer
-            </button>
-          </form>
-        ) : (
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setRenaming(true)} className={cn(DOCK_PILL, DOCK_PILL_IDLE, 'flex-1')}>
-              Renommer
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!confirmDelete) return setConfirmDelete(true);
-                removeStudy(study.id);
-                onBack();
-              }}
-              className={cn(
-                DOCK_PILL,
-                'flex-1',
-                confirmDelete ? 'bg-destructive/15 font-semibold text-destructive' : 'bg-foreground/[0.08] text-foreground hover:bg-destructive/10 hover:text-destructive',
-              )}
-            >
-              {confirmDelete ? 'Confirmer la suppression' : "Supprimer l'étude"}
-            </button>
-          </div>
-        )}
-        {confirmDelete && (
-          <p role="status" className="font-sans text-[12px] text-muted-foreground">
-            Les versets restent dans la Bible et dans tes autres études ; seule cette liste disparaît.
-          </p>
+            <Icon icon="hugeicons:presentation-bar-chart-01" aria-hidden className="h-[18px] w-[18px]" />
+            Présenter
+          </button>
         )}
       </div>
+      {undoBar}
     </div>
   );
 }
@@ -441,17 +678,7 @@ function NotesTab({
     <ul className="flex flex-col gap-2">
       {notes.map((n) => {
         const anchor = n.verses[0];
-        const last = n.verses[n.verses.length - 1];
-        const follows =
-          !!anchor &&
-          n.verses.every((v, i) => v.bookId === anchor.bookId && v.chapter === anchor.chapter && v.verse === anchor.verse + i);
-        const reference = !anchor
-          ? ''
-          : n.verses.length === 1
-            ? anchor.reference
-            : follows
-              ? `${anchor.reference}-${last.verse}`
-              : `${anchor.reference} et ${plural(n.verses.length - 1, 'autre verset')}`;
+        const reference = noteReference(n);
         return (
           <li key={n.id} className="rounded-[16px] bg-foreground/[0.06] px-4 py-3">
             <button type="button" onClick={() => onEditNote(n.id)} className="w-full text-left" aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}>
