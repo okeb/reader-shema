@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.21.0] : 2026-12-31
+
 ### Ajouté
 
 - **Personnages et scènes** : au téléphone, le bouton « i » montre qui parle et où se passe chaque chapitre de Marc. Touche un nom : ses paroles s'allument dans le texte, et deux flèches mènent de l'une à l'autre.
