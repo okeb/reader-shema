@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.3] : 2026-12-31
+
 ### Modifié
 
 - **Choix de la version sur téléphone** : la feuille « Version » prend l'apparence du dock, qui s'efface le temps du choix. Chaque Bible affiche sa couverture à côté de son verset, et les versions sont mieux espacées. Un trait sépare la liste de la comparaison.
