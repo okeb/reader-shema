@@ -1,6 +1,7 @@
 'use client';
 
 import { z } from 'zod';
+import { mergeSnapshots, parseSnapshot } from '@/src/domain/services/study.service';
 
 /**
  * Export / import des données personnelles (100 % local) : favoris, signets (groupes + items) et
@@ -13,7 +14,7 @@ import { z } from 'zod';
  * d'écrire dans le `localStorage`, avec un message explicite. Les stores filtrent eux-mêmes les
  * items invalides à la réhydratation (`isValid` dans `onRehydrateStorage`) — double défense.
  *
- * Scope : les **stores de contenu** (favoris, signets, surlignages, notes) + l'**historique de
+ * Scope : les **stores de contenu** (favoris, signets, études, surlignages, notes) + l'**historique de
  * navigation** (inclus depuis la v2 du format : c'est une donnée de reprise de lecture, pas une
  * préférence jetable). Les réglages de lecture, position, version et flags « déjà vu »
  * (quiz/doodle) restent exclus — état éphémère, pas du contenu.
@@ -27,6 +28,8 @@ const KEYS = {
   highlights: 'bymHighlights',
   notes: 'bymNotes',
   history: 'bym:nav-history',
+  /** Études (spec 56), enregistrées dans l'enveloppe `{ state, version }` du store. */
+  studies: 'bymStudies',
 } as const;
 
 type DataKey = keyof typeof KEYS;
@@ -57,6 +60,7 @@ const dataSchema = z
     highlights: highlightsSchema.optional(),
     notes: notesSchema.optional(),
     history: favoritesSchema.optional(), // même forme : tableau d'objets (validés par le store)
+    studies: z.object({}).passthrough().optional(), // validées par le store à la réhydratation
   })
   .passthrough(); // tolère des clés futures / inconnues dans `data`
 
@@ -188,8 +192,9 @@ function mergeHistory(existing: unknown, incoming: unknown): unknown[] {
 /** Compte total d'éléments d'une sauvegarde (pour le retour utilisateur). */
 export function countBackup(b: Backup): number {
   let n = 0;
-  for (const v of Object.values(b.data)) {
-    if (Array.isArray(v)) n += v.length;
+  for (const [label, v] of Object.entries(b.data)) {
+    if (label === 'studies') n += parseSnapshot((v as { state?: unknown })?.state ?? v).studies.length;
+    else if (Array.isArray(v)) n += v.length;
     else if (v && typeof v === 'object') n += Object.keys(v).length;
   }
   return n;
@@ -206,7 +211,13 @@ export function applyBackup(backup: Backup, mode: ImportMode): void {
     if (incoming == null) continue;
 
     let next: unknown = incoming;
-    if (mode === 'merge') {
+    if (label === 'studies') {
+      // Enveloppe du store : on fusionne les études comme deux appareils (spec 56).
+      const inc = parseSnapshot((incoming as { state?: unknown }).state ?? incoming);
+      const ex = mode === 'merge' ? parseSnapshot((readKey(key) as { state?: unknown } | null)?.state) : null;
+      const prev = (readKey(key) as { state?: { lastOpenedId?: unknown } } | null)?.state?.lastOpenedId;
+      next = { state: { ...(ex ? mergeSnapshots(ex, inc) : inc), lastOpenedId: prev ?? null }, version: 0 };
+    } else if (mode === 'merge') {
       const existing = readKey(key);
       if (Array.isArray(incoming)) {
         // Historique : LWW par entrée (timestamp `at`), pas « l'existant d'office ».

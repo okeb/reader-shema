@@ -58,4 +58,4 @@ Tout ce que le lecteur garde est au même endroit : études, surlignages et note
 
 ## 7. Questions ouvertes
 
-- **Ordinateur :** le carnet et l’accueil s’appliquent-ils aussi au grand écran ?
+- ~~**Ordinateur**~~ : tranché le 2026-12-31, le carnet s'applique aussi au grand écran.
