@@ -29,6 +29,7 @@ import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
 import { useCoarsePointer } from '@/src/presentation/hooks/use-coarse-pointer';
 import { useChapterSwipe } from '@/src/presentation/hooks/use-chapter-swipe';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
@@ -38,6 +39,7 @@ import { useStrongData } from '@/src/presentation/hooks/use-strong-data';
 import { useVerseActions } from '@/src/presentation/hooks/use-verse-actions';
 import { useHoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
 import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
+import { useFindQuestion } from '@/src/presentation/hooks/use-find-question';
 import {
   firstVisibleVerse,
   nextChapterOf,
@@ -55,6 +57,7 @@ import { OParallelReader } from '@/src/presentation/components/organisms/o-paral
 import { ReaderContent } from '@/src/presentation/components/organisms/o-reader-content';
 import { OBibleReaderSkeleton } from '@/src/presentation/components/organisms/o-bible-reader-skeleton';
 import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card';
+import { FindQuestionBar } from '@/src/presentation/components/molecules/m-find-question-bar';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
 import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
 import { OriginWordSheet } from '@/src/presentation/components/organisms/o-origin-word-sheet';
@@ -124,6 +127,7 @@ export function TReader({
   const annotations = useAnnotations();
   const selection = useVerseSelection();
   const coarse = useCoarsePointer();
+  const phone = usePhoneLayout();
   const { cycleTheme } = useThemeCycle();
 
   const [infoOpen, setInfoOpen] = useState(false);
@@ -529,11 +533,28 @@ export function TReader({
     onEscape: () => setHelpOpen(false),
   });
 
+  // --- Questions en lisant (spec 54) ------------------------------------------ @nolint
+
+  // Questions du chapitre courant (mode read, si l'option est active), avec les noms de la version.
+  const quizzes = useMemo(
+    () => (mode === 'read' && prefs.quizEnabled ? getQuizzes(bookId, chapter, primaryId) : []),
+    [mode, prefs.quizEnabled, bookId, chapter, primaryId],
+  );
+  // Sur téléphone, la question se cherche dans le texte ; l'ordinateur garde la carte au choix.
+  const findQuestion = useFindQuestion(phone && !compare ? quizzes[0] : undefined);
+  const hunting = findQuestion?.hunting === true;
+  const tryVerse = findQuestion?.tryVerse;
+
   // --- Sélection -------------------------------------------------------------- @nolint
 
   const handleVerseClick = useCallback(
     (id: string) => {
       if (window.getSelection()?.toString()) return;
+      // Recherche en cours : toucher un verset répond, sans ouvrir son panneau.
+      if (hunting) {
+        tryVerse?.(Number(id.split(':').pop()));
+        return;
+      }
       const willSelect = !selection.isSelected(id);
       selection.toggle(id);
       // Desktop : démarre le minuteur d'apparition du cluster dès la sélection au clic (sans
@@ -542,7 +563,7 @@ export function TReader({
       if (willSelect) hover.startHoverCluster(id);
       else hover.endHoverCluster();
     },
-    [selection, coarse, hover],
+    [selection, coarse, hover, hunting, tryVerse],
   );
 
   // Effacer la sélection (action « ✕ » du cluster). La surbrillance `?v=` (URL) persiste jusqu'à
@@ -621,8 +642,6 @@ export function TReader({
 
   // --- Quiz (Phase 6) --------------------------------------------------------- @nolint
 
-  // Questions du chapitre courant (mode read, si l'option est active).
-  const quizzes = mode === 'read' && prefs.quizEnabled ? getQuizzes(bookId, chapter) : [];
 
   // « Voir le verset » d'une question : bascule la lecture sur le verset cible (`?v=`).
   const onNavigateQuiz = useCallback(
@@ -901,7 +920,7 @@ export function TReader({
   // Balayage horizontal sur le texte → chapitre voisin (spec 45). Tactile, lecture continue seule,
   // jamais pendant une sélection ni en vue parallèle (les panneaux sont hors de <main>).
   useChapterSwipe(mainRef, {
-    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && originWord == null,
+    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && originWord == null && !hunting,
     onNext: goNext,
     onPrev: goPrev,
   });
@@ -974,6 +993,10 @@ export function TReader({
               quizzes={quizzes}
               onNavigateQuiz={onNavigateQuiz}
               onQuizSeen={(id) => useQuizSeen.getState().markSeen(id)}
+              phone={phone}
+              findQuestion={findQuestion}
+              onKeepVerse={(n) => selection.set([`${bookId}:${chapter}:${n}`])}
+              reduceMotion={prefs.reduceMotion}
               primary={primary}
               highlightSet={highlightSet}
               highlightFirst={highlightFirst}
@@ -1059,7 +1082,10 @@ export function TReader({
         )}
       </main>
 
+      {hunting && findQuestion && <FindQuestionBar question={findQuestion} />}
+
       <ReaderDock
+        away={hunting}
         mode={mode}
         coarse={coarse}
         selectionCount={selection.count}

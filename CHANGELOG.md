@@ -9,6 +9,16 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Questions en lisant** : au téléphone, sur dix-neuf chapitres, une question se cherche dans le texte. Touche le verset qui répond : une piste te guide, et l'explication s'ouvre dessous. Rien n'est noté.
+
+### Modifié
+
+- **Questions au choix** : au téléphone, elles viennent après la lecture du chapitre. Une réponse différente n'est plus signalée en rouge.
+- **Questions et versions** : avec la Segond et la Darby, les questions emploient les noms usuels.
+- **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
+
 ## [0.20.0] : 2026-12-31
 
 ### Ajouté
