@@ -60,6 +60,8 @@ import { VerseCard } from '@/src/presentation/components/molecules/m-verse-card'
 import { FindQuestionBar } from '@/src/presentation/components/molecules/m-find-question-bar';
 import { ReaderDock } from '@/src/presentation/components/molecules/m-reader-dock';
 import { TextSettingsSheet } from '@/src/presentation/components/organisms/o-text-settings-sheet';
+import { OriginWordSheet } from '@/src/presentation/components/organisms/o-origin-word-sheet';
+import { useOriginDisplay } from '@/src/presentation/hooks/use-origin-display';
 import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
 import { VerseCompare } from '@/src/presentation/components/molecules/m-verse-compare';
 import { StudyPicker } from '@/src/presentation/components/molecules/m-study-picker';
@@ -175,6 +177,8 @@ export function TReader({
   const appliedVersionRef = useRef(false);
   const resumedRef = useRef(false);
   const strongResumeRef = useRef(false);
+  // Fiche d'un mot d'origine à rouvrir au retour d'une fiche Strong (spec 55), appliquée plus bas.
+  const originRestoreRef = useRef<{ verse: number; index: number; single: boolean } | null>(null);
   const bookmarksOpenedRef = useRef(false);
 
   // --- Navigation ------------------------------------------------------------- @nolint
@@ -475,6 +479,11 @@ export function TReader({
   useEffect(() => {
     if (strongResumeRef.current) return;
     const resume = useStrongResume.getState().consume();
+    if (resume?.origin) {
+      strongResumeRef.current = true;
+      originRestoreRef.current = resume.origin;
+      return;
+    }
     if (!resume || resume.selectedIds.length === 0) {
       strongResumeRef.current = true;
       return;
@@ -809,6 +818,61 @@ export function TReader({
 
   const testamentLang: 'Grec' | 'Hébreu' = book?.section === 'messie' ? 'Grec' : 'Hébreu';
   const firstSelected = verseActions.selectionStudyItems[0];
+  function firstSelectedVerse(): number | null {
+    return mode === 'read' && firstSelected?.verse != null ? firstSelected.verse : null;
+  }
+
+  // --- Mots d'origine sous le texte, au téléphone (spec 55) ------------------- @nolint
+
+  const originAvailable = mode === 'read' && !compare && strongsAvailable;
+  const verseNumbers = useMemo(() => (verses ?? []).map((v) => v.number), [verses]);
+  const origin = useOriginDisplay({ version: primaryId, bookId, chapter, verseNumbers, available: originAvailable });
+  const { restore: restoreOrigin, closeWord: closeOriginWord, word: originWord } = origin;
+  useEffect(() => {
+    const r = originRestoreRef.current;
+    if (!r || !origin.enabled) return;
+    originRestoreRef.current = null;
+    restoreOrigin(r);
+  }, [origin.enabled, restoreOrigin]);
+  // Sélectionner un verset ferme la fiche : le panneau du verset reprend la place du dock.
+  useEffect(() => {
+    if (selection.count > 0 && originWord) closeOriginWord();
+  }, [selection.count, originWord, closeOriginWord]);
+  // Dernier mot ouvert, gardé pendant que la fiche glisse vers le bas.
+  const lastOriginWord = useRef(originWord);
+  if (originWord) lastOriginWord.current = originWord;
+  const sheetWord = originWord ?? lastOriginWord.current;
+  const navigateStrongFromOrigin = useCallback(
+    (code: string) => {
+      if (originWord) {
+        useStrongResume.getState().setResume({
+          selectedIds: [],
+          activeToken: null,
+          bookId,
+          chapter,
+          origin: { verse: originWord.verse, index: origin.wordIndex, single: origin.single != null && !origin.globalOn },
+        });
+      }
+      router.push(`/${locale}/strong/${code}`);
+    },
+    [originWord, origin.wordIndex, origin.single, origin.globalOn, bookId, chapter, router, locale],
+  );
+  const originLabel = [
+    origin.layers.word && testamentLang,
+    origin.layers.pron && 'prononciation',
+    origin.layers.num && 'numéro',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  // « α Grec » du panneau du verset : au téléphone, annote ce verset et ouvre la fiche du premier mot.
+  const openOriginForSelection =
+    origin.enabled && firstSelectedVerse() != null
+      ? () => {
+          const n = firstSelectedVerse()!;
+          clearSelection();
+          origin.startSingle(n);
+        }
+      : null;
   const selectionRefs =
     mode === 'read' && verseActions.selectionStudyItems.length === 1 && firstSelected?.verse != null
       ? crossRefs.getForVerse(firstSelected.verse)
@@ -821,8 +885,8 @@ export function TReader({
     onClear: clearSelection,
     // Comprendre
     originalLanguage: testamentLang,
-    onStrongs: strongsAvailable ? toggleStrongs : undefined,
-    strongsOpen,
+    onStrongs: strongsAvailable ? (openOriginForSelection ?? toggleStrongs) : undefined,
+    strongsOpen: strongsOpen || originWord != null,
     onCompare:
       verseActions.selectionStudyItems.length > 0 ? () => openAfterDock(() => setCompareOpen(true)) : undefined,
     onCrossRefs:
@@ -856,7 +920,7 @@ export function TReader({
   // Balayage horizontal sur le texte → chapitre voisin (spec 45). Tactile, lecture continue seule,
   // jamais pendant une sélection ni en vue parallèle (les panneaux sont hors de <main>).
   useChapterSwipe(mainRef, {
-    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && !hunting,
+    enabled: coarse && mode === 'read' && !compare && selection.count === 0 && !strongsOpen && originWord == null && !hunting,
     onNext: goNext,
     onPrev: goPrev,
   });
@@ -965,6 +1029,24 @@ export function TReader({
               nextChapter={nextChapter}
               prevChapter={prevChapter}
               onGoChapter={goChapter}
+              origin={
+                origin.enabled
+                  ? {
+                      layersFor: origin.layersFor,
+                      byVerse: origin.byVerse,
+                      activeWord: originWord ? { verse: originWord.verse, index: origin.wordIndex } : null,
+                      onWord: origin.openWord,
+                      reminder: origin.globalOn
+                        ? {
+                            label: originLabel.charAt(0).toUpperCase() + originLabel.slice(1),
+                            glyph: testamentLang === 'Grec' ? 'α' : 'א',
+                            onChoose: () => openAfterDock(() => setTextSettingsOpen(true)),
+                            onHide: origin.hideAll,
+                          }
+                        : null,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <div className="mx-auto mt-32 max-w-md px-4 text-center text-sm text-muted-foreground">
@@ -1020,9 +1102,32 @@ export function TReader({
         goNext={goNext}
       />
 
+      {/* Fiche d'un mot d'origine (spec 55), à la place du dock. */}
+      <OriginWordSheet
+        open={originWord != null}
+        reference={sheetWord ? `${bookName ?? bookId} ${chapter}:${sheetWord.verse}` : ''}
+        verseId={sheetWord ? `${bookId}:${chapter}:${sheetWord.verse}` : ''}
+        bookId={bookId}
+        verse={origin.verseData}
+        wordIndex={origin.wordIndex}
+        onSelectWord={(i) => originWord && origin.openWord(originWord.verse, i)}
+        onClose={closeOriginWord}
+        onExited={() => dockAway(false)}
+        onShowEverywhere={origin.single != null && !origin.globalOn ? origin.showEverywhere : undefined}
+        experimental={primary.strongsExperimental === true}
+        onSeeOccurrences={openConcordance}
+        onNavigateStrong={navigateStrongFromOrigin}
+        onGoOccurrence={(occ) => {
+          closeOriginWord();
+          goToOccurrence(occ);
+        }}
+      />
+
       <TextSettingsSheet
         open={textSettingsOpen}
         onClose={() => setTextSettingsOpen(false)}
+        originLanguage={testamentLang}
+        originAvailable={originAvailable}
         showLayout={mode === 'read'}
       />
 
