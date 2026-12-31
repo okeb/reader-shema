@@ -17,6 +17,11 @@ export interface BibleVersion {
   /** URL « En savoir plus ». */
   source: string;
   /**
+   * Présentation courte de la version (choix de la version au téléphone, spec 57) : une ligne par
+   * information (traducteur et date, langue d'origine, droits).
+   */
+  about: string[];
+  /**
    * Version à venir : affichée grisée et non sélectionnable dans le sélecteur (teaser roadmap).
    * Tant que le flag est présent, la version est exclue des versions utilisables (`isSelectable`,
    * `otherVersions`, OG, persistance). Retirer le flag = activation immédiate dès que l'API l'expose.
@@ -44,6 +49,11 @@ export const BIBLE_VERSIONS: BibleVersion[] = [
       "Traduction par ANJC Production. Diffusion libre et gratuite " +
       "« Vous avez reçu gratuitement, donnez gratuitement » (Matthieu 10.8).",
     source: "https://www.bibledeyehoshouahamashiah.org/",
+    about: [
+      "Traduction d'ANJC Production",
+      "Noms hébreux conservés : Yéhoshoua, Elohîm",
+      "Diffusion libre et gratuite",
+    ],
     strongsExperimental: true,
   },
   {
@@ -54,6 +64,7 @@ export const BIBLE_VERSIONS: BibleVersion[] = [
     copyright:
       "Version Louis Segond (1910). Texte du domaine public, diffusion libre.",
     source: "https://fr.wikipedia.org/wiki/Bible_Segond",
+    about: ["Traduction de Louis Segond", "Édition révisée de 1910", "Domaine public"],
   },
   {
     id: "darby",
@@ -64,6 +75,7 @@ export const BIBLE_VERSIONS: BibleVersion[] = [
       "Traduction de John Nelson Darby (1885). Texte du domaine public, " +
       "diffusion libre.",
     source: "https://fr.wikipedia.org/wiki/Bible_Darby",
+    about: ["Traduction de John Nelson Darby", "Édition de 1885", "Domaine public"],
     // Strong désormais servies par l'API, mais en alignement expérimental → badge « Expérimental ».
     strongsExperimental: true,
   },

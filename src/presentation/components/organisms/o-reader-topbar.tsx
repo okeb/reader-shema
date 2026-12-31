@@ -183,7 +183,7 @@ export function ReaderTopbar({
               feuille « Texte et affichage » du dock (spec 51). Ordinateur : roue inchangée. */}
           {mode === 'read' && (
             <div className="pointer-events-auto md:hidden">
-              <VersionPicker variant="sheet" bookId={bookId} chapter={chapter} />
+              <VersionPicker variant="sheet" />
             </div>
           )}
           <div className="pointer-events-auto hidden md:block">
