@@ -10,6 +10,7 @@ import {
   GetBookInfoQueryHandler,
   GetTextRevisionsQueryHandler,
   GetTextRevisionBookQueryHandler,
+  SearchVersesQueryHandler,
 } from '@/src/application/handlers/bible/handlers';
 import {
   PullAllSyncQueryHandler,
@@ -38,6 +39,7 @@ export function configureCQRS(repository: IBibleRepository): string[] {
     cqrsBus.registerQueryHandler('GetBookInfo', new GetBookInfoQueryHandler(repository));
     cqrsBus.registerQueryHandler('GetTextRevisions', new GetTextRevisionsQueryHandler(repository));
     cqrsBus.registerQueryHandler('GetTextRevisionBook', new GetTextRevisionBookQueryHandler(repository));
+    cqrsBus.registerQueryHandler('SearchVerses', new SearchVersesQueryHandler(repository));
   }
   return cqrsBus.getRegisteredQueries();
 }

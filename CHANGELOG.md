@@ -9,7 +9,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Recherche par mot** : tape un mot, « paralytique » ou « péchés », pour trouver les versets qui le contiennent dans la version que tu lis, sans souci des accents ni des majuscules. Le mot est surligné dans chaque verset ; touche-le pour l'ouvrir. Une référence comme « Mc 1:7 » marche toujours, même sans connexion.
+
 ### Modifié
+
+- **Rechercher** : un nouveau panneau, avec tes passages lus récemment et quelques idées à essayer.
 
 - **Panneau du verset sur téléphone** : de grandes tuiles pour Grec, Comparer et Renvois, quatre feutres clairs (jaune, vert, bleu, rose) et les boutons Noter et Étude bien visibles. Un verset surligné dans une ancienne couleur garde sa pastille, pour retirer le surlignage.
 - **Passages liés** : les renvois d'un verset s'ouvrent dans une feuille, chaque passage en toutes lettres dans la police de lecture.

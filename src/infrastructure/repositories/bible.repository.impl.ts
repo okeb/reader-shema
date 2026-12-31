@@ -8,6 +8,7 @@ import type {
   BookInfo,
   TextRevisionBook,
   TextRevisionJournal,
+  WordSearchResult,
 } from '@/src/domain/entities';
 import { BookId, VersionId } from '@/src/domain/value-objects';
 import * as api from '@/src/infrastructure/api/bible-api';
@@ -46,6 +47,10 @@ export class BibleRepositoryImpl implements IBibleRepository {
     size: number,
   ): Promise<StrongConcordance | null> {
     return api.getStrongOccurrences(code, { page, size });
+  }
+
+  async searchVerses(version: VersionId, text: string, limit: number): Promise<WordSearchResult> {
+    return api.searchVerses(version.value, text, limit);
   }
 
   async getBookInfo(version: VersionId, book: BookId): Promise<BookInfo | null> {
