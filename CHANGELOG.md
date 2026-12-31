@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Menus** : le titre et la croix restent en haut de chaque feuille ; seul le contenu défile dessous.
+
 ## [0.18.1] : 2026-12-31
 
 ### Corrigé
