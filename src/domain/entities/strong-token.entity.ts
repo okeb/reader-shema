@@ -22,6 +22,8 @@ export interface StrongToken {
   morph?: string;
   /** Analyse grammaticale en français (ex. "aoriste actif indicatif"). */
   morph_fr?: string;
+  /** Texte d'origine seulement : le mot français que l'API associe à ce mot, quand elle le connaît. */
+  gloss?: string;
 }
 
 /** Item à résoudre en Strong : un verset identifié par livre/chapitre/numéro. */
