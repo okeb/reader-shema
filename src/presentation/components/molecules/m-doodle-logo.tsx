@@ -14,7 +14,7 @@ export interface DoodleLogoProps {
   doodle: (Doodle & { art: DoodleArt }) | null;
   /** Le logo habituel, rendu tel quel (lien vers l'accueil dans le lecteur). */
   logo: ReactNode;
-  /** Hauteur du doodle (ex. `h-[4.5rem] md:h-20`). */
+  /** Hauteur du doodle : celle du logo, à peine plus pour les marges du dessin (ex. `h-10`). */
   className?: string;
   /** Aligne le logo en haut du doodle (barre du lecteur collée en haut) au lieu de le centrer. */
   alignTop?: boolean;
@@ -26,9 +26,9 @@ export interface DoodleLogoProps {
  * Doodle d'occasion à la place du logo (spec 18, refonte du 2026-12-31), à la façon de Google et
  * YouTube : à l'arrivée sur la page (et à chaque `replayKey`), le doodle joue quelques secondes puis
  * se fond dans le logo habituel, qui reste. On finit toujours sur le logo, pour qu'on ne prenne pas
- * le doodle pour lui. Pendant ce temps, toucher le doodle ouvre sa feuille ; ensuite, un point de
- * couleur sur le coin du logo signale l'occasion et ouvre la même feuille. Le logo garde son rôle
- * (lien vers l'accueil). Avec « Réduire les animations », le passage se fait sans fondu.
+ * le doodle pour lui. Pendant ce temps, toucher le doodle ouvre sa feuille ; ensuite le logo
+ * reste seul, sans repère (il revient au chapitre suivant). Le logo garde son rôle (lien vers
+ * l'accueil). Le doodle a la hauteur du logo : il le remplace à la même taille, sans déborder. Avec « Réduire les animations », le passage se fait sans fondu.
  */
 export function DoodleLogo({ doodle, logo, className, replayKey, alignTop = false }: DoodleLogoProps) {
   const [phase, setPhase] = useState<'doodle' | 'logo'>('doodle');
@@ -56,17 +56,6 @@ export function DoodleLogo({ doodle, logo, className, replayKey, alignTop = fals
           aria-hidden={showDoodle || undefined}
         >
           {logo}
-          {!showDoodle && (
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-label={`${doodle.label} : voir le doodle`}
-              title={doodle.label}
-              className="pointer-events-auto absolute -right-3 -top-3 grid h-7 w-7 place-items-center rounded-full"
-            >
-              <span className="h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background" />
-            </button>
-          )}
         </span>
         {/* Le dessin est remonté (clé) à chaque retour, pour rejouer son entrée. Un bloc et non un
             <button> : Safari (iPhone) calcule mal la largeur d'un dessin à `aspect-ratio` dans un

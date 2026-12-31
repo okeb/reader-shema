@@ -108,7 +108,7 @@ export function ReaderTopbar({
               `DoodleLogo`). Il revient à chaque changement de chapitre. En mode focus : le logo seul. */}
           <DoodleLogo
             doodle={doodle && art && !focusMode ? { ...doodle, art } : null}
-            className="h-[4.5rem] md:h-20"
+            className="h-10 md:h-11"
             alignTop
             replayKey={mode === 'read' ? `${bookId}:${chapter}` : 'refs'}
             logo={

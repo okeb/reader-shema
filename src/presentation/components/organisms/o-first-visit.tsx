@@ -173,7 +173,7 @@ export function FirstVisit({ logoSrc }: FirstVisitProps) {
         <div className="flex items-center gap-3 font-semibold">
           <DoodleLogo
             doodle={doodle && art ? { ...doodle, art } : null}
-            className="h-14"
+            className="h-11"
             logo={
               <span className="grid h-10 w-10 shrink-0 place-items-center">
                 {logoSrc && <Image src={logoSrc} alt="" width={1254} height={1254} priority className="h-10 w-10" />}
