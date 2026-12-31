@@ -82,6 +82,7 @@ function normalizeStrongToken(value: unknown): StrongToken | null {
     type: optionalText(raw.type),
     morph: optionalText(raw.morph),
     morph_fr: optionalText(raw.morph_fr),
+    gloss: optionalText(raw.gloss),
   };
 }
 

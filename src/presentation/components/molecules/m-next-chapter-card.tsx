@@ -20,8 +20,8 @@ interface NextChapterCardProps {
  * Fin de chapitre sur téléphone (spec 45) : la suite s'offre sous le dernier verset, sans remonter
  * chercher les flèches. Deux tuiles côte à côte (proposition C, choisie par l'utilisateur le
  * 2026-12-31) : « Précédent » à gauche, un tiers de la largeur ; « Suivant » au-dessus de « Marc 3 » à
- * droite, deux tiers, même style que « Précédent », avec l'intertitre du chapitre dessous. Comme le
- * bouton « Next » d'une documentation, elle passe en orange vif au toucher et tout en bas de la page. Seule, une tuile prend
+ * droite, deux tiers, même style que « Précédent », avec l'intertitre du chapitre dessous. Tout en bas
+ * de la page, elle prend un orange léger qui invite à continuer ; au toucher, un orange vif. Seule, une tuile prend
  * toute la largeur (Genèse 1, dernier chapitre de la Bible).
  *
  * Le chapitre suivant est chargé ici (cache partagé avec le lecteur) : il est déjà prêt au toucher.
@@ -33,7 +33,7 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
   const prevBook = prev ? getBookById(prev.bookId) : undefined;
   const newBook = next != null && next.bookId !== bookId;
 
-  // Tout en bas de la page, la tuile « Suivant » s'allume en orange vif.
+  // Tout en bas de la page, la tuile « Suivant » prend un orange léger.
   const lit = useAtPageEnd();
   const prevLabel = prev ? `${prevBook?.name ?? prev.bookId} ${prev.chapter}` : '';
   const nextLabel = next ? `${nextBook?.name ?? next.bookId} ${next.chapter}` : '';
@@ -64,10 +64,10 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
           aria-label={`Chapitre suivant : ${nextLabel}${heading ? `, ${heading}` : ''}`}
           className={cn(
             'group flex min-h-[108px] flex-col justify-between gap-2.5 rounded-[18px] px-4 py-3.5 text-right transition-colors duration-300',
-            // Comme le bouton « Next » d'une documentation : neutre comme « Précédent », orange vif
-            // au toucher et quand on arrive tout en bas de la page.
+            // Neutre comme « Précédent ». Tout en bas de la page, un orange léger invite à continuer
+            // sans faire croire à une sélection ; l'orange vif reste le retour du toucher.
             lit
-              ? 'bg-primary text-primary-foreground'
+              ? 'bg-primary/[0.14] text-primary active:bg-primary active:text-primary-foreground'
               : 'bg-foreground/[0.05] hover:bg-foreground/[0.08] active:bg-primary active:text-primary-foreground',
             prev ? 'col-span-2' : 'col-span-3',
           )}
@@ -77,14 +77,14 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
             aria-hidden
             className={cn(
               'h-[18px] w-[18px] self-end transition-colors',
-              lit ? 'text-primary-foreground' : 'text-muted-foreground group-active:text-primary-foreground',
+              lit ? 'text-primary group-active:text-primary-foreground' : 'text-muted-foreground group-active:text-primary-foreground',
             )}
           />
           <span className="flex flex-col gap-0.5">
             <span
               className={cn(
                 'font-sans text-[12px] transition-colors',
-                lit ? 'text-primary-foreground/80' : 'text-muted-foreground group-active:text-primary-foreground/80',
+                lit ? 'text-primary/80 group-active:text-primary-foreground/80' : 'text-muted-foreground group-active:text-primary-foreground/80',
               )}
             >
               {newBook ? 'Livre suivant' : 'Suivant'}
@@ -94,7 +94,7 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
               <span
                 className={cn(
                   'line-clamp-2 font-sans text-[13px] leading-snug transition-colors',
-                  lit ? 'text-primary-foreground/85' : 'text-muted-foreground group-active:text-primary-foreground/85',
+                  lit ? 'text-foreground/80 group-active:text-primary-foreground/85' : 'text-muted-foreground group-active:text-primary-foreground/85',
                 )}
               >
                 {heading}

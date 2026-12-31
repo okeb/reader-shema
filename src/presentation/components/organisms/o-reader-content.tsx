@@ -21,6 +21,21 @@ import { NextChapterCard } from '@/src/presentation/components/molecules/m-next-
 import type { ChapterRef } from '@/src/presentation/lib/reader-helpers';
 import { VerseActions, type VerseActionsBundle } from '@/src/presentation/components/molecules/m-verse-actions';
 import { HoverCluster as HoverClusterView } from '@/src/presentation/components/molecules/m-hover-cluster';
+import { OriginVerseText } from '@/src/presentation/components/molecules/m-origin-verse-text';
+import type { OriginLayers } from '@/src/shared/constants/reader-preferences';
+import type { OriginVerse } from '@/src/presentation/hooks/use-origin-words';
+
+/** Mots d'origine sous le texte, au téléphone (spec 55). */
+export interface ReaderOriginProps {
+  /** Lignes à afficher sous un verset, ou null pour le texte simple. */
+  layersFor: (verseNumber: number) => OriginLayers | null;
+  byVerse: Record<number, OriginVerse>;
+  /** Mot dont la fiche est ouverte : verset et rang dans `words`. */
+  activeWord: { verse: number; index: number } | null;
+  onWord: (verseNumber: number, wordIndex: number) => void;
+  /** Ligne de rappel en haut du chapitre, quand des lignes sont choisies pour tout le texte. */
+  reminder: { label: string; glyph: string; onChoose: () => void; onHide: () => void } | null;
+}
 
 /** Id stable d'un verset en lecture continue. */
 export const verseId = (bookId: string, chapter: number, n: number) => `${bookId}:${chapter}:${n}`;
@@ -130,6 +145,8 @@ interface ReaderContentProps {
   nextChapter?: ChapterRef | null;
   prevChapter?: ChapterRef | null;
   onGoChapter?: (to: ChapterRef) => void;
+  /** Mots d'origine sous le texte (spec 55). */
+  origin?: ReaderOriginProps;
 }
 
 /**
@@ -201,7 +218,22 @@ export function ReaderContent({
   nextChapter = null,
   prevChapter = null,
   onGoChapter,
+  origin,
 }: ReaderContentProps) {
+  // Texte d'un verset : simple, ou avec le mot d'origine sous chaque mot (spec 55).
+  const verseText = (v: ChapterVerse) => {
+    const layers = origin?.layersFor(v.number);
+    const data = origin?.byVerse[v.number];
+    if (!origin || !layers || !data) return v.text;
+    return (
+      <OriginVerseText
+        verse={data}
+        layers={layers}
+        activeWord={origin.activeWord?.verse === v.number ? origin.activeWord.index : null}
+        onWord={(wi) => origin.onWord(v.number, wi)}
+      />
+    );
+  };
   const blocks = useMemo(() => buildBlocks(verses), [verses]);
 
   // Au moins un verset du chapitre a de l'audio (pilule d'en-tête, spec 37).
@@ -264,6 +296,30 @@ export function ReaderContent({
           isAudioPlaying={isAudioPlaying}
           onToggleListen={onToggleListen}
         />
+
+        {origin?.reminder && (
+          <div className="mb-6 flex h-11 items-center gap-2 rounded-full bg-foreground/[0.05] pl-4 pr-1 font-sans text-[13px] md:hidden">
+            <span aria-hidden className="font-serif text-[16px] text-primary">
+              {origin.reminder.glyph}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">{origin.reminder.label}</span>
+            <button
+              type="button"
+              onClick={origin.reminder.onChoose}
+              className="h-11 rounded-full px-3 font-semibold text-primary transition-colors hover:bg-primary/10"
+            >
+              Choisir
+            </button>
+            <button
+              type="button"
+              onClick={origin.reminder.onHide}
+              aria-label="Masquer les mots d'origine"
+              className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground"
+            >
+              <Icon icon="hugeicons:cancel-01" aria-hidden className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {/* Texte du chapitre. La clé change avec le chapitre : le texte est remonté et son entrée
             (fondu montant, verset après verset) rejoue à chaque changement de chapitre ; sans elle,
@@ -344,7 +400,7 @@ export function ReaderContent({
                           className={cn(showHl && 'verse-highlight box-decoration-clone')}
                           style={hlColor ? ({ '--hl-color': hlColor } as CSSProperties) : undefined}
                         >
-                          {v.text}
+                          {verseText(v)}
                         </span>
                         {noted && (
                           <button
@@ -461,7 +517,7 @@ export function ReaderContent({
                           />{' '}
                         </>
                       )}
-                      {v.text}
+                      {verseText(v)}
                       {noted && (
                         <button
                           type="button"

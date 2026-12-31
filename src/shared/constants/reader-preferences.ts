@@ -242,6 +242,10 @@ export interface ReaderPreferences {
   quizEnabled: boolean;
   /** Affiche le lemme/translittération au-dessus des tokens dans le panneau Strong. */
   strongOriginalText: boolean;
+  /** Ce qui s'affiche sous chaque mot du texte (spec 55) : rien au départ. */
+  originLayers: OriginLayers;
+  /** Dernier choix non vide, repris pour annoter un seul verset (spec 55). */
+  originLastLayers: OriginLayers;
   /** Harmonie de couleurs de l'avatar (identicon+grid=8 figé). Préférence cosmétique locale, sync. */
   avatarHarmony: AvatarHarmony;
   /** Auto-scroll doux vers le verset en cours de lecture audio (spec 37, phase 2). */
@@ -250,6 +254,18 @@ export interface ReaderPreferences {
   audioVerseButton: AudioVerseButtonMode;
   /** Repère des versets révisés récemment : toujours / sélection / jamais (spec 41). */
   revisionMarks: RevisionMarksMode;
+}
+
+/** Lignes sous chaque mot du texte (spec 55) : le mot grec ou hébreu, sa prononciation, son numéro Strong. */
+export interface OriginLayers {
+  word: boolean;
+  pron: boolean;
+  num: boolean;
+}
+
+/** Vrai si au moins une ligne est choisie. */
+export function hasOriginLayer(l: OriginLayers | undefined): boolean {
+  return Boolean(l && (l.word || l.pron || l.num));
 }
 
 export const READER_PREFS_DEFAULTS: ReaderPreferences = {
@@ -269,6 +285,8 @@ export const READER_PREFS_DEFAULTS: ReaderPreferences = {
   reduceMotion: false,
   quizEnabled: true,
   strongOriginalText: false,
+  originLayers: { word: false, pron: false, num: false },
+  originLastLayers: { word: true, pron: true, num: false },
   avatarHarmony: 'complementary',
   followAudio: true,
   // « Sélection » par défaut (spec 47) : l'audio d'un verset ne s'affiche que sur le verset touché.
