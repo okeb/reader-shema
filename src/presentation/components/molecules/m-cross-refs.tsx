@@ -78,7 +78,7 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
       title="Passages liés"
       className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
-      <p className="-mt-1 mb-2 font-sans text-[14px] text-muted-foreground">{reference}</p>
+      <p className="-mt-1 mb-2 font-sans text-[13px] text-muted-foreground">{reference}</p>
       {state === 'error' ? (
         <p className="py-6 font-sans text-[14px] text-muted-foreground">
           Les passages liés n'ont pas pu être chargés. Vérifie ta connexion.
@@ -94,9 +94,9 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
                 <button
                   type="button"
                   onClick={() => onNavigate(ref)}
-                  className="group flex w-full flex-col gap-1.5 py-4 text-left focus:outline-none"
+                  className="group flex w-full flex-col gap-1.5 py-3 text-left focus:outline-none"
                 >
-                  <span className="font-sans text-[15px] font-semibold text-primary group-hover:underline group-focus-visible:underline">
+                  <span className="font-sans text-[13px] font-semibold text-primary group-hover:underline group-focus-visible:underline">
                     {formatCrossRef(ref)}
                   </span>
                   {state === 'loading' ? (
@@ -105,7 +105,7 @@ export function CrossRefs({ open, reference, refs, version, onNavigate, onClose,
                       <Skeleton className="h-4 w-2/3 rounded" />
                     </span>
                   ) : excerpt ? (
-                    <span className="line-clamp-5 font-reader text-[17px] leading-[1.6] text-foreground">{excerpt}</span>
+                    <span className="line-clamp-5 font-reader text-[15px] leading-[1.6] text-foreground">{excerpt}</span>
                   ) : null}
                 </button>
               </li>

@@ -108,7 +108,7 @@ export function BottomSheet({
         )}
       >
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-serif text-[21px] font-bold leading-tight">{title}</h2>
+          <h2 className="font-serif text-[18px] font-bold leading-tight">{title}</h2>
           <button
             type="button"
             onClick={onClose}

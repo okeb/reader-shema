@@ -76,7 +76,7 @@ export function CommandPalette() {
           onDone={close}
           header={
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="font-serif text-[24px] font-bold tracking-tight text-foreground">Rechercher</h2>
+              <h2 className="font-serif text-[18px] font-bold tracking-tight text-foreground">Rechercher</h2>
               <span className="flex items-center gap-2">
                 <kbd className="hidden h-6 items-center rounded-full bg-foreground/[0.08] px-2 font-mono text-[11px] text-muted-foreground md:inline-flex">
                   Esc
