@@ -6,8 +6,10 @@ import { clamp01, f1, grain, seeded, shadowGeom, svgId, type Grain } from '@/src
 import { DoodleShadow, GrainPath, type DoodleArtProps } from '@/src/presentation/components/atoms/a-doodle-parts';
 
 /** Repère de l'illustration : 100 × 106 unités (flammes en haut, socle posé au sol en bas). */
-export const MENORAH_VIEWBOX = '0 2 100 106';
-export const MENORAH_ASPECT = 100 / 106;
+// Marge autour du dessin (2026-12-31) : la ménorah remplissait tout son cadre et paraissait plus
+// grande que les autres doodles ; elle occupe maintenant environ 80 % de la hauteur.
+export const MENORAH_VIEWBOX = '-14 -12 128 134';
+export const MENORAH_ASPECT = 128 / 134;
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 

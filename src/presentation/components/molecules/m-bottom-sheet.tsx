@@ -12,6 +12,8 @@ interface BottomSheetProps {
   onClose: () => void;
   /** Titre affiché en haut de la feuille (et nom accessible du dialogue). */
   title: string;
+  /** Mot court à côté du titre (ex. « Comparer » quand le titre est la référence). */
+  kicker?: string;
   children: ReactNode;
   /**
    * Sans voile sombre : le texte derrière reste visible, pour voir l'effet d'un réglage en direct
@@ -37,6 +39,7 @@ export function BottomSheet({
   open,
   onClose,
   title,
+  kicker,
   children,
   clear = false,
   className,
@@ -95,7 +98,7 @@ export function BottomSheet({
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={kicker ? `${kicker} · ${title}` : title}
         onClick={(e) => e.stopPropagation()}
         className={cn(
           'max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-background px-5 pt-2 text-foreground',
@@ -108,7 +111,10 @@ export function BottomSheet({
         )}
       >
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-serif text-[18px] font-bold leading-tight">{title}</h2>
+          <h2 className="flex min-w-0 items-baseline gap-2 font-serif text-[18px] font-bold leading-tight">
+            <span className="truncate">{title}</span>
+            {kicker && <span className="shrink-0 font-sans text-[13px] font-medium text-muted-foreground">{kicker}</span>}
+          </h2>
           <button
             type="button"
             onClick={onClose}

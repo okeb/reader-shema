@@ -301,6 +301,11 @@
   --input: 35 25% 82%;
 }
 
+/* Le voile derrière la barre du haut prend la teinte sépia de la page qu'il recouvre. */
+.reading-sepia:not(.dark) .reader-topbar-veil {
+  --background: 40 45% 90%;
+}
+
 /* === Réduire les animations ==============================================
    Classe `reduce-motion` sur <html> (cf. reader-preferences) : borne les durées
    d'animation/transition à quasi zéro (recette standard prefers-reduced-motion). */
