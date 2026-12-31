@@ -1,15 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import {
-  DOCK_MENU,
-  DOCK_MENU_ITEM,
-  GLASS_PILL,
-  SELECTION_SURFACE,
-} from '@/src/presentation/components/atoms/a-floating-button';
-import { PortalPopover } from '@/src/presentation/components/atoms/a-portal-popover';
+import { GLASS_PILL, SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
 import { HIGHLIGHT_COLORS } from '@/src/domain/entities';
 
 /** Nom de chaque feutre, pour les lecteurs d'écran (la couleur seule ne dit rien). */
@@ -32,13 +26,8 @@ export interface VerseActionsProps {
   count: number;
   /** Référence lisible de la sélection (« Marc 2:4-5 », « Marc 2:3, 5 »). */
   reference?: string;
-  /** Copier : le verset, le lien, ou le partage natif (menu de l'icône « copier »). */
-  linkCopied?: boolean;
-  onCopyLink?: () => void;
-  verseCopied?: boolean;
-  onCopyVerse?: () => void;
-  shared?: boolean;
-  onShare?: () => void;
+  /** Copier : le texte de la sélection et son lien, d'un seul geste (un message le confirme). */
+  onCopy?: () => void;
   onClear: () => void;
   // --- Comprendre ---
   /** Langue d'origine du passage : « Grec » (Nouveau Testament) ou « Hébreu ». */
@@ -63,7 +52,7 @@ export interface VerseActionsProps {
   onStudy?: () => void;
   /** Nombre d'études qui contiennent déjà toute la sélection. */
   studyCount?: number;
-  /** Notifie le parent à l'ouverture/fermeture d'un menu (pour épingler le cluster). */
+  /** Ancien menu « copier » : plus de menu, prop gardée pour les appelants (sans effet). */
   onMenuToggle?: (open: boolean) => void;
   /** Panneau du téléphone (dans le dock) plutôt que pilule flottante. */
   bare?: boolean;
@@ -111,18 +100,13 @@ function OriginGlyph({ lang, className }: { lang: 'Grec' | 'Hébreu'; className?
  *  - **Surligner** : six pastilles, sans nom visible (nom pour les lecteurs d'écran, coche sur
  *    l'active) ;
  *  - **Garder** : Noter (versets qui se suivent seulement) et Étude.
- * En tête, la référence de la sélection, l'icône « copier » (copier le verset, le lien, partager)
+ * En tête, la référence de la sélection, l'icône « copier » (le texte et son lien, d'un geste)
  * et X. Deux formes : panneau du téléphone (`bare`, dans le dock) et pilule flottante (ordinateur).
  */
 export function VerseActions({
   count,
   reference,
-  linkCopied = false,
-  onCopyLink,
-  verseCopied = false,
-  onCopyVerse,
-  shared = false,
-  onShare,
+  onCopy,
   onClear,
   originalLanguage = 'Grec',
   onStrongs,
@@ -135,7 +119,6 @@ export function VerseActions({
   hasNote = false,
   onStudy,
   studyCount = 0,
-  onMenuToggle,
   bare = false,
   className,
 }: VerseActionsProps) {
@@ -146,66 +129,18 @@ export function VerseActions({
   };
   const versesLabel = `${count} verset${count > 1 ? 's' : ''}`;
 
-  const [sendOpen, setSendOpen] = useState(false);
-  const sendRef = useRef<HTMLSpanElement>(null);
-  const hasSend = !!onCopyLink || !!onCopyVerse || !!onShare;
-  const copied = linkCopied || verseCopied || shared;
-
-  // Épingle le cluster tant que le menu « copier » est ouvert (transitions seulement : un
-  // `onMenuToggle(false)` au montage fermerait le cluster aussitôt, spec 12).
-  const prevOpen = useRef(false);
-  useEffect(() => {
-    if (sendOpen === prevOpen.current) return;
-    prevOpen.current = sendOpen;
-    onMenuToggle?.(sendOpen);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sendOpen]);
-
-  const sendItem = (label: string, icon: string, done: boolean, run: () => void) => (
+  // « Copier » : un seul geste, sans menu. Le message de confirmation s'affiche en haut de l'écran.
+  const send = onCopy && (
     <button
       type="button"
-      role="menuitem"
-      onClick={stop(() => {
-        run();
-        setSendOpen(false);
-      })}
-      className={cn(DOCK_MENU_ITEM, done && 'text-primary')}
+      aria-label="Copier le texte et son lien"
+      title="Copier le texte et son lien"
+      onClick={stop(onCopy)}
+      className={cn(bare ? HEAD_BTN : PILL_BTN, 'shrink-0')}
     >
-      <Icon
-        icon={done ? 'hugeicons:checkmark-circle-02' : icon}
-        aria-hidden
-        className={cn('h-4 w-4', done && 'text-green-500')}
-      />
-      <span className="flex-1 text-left">{label}</span>
+      <Icon icon="hugeicons:copy-01" aria-hidden className={bare ? 'h-5 w-5' : 'h-4 w-4'} />
+      {!bare && <span className={PILL_LABEL}>Copier</span>}
     </button>
-  );
-
-  const send = hasSend && (
-    <span ref={sendRef} className="relative flex shrink-0">
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={sendOpen}
-        aria-label="Copier ou partager"
-        title="Copier ou partager"
-        onClick={stop(() => setSendOpen((v) => !v))}
-        className={cn(bare ? HEAD_BTN : PILL_BTN, sendOpen && 'text-primary')}
-      >
-        <Icon
-          icon={copied ? 'hugeicons:checkmark-circle-02' : 'hugeicons:copy-01'}
-          aria-hidden
-          className={cn(bare ? 'h-5 w-5' : 'h-4 w-4', copied && 'text-green-500')}
-        />
-        {!bare && <span className={PILL_LABEL}>Copier</span>}
-      </button>
-      <PortalPopover open={sendOpen} anchorRef={sendRef} align="right" onClose={() => setSendOpen(false)} className={DOCK_MENU}>
-        <div role="menu" aria-label="Copier ou partager" className="flex flex-col gap-0.5">
-          {onCopyVerse && sendItem('Copier le verset', 'hugeicons:copy-01', verseCopied, onCopyVerse)}
-          {onCopyLink && sendItem('Copier le lien', 'hugeicons:link-02', linkCopied, onCopyLink)}
-          {onShare && sendItem('Partager', 'hugeicons:share-04', shared, onShare)}
-        </div>
-      </PortalPopover>
-    </span>
   );
 
   const iconSize = bare ? 'h-[18px] w-[18px]' : 'h-4 w-4';
