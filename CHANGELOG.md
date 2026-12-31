@@ -11,6 +11,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
+- **Accueil au retour sur téléphone** : reprends au verset où tu t'étais arrêté, retrouve ton étude en cours et un verset que tu avais surligné, puis tes passages lus récemment.
 - **Comparer un verset** : touche un verset, puis « Comparer », pour le lire dans chaque version, les mots qui diffèrent soulignés.
 - **Mon carnet** : un seul endroit pour tes études, tes versets surlignés et tes notes, sur téléphone comme sur ordinateur. Ouvre une étude pour remettre ses versets dans l'ordre de ton choix.
 - **Études** : range un verset dans une ou plusieurs études avec « Étude », ou crée-en une sur place. Tes signets et tes favoris y sont repris automatiquement, sans rien perdre.
