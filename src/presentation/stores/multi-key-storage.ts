@@ -58,6 +58,27 @@ export function createMultiKeyStorage(descriptors: MultiKeyDescriptor[]): StateS
   };
 }
 
+/**
+ * Fusion de réhydratation pour un store dont `partialize` renvoie la **valeur** d'un champ
+ * (ex. `s.favorites`) et non un objet `{ favorites }`. La fusion par défaut de `persist`
+ * (`{...état, ...persisté}`) poserait cette valeur à la racine : le champ resterait vide après un
+ * rechargement, puis la première écriture écraserait les données enregistrées.
+ *
+ * @param field   champ du state à restaurer
+ * @param isShape garde de forme ; une valeur inattendue laisse l'état initial
+ */
+export function mergeField<S extends object, K extends keyof S>(
+  field: K,
+  isShape: (value: unknown) => boolean,
+): (persisted: unknown, current: S) => S {
+  return (persisted, current) =>
+    isShape(persisted) ? { ...current, [field]: persisted as S[K] } : { ...current };
+}
+
+/** Garde de forme : objet simple (ni `null`, ni tableau). */
+export const isRecord = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /** Clé localStorage de l'historique de navigation (récupérable en cas de quota dépassé). */
 const NAV_HISTORY_KEY = 'bym:nav-history';
 /** Nombre d'entrées d'historique conservées lors d'une récupération de quota. */
