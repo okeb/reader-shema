@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.16.0] : 2026-12-31
+
 ### Ajouté
 
 - **Présenter** : depuis une étude, « Présenter » l'affiche en plein écran, un verset à la fois en très grand, ta note dessous. Avance avec les flèches, d'un geste ou au clavier ; masque les notes pour montrer l'écran ; règle la taille du texte. L'écran ne se met pas en veille.
