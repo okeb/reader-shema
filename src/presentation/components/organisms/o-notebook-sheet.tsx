@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { StudyMark } from '@/src/presentation/components/atoms/a-study-mark';
+import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
 import { StudyIconPicker } from '@/src/presentation/components/molecules/m-study-icon-picker';
 import type { Study, StudyVerse } from '@/src/domain/entities/study.entity';
 import type { Note } from '@/src/domain/entities';
@@ -67,10 +68,6 @@ function RefLink({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-/** Message d'un onglet vide : le geste à faire, avec les mots exacts des boutons. */
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-[16px] bg-foreground/[0.05] px-4 py-6 text-center font-sans text-[14px] leading-relaxed text-muted-foreground">{children}</p>;
-}
 
 /**
  * Le carnet (spec 48) : un seul lieu pour tout ce que le lecteur garde. Trois onglets :
@@ -94,6 +91,15 @@ export function NotebookSheet({
 }: NotebookSheetProps) {
   const open = target != null;
   const [tab, setTab] = useState<NotebookTab>('etudes');
+  // Sens du glissement du contenu : vers la gauche quand on va à un onglet plus à droite.
+  const [tabDir, setTabDir] = useState<'left' | 'right'>('right');
+  const selectTab = (next: NotebookTab) => {
+    if (next === tab) return;
+    const i = TABS.findIndex((t) => t.key === tab);
+    const j = TABS.findIndex((t) => t.key === next);
+    setTabDir(j > i ? 'right' : 'left');
+    setTab(next);
+  };
   const [studyId, setStudyIdRaw] = useState<string | null>(null);
   const [studyMode, setStudyMode] = useState<StudyMode>('read');
   const setStudyId = (id: string | null) => {
@@ -146,7 +152,8 @@ export function NotebookSheet({
         />
       ) : (
         <>
-          <div role="tablist" aria-label="Mon carnet" className="mb-4 flex gap-2">
+          {/* Vrais onglets : un bloc sombre aux coins peu arrondis ; l'onglet choisi a un fond gris. */}
+          <div role="tablist" aria-label="Mon carnet" className="mb-4 flex gap-1 rounded-[14px] bg-black/40 p-1">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -155,15 +162,29 @@ export function NotebookSheet({
                 id={`carnet-tab-${t.key}`}
                 aria-selected={tab === t.key}
                 aria-controls={`carnet-panel-${t.key}`}
-                onClick={() => setTab(t.key)}
-                className={cn(DOCK_PILL, 'flex flex-1 items-center justify-center gap-1.5 px-2', tab === t.key ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
+                onClick={() => selectTab(t.key)}
+                className={cn(
+                  'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 font-sans text-[14px] font-medium transition-colors duration-200',
+                  tab === t.key
+                    ? 'bg-white/[0.12] text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-white/[0.05] hover:text-foreground',
+                )}
               >
                 <Icon icon={t.icon} aria-hidden className="h-[18px] w-[18px] shrink-0" />
                 {t.label}
               </button>
             ))}
           </div>
-          <div role="tabpanel" id={`carnet-panel-${tab}`} aria-labelledby={`carnet-tab-${tab}`}>
+          <div
+            key={tab}
+            role="tabpanel"
+            id={`carnet-panel-${tab}`}
+            aria-labelledby={`carnet-tab-${tab}`}
+            className={cn(
+              'animate-in fade-in duration-300 ease-out motion-reduce:animate-none',
+              tabDir === 'right' ? 'slide-in-from-right-6' : 'slide-in-from-left-6',
+            )}
+          >
             {tab === 'etudes' && <StudiesTab studies={studies} notes={notes} onOpen={(id) => setStudyId(id)} />}
             {tab === 'surlignes' && <HighlightsTab version={version} onOpenPassage={onOpenPassage} />}
             {tab === 'notes' && <NotesTab notes={notes} onEditNote={(id) => onEditNote(id, { tab: 'notes' })} onOpenPassage={onOpenPassage} />}
@@ -207,9 +228,9 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
   return (
     <div className="flex flex-col gap-3">
       {studies.length === 0 ? (
-        <Empty>
-          Aucune étude pour l'instant. Touche un verset, puis « Étude », pour l'y ranger. Tu peux aussi en créer une ici.
-        </Empty>
+        <EmptyState icon="hugeicons:book-open-01" title="Aucune étude pour l'instant">
+          Touche un verset, puis « Étude », pour l'y ranger. Tu peux aussi en créer une ci-dessous.
+        </EmptyState>
       ) : (
         <ul className="flex flex-col gap-2">
           {studies.map((s) => {
@@ -552,7 +573,9 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
         {studyNotes.length > 0 && `, ${plural(studyNotes.length, 'note')}`}
       </p>
       {study.verses.length === 0 ? (
-        <Empty>Cette étude est vide. Touche « + Verset » pour en chercher un, ou touche un verset dans la lecture, puis « Étude ».</Empty>
+        <EmptyState icon="hugeicons:book-02" title="Cette étude est vide">
+          Touche « + Verset » pour en chercher un, ou touche un verset dans la lecture, puis « Étude ».
+        </EmptyState>
       ) : (
         <ol className="flex flex-col divide-y divide-white/[8%]">
           {study.verses.map((v) => {
@@ -661,7 +684,11 @@ function HighlightsTab({ version, onOpenPassage }: { version: string; onOpenPass
   const { data: texts, isLoading } = useVersesText(version, items.map(({ id, bookId, chapter, verse }) => ({ id, bookId, chapter, verse })));
 
   if (items.length === 0) {
-    return <Empty>Aucun verset surligné en {getVersion(version).shortLabel}. Touche un verset, puis une couleur sous « Surligner ».</Empty>;
+    return (
+      <EmptyState icon="hugeicons:highlighter" title={`Aucun verset surligné en ${getVersion(version).shortLabel}`}>
+        Touche un verset, puis une couleur sous « Surligner ».
+      </EmptyState>
+    );
   }
 
   const groups: { title: string; bookId: string; chapter: number; list: typeof items }[] = [];
@@ -706,7 +733,11 @@ function NotesTab({
   onOpenPassage: (bookId: string, chapter: number, verse?: number) => void;
 }) {
   if (notes.length === 0) {
-    return <Empty>Aucune note pour l'instant. Touche un verset, puis « Noter ».</Empty>;
+    return (
+      <EmptyState icon="hugeicons:notebook-pen" title="Aucune note pour l'instant">
+        Touche un verset, puis « Noter ». Tes notes se retrouvent ici.
+      </EmptyState>
+    );
   }
   return (
     <ul className="flex flex-col gap-2">
