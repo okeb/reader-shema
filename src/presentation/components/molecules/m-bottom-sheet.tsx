@@ -85,6 +85,20 @@ export function BottomSheet({
 
   if (!rendered || typeof document === 'undefined') return null;
 
+  // L'en-tête (titre, croix) reste fixe ; seul le contenu défile dessous, sa barre de défilement
+  // contre le bord de la feuille. Le contenu reprend la marge horizontale de la feuille (px-N).
+  const sheetClass = cn(
+    'flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[26px] bg-background px-5 pt-2 text-foreground',
+    'pb-[calc(env(safe-area-inset-bottom,0px)+20px)]',
+    leaving
+      ? 'animate-out slide-out-to-bottom fill-mode-forwards duration-[250ms] ease-in'
+      : 'animate-in slide-in-from-bottom duration-300 ease-out',
+    clear ? 'shadow-[0_-12px_40px_rgba(0,0,0,0.25)]' : 'shadow-2xl',
+    className,
+  );
+  const pxMatch = [...sheetClass.matchAll(/(?:^|\s)px-(\d+(?:\.\d+)?)(?=\s|$)/g)].pop();
+  const inset = `${(pxMatch ? Number(pxMatch[1]) : 5) * 0.25}rem`;
+
   return createPortal(
     <div
       className={cn(
@@ -100,17 +114,9 @@ export function BottomSheet({
         aria-modal="true"
         aria-label={kicker ? `${kicker} · ${title}` : title}
         onClick={(e) => e.stopPropagation()}
-        className={cn(
-          'max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-background px-5 pt-2 text-foreground',
-          'pb-[calc(env(safe-area-inset-bottom,0px)+20px)]',
-          leaving
-            ? 'animate-out slide-out-to-bottom fill-mode-forwards duration-[250ms] ease-in'
-            : 'animate-in slide-in-from-bottom duration-300 ease-out',
-          clear ? 'shadow-[0_-12px_40px_rgba(0,0,0,0.25)]' : 'shadow-2xl',
-          className,
-        )}
+        className={sheetClass}
       >
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex shrink-0 items-center justify-between">
           <h2 className="flex min-w-0 items-baseline gap-2 font-serif text-[18px] font-bold leading-tight">
             <span className="truncate">{title}</span>
             {kicker && <span className="shrink-0 font-sans text-[13px] font-medium text-muted-foreground">{kicker}</span>}
@@ -124,7 +130,12 @@ export function BottomSheet({
             <Icon icon="hugeicons:cancel-01" className="h-5 w-5" />
           </button>
         </div>
-        {children}
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          style={{ marginInline: `-${inset}`, paddingInline: inset }}
+        >
+          {children}
+        </div>
       </div>
     </div>,
     document.body,
