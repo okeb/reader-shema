@@ -93,3 +93,4 @@ MODIFIER
 - **Choix** : dans « Modifier », le rond à gauche du nom déplie le sélecteur : « Aucune » (pastille de couleur), 40 suggestions, et une recherche dans toute la collection (mots anglais, service Iconify, celui d'où l'app charge déjà ses icônes ; seuls les mots tapés partent).
 - **Affichage** : l'icône, dans la couleur de l'étude, remplace la pastille dans le carnet, le sélecteur d'étude et l'accueil (`StudyMark`).
 - **Données** : champ facultatif `icon` (`hugeicons:…`), synchronisé avec l'étude ; un nom invalide est écarté à la lecture (`isStudyIconName`).
+- **Icônes des boutons (2026-12-31)** : à la demande de l'utilisateur, les onglets du carnet (Études `book-open-01`, Surlignés `highlighter`, Notes `notebook-pen`) et les boutons Créer, Modifier, Supprimer portent une icône à côté du libellé.

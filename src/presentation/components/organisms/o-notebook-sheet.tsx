@@ -45,10 +45,10 @@ interface NotebookSheetProps {
   onOpenHistory: () => void;
 }
 
-const TABS: { key: NotebookTab; label: string }[] = [
-  { key: 'etudes', label: 'Études' },
-  { key: 'surlignes', label: 'Surlignés' },
-  { key: 'notes', label: 'Notes' },
+const TABS: { key: NotebookTab; label: string; icon: string }[] = [
+  { key: 'etudes', label: 'Études', icon: 'hugeicons:book-open-01' },
+  { key: 'surlignes', label: 'Surlignés', icon: 'hugeicons:highlighter' },
+  { key: 'notes', label: 'Notes', icon: 'hugeicons:notebook-pen' },
 ];
 
 const bookOrder = new Map(BIBLE_BOOKS.map((b, i) => [b.id, i]));
@@ -156,8 +156,9 @@ export function NotebookSheet({
                 aria-selected={tab === t.key}
                 aria-controls={`carnet-panel-${t.key}`}
                 onClick={() => setTab(t.key)}
-                className={cn(DOCK_PILL, 'flex-1 px-2', tab === t.key ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
+                className={cn(DOCK_PILL, 'flex flex-1 items-center justify-center gap-1.5 px-2', tab === t.key ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
               >
+                <Icon icon={t.icon} aria-hidden className="h-[18px] w-[18px] shrink-0" />
                 {t.label}
               </button>
             ))}
@@ -262,7 +263,8 @@ function StudiesTab({ studies, notes, onOpen }: { studies: Study[]; notes: Note[
           maxLength={60}
           className="h-11 min-w-0 flex-1 rounded-full border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
         />
-        <button type="submit" disabled={!name.trim()} className={cn(DOCK_PILL, 'bg-primary/10 font-semibold text-primary hover:bg-primary/20 disabled:opacity-40')}>
+        <button type="submit" disabled={!name.trim()} className={cn(DOCK_PILL, 'flex items-center gap-1.5 bg-primary/10 font-semibold text-primary hover:bg-primary/20 disabled:opacity-40')}>
+          <Icon icon="hugeicons:add-01" aria-hidden className="h-[18px] w-[18px]" />
           Créer
         </button>
       </form>
@@ -512,10 +514,11 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
             }}
             className={cn(
               DOCK_PILL,
-              'w-full',
+              'flex w-full items-center justify-center gap-1.5',
               confirmDelete ? 'bg-destructive/15 font-semibold text-destructive' : 'bg-foreground/[0.08] text-foreground hover:bg-destructive/10 hover:text-destructive',
             )}
           >
+            <Icon icon="hugeicons:delete-02" aria-hidden className="h-[18px] w-[18px]" />
             {confirmDelete ? 'Toucher encore pour supprimer' : 'Supprimer cette étude'}
           </button>
           {confirmDelete && (
@@ -538,8 +541,9 @@ function StudyDetail({ study, notes, mode, setMode, version, onBack, onOpenPassa
         <button
           type="button"
           onClick={() => setMode('edit')}
-          className="h-9 rounded-full px-3 font-sans text-[14px] font-semibold text-primary transition-colors hover:bg-primary/10"
+          className="flex h-9 items-center gap-1.5 rounded-full px-3 font-sans text-[14px] font-semibold text-primary transition-colors hover:bg-primary/10"
         >
+          <Icon icon="hugeicons:edit-02" aria-hidden className="h-4 w-4" />
           Modifier
         </button>,
       )}
