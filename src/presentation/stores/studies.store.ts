@@ -4,8 +4,15 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 import { BOOKMARK_COLORS } from '@/src/domain/entities';
-import type { StudiesSnapshot, Study, StudyVerse } from '@/src/domain/entities/study.entity';
 import {
+  FAVORITES_STUDY_ID,
+  FAVORITES_STUDY_NAME,
+  type StudiesSnapshot,
+  type Study,
+  type StudyVerse,
+} from '@/src/domain/entities/study.entity';
+import {
+  FAVORITES_STUDY_COLOR,
   importLegacy,
   mergeSnapshots,
   moveVerse as moveInList,
@@ -44,6 +51,8 @@ interface StudiesState extends StudiesSnapshot {
   toggleVerses: (studyId: string, verses: StudyVerseInput[]) => void;
   moveVerse: (studyId: string, from: number, to: number) => void;
   setLastOpened: (id: string | null) => void;
+  /** Crée l'étude « Favoris » si elle n'a jamais existé (jamais après une suppression). */
+  ensureFavorites: () => void;
   /** Reprend les anciens signets et favoris pas encore repris. */
   runImport: (legacy: LegacyCollections) => void;
   /** Fusionne l'état venu d'un autre appareil. */
@@ -140,6 +149,23 @@ export const useStudies = create<StudiesState>()(
       setLastOpened: (id) =>
         set((s) => {
           s.lastOpenedId = id;
+        }),
+
+      ensureFavorites: () =>
+        set((s) => {
+          const key = `study:${FAVORITES_STUDY_ID}`;
+          if (s.studies.some((x) => x.id === FAVORITES_STUDY_ID)) return;
+          if (s.deleted.includes(FAVORITES_STUDY_ID) || s.imported.includes(key)) return;
+          const ts = Date.now();
+          s.studies.unshift({
+            id: FAVORITES_STUDY_ID,
+            name: FAVORITES_STUDY_NAME,
+            color: FAVORITES_STUDY_COLOR,
+            createdAt: 0,
+            updatedAt: ts,
+            verses: [],
+          });
+          s.imported.push(key);
         }),
 
       runImport: (legacy) => {
