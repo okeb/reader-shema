@@ -47,4 +47,5 @@ Les gestes les plus fréquents (chercher, tourner la page) sont au centre, sous 
 - **Téléphone seulement** (sous `md`). Le dock d'ordinateur et la barre d'actions de la sélection tactile ne changent pas.
 - **Flèches à 44 px** de large, pas 40 px comme dans le prototype.
 - **Carnet, en attendant la [spec 48](48-mobile-carnet.md)** : il ouvre le menu Signets, Mes notes, Favoris, et Historique, qui quitte le dock. « Lus récemment » dans la recherche viendra avec la [spec 46](46-mobile-recherche-par-mot.md).
+- **Style (2026-12-31, demande de l'utilisateur)** : le dock reprend la barre de sélection de verset. Il partage la même surface sombre (`DOCK_BAR`), les mêmes boutons icône + libellé de 11 px (`DOCK_ACTION_BTN`, `DOCK_ACTION_LABEL`) et la même entrée (`animate-fade-in-up`). Les styles vivent dans `a-floating-button`. Il compte cinq boutons : Carnet, Précédent, Rechercher, Suivant, Texte (icône `hugeicons:text-font`). Le menu Carnet (`m-dock-carnet`) reprend celui de « Plus ». En fin de chapitre, « Suivant » passe en couleur d'accent.
 - Masquage au défilement : `use-hide-on-scroll`. Le dock revient aussi près du bas de la page et quand le focus y entre.

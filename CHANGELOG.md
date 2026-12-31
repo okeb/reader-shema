@@ -9,6 +9,14 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.1] : 2026-12-31
+
+### Modifié
+
+- **Dock sur téléphone** : il prend l'apparence de la barre qui s'ouvre quand tu touches un verset. Même fond sombre, mêmes coins arrondis, mêmes icônes avec leur nom dessous : Carnet, Précédent, Rechercher, Suivant et Texte. Le menu du Carnet ressemble à celui de « Plus ».
+- **En-tête du chapitre** : il retrouve sa présentation d'avant, sans le grand numéro.
+- **Version en haut à droite** : la pastille a la même hauteur et la même taille de texte que le choix du livre au centre.
+
 ## [0.13.0] : 2026-12-31
 
 ### Ajouté

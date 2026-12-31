@@ -13,15 +13,6 @@ interface DockOverflowProps {
   toggleNotesPanel: () => void;
   /** Navigue vers la page dédiée Favoris. */
   onOpenFavorites: () => void;
-  /**
-   * `carnet` (dock du téléphone, spec 44) : bouton libellé « Carnet », avec l'Historique en plus,
-   * qui quitte le dock. En attendant le vrai carnet (spec 48, lot 2). Défaut : bouton-icône.
-   */
-  variant?: 'icon' | 'carnet';
-  historyPanelOpen?: boolean;
-  toggleHistoryPanel?: () => void;
-  /** Classes du déclencheur « Carnet » (fournies par le dock). */
-  triggerClassName?: string;
 }
 
 /**
@@ -38,15 +29,10 @@ export function DockOverflow({
   notesPanelOpen,
   toggleNotesPanel,
   onOpenFavorites,
-  variant = 'icon',
-  historyPanelOpen = false,
-  toggleHistoryPanel,
-  triggerClassName,
 }: DockOverflowProps) {
-  const carnet = variant === 'carnet';
   // Le bouton groupé reste « actif » tant qu'un des panneaux qu'il contient est ouvert —
   // repère visuel de l'origine du panneau, même menu fermé.
-  const anyPanelOpen = bookmarkPanelOpen || notesPanelOpen || (carnet && historyPanelOpen);
+  const anyPanelOpen = bookmarkPanelOpen || notesPanelOpen;
 
   const items = [
     {
@@ -73,18 +59,6 @@ export function DockOverflow({
       active: false,
       run: onOpenFavorites,
     },
-    ...(carnet && toggleHistoryPanel
-      ? [
-          {
-            key: 'history',
-            label: 'Historique',
-            hint: 'H',
-            icon: 'hugeicons:clock-01',
-            active: historyPanelOpen,
-            run: toggleHistoryPanel,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -92,24 +66,6 @@ export function DockOverflow({
       title="Notes, signets & favoris"
       panelClassName="w-56"
       active={anyPanelOpen}
-      align={carnet ? 'start' : 'center'}
-      renderTrigger={
-        carnet
-          ? ({ ref, open, toggle }) => (
-              <button
-                ref={ref}
-                type="button"
-                aria-expanded={open}
-                aria-haspopup="menu"
-                onClick={toggle}
-                className={cn(triggerClassName, (open || anyPanelOpen) && 'bg-white/10')}
-              >
-                <Icon icon="hugeicons:notebook-02" aria-hidden className="h-[22px] w-[22px]" />
-                Carnet
-              </button>
-            )
-          : undefined
-      }
       icon={<Icon icon="hugeicons:more-vertical-circle-01" className="h-[18px] w-[18px] rotate-90" />}
     >
       {(close) => (

@@ -4,12 +4,16 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import {
   FloatingButton,
+  DOCK_ACTION_BTN,
+  DOCK_ACTION_ICON,
+  DOCK_ACTION_LABEL,
+  DOCK_BAR,
   GLASS_PILL,
-  SELECTION_SURFACE,
 } from '@/src/presentation/components/atoms/a-floating-button';
 import { ReadingSettings } from './m-reading-settings';
 import { VersionPicker } from './m-version-picker';
 import { DockOverflow } from './m-dock-overflow';
+import { DockCarnet } from './m-dock-carnet';
 import { VerseActions, type VerseActionsBundle } from './m-verse-actions';
 import { useHideOnScroll } from '@/src/presentation/hooks/use-hide-on-scroll';
 import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
@@ -41,12 +45,6 @@ interface ReaderDockProps {
   goPrev: () => void;
   goNext: () => void;
 }
-
-/** Zone libellée du dock du téléphone (Carnet, Aa Texte) : 58 × 50 px. */
-const TAB =
-  'flex h-[50px] w-[58px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-3xl text-[12px] font-medium transition-colors hover:bg-white/10';
-/** Flèche de chapitre : 44 × 50 px (zone tactile d'au moins 44 px, décision spec 44). */
-const NAV = 'grid h-[50px] w-11 shrink-0 place-items-center rounded-[25px] transition-colors';
 
 /**
  * Dock d'outils façon dock macOS : barre horizontale centrée en bas, relief porté par le conteneur
@@ -87,73 +85,69 @@ export function ReaderDock({
 
   return (
     <>
-      {/* Téléphone (spec 44) : trois zones, Carnet · ‹ Rechercher › · Aa Texte. S'efface en descendant,
-          revient en remontant, en fin de chapitre et quand le focus y entre. */}
+      {/* Téléphone (spec 44) : Carnet · ‹ · Rechercher · › · Texte, dans le style de la barre de
+          sélection de verset (même surface, mêmes boutons, mêmes libellés, même entrée). S'efface
+          en descendant, revient en remontant, en fin de chapitre et quand le focus y entre. */}
       {!clusterMode && (
         <nav
           aria-label="Lecture"
           className={cn(
-            'fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] z-30 flex items-center gap-1 rounded-[34px] p-2 md:hidden',
-            'bg-[#1d1b1a] text-[#f6f2ee] shadow-[0_10px_30px_rgba(0,0,0,0.25)] dark:bg-[#2d2a28]',
-            'transition-transform duration-[250ms] ease-out focus-within:translate-y-0',
-            hidden && 'translate-y-[130px]',
+            'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 md:hidden',
+            GLASS_PILL,
+            DOCK_BAR,
+            'transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100',
+            hidden && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
           )}
         >
-          <DockOverflow
-            variant="carnet"
-            triggerClassName={TAB}
-            bookmarkPanelOpen={bookmarkPanelOpen}
-            toggleBookmarkPanel={toggleBookmarkPanel}
-            notesPanelOpen={notesPanelOpen}
-            toggleNotesPanel={toggleNotesPanel}
-            onOpenFavorites={onOpenFavorites}
-            historyPanelOpen={historyPanelOpen}
-            toggleHistoryPanel={toggleHistoryPanel}
-          />
-          <div className="flex min-w-0 flex-1 rounded-[25px] bg-white/[0.13]">
+          <span className="animate-fade-in-up flex w-full items-center px-1.5 py-1.5">
+            <DockCarnet
+              bookmarkPanelOpen={bookmarkPanelOpen}
+              toggleBookmarkPanel={toggleBookmarkPanel}
+              notesPanelOpen={notesPanelOpen}
+              toggleNotesPanel={toggleNotesPanel}
+              historyPanelOpen={historyPanelOpen}
+              toggleHistoryPanel={toggleHistoryPanel}
+              onOpenFavorites={onOpenFavorites}
+            />
             {arrows && (
               <button
                 type="button"
-                aria-label="Chapitre précédent"
                 aria-disabled={!canPrev}
                 onClick={() => canPrev && goPrev()}
-                className={cn(NAV, canPrev ? 'text-primary hover:bg-white/10' : 'cursor-default text-white/25')}
+                className={cn(DOCK_ACTION_BTN, !canPrev && 'pointer-events-none opacity-30')}
               >
-                <Icon icon="hugeicons:arrow-left-01" aria-hidden className="h-[22px] w-[22px]" />
+                <Icon icon="hugeicons:arrow-left-01" aria-hidden className={DOCK_ACTION_ICON} />
+                <span className={DOCK_ACTION_LABEL}>Précédent</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
-              className="flex h-[50px] min-w-0 flex-1 items-center justify-center rounded-[25px] text-[15px] font-semibold"
+              className={DOCK_ACTION_BTN}
             >
-              Rechercher
+              <Icon icon="hugeicons:search-01" aria-hidden className={DOCK_ACTION_ICON} />
+              <span className={DOCK_ACTION_LABEL}>Rechercher</span>
             </button>
             {arrows && (
               <button
                 type="button"
-                aria-label="Chapitre suivant"
                 aria-disabled={!canNext}
                 onClick={() => canNext && goNext()}
                 className={cn(
-                  NAV,
-                  !canNext
-                    ? 'cursor-default text-white/25'
-                    : atEnd
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-primary hover:bg-white/10',
+                  DOCK_ACTION_BTN,
+                  !canNext && 'pointer-events-none opacity-30',
+                  canNext && atEnd && 'bg-primary/10 text-primary',
                 )}
               >
-                <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-[22px] w-[22px]" />
+                <Icon icon="hugeicons:arrow-right-01" aria-hidden className={DOCK_ACTION_ICON} />
+                <span className={DOCK_ACTION_LABEL}>Suivant</span>
               </button>
             )}
-          </div>
-          <button type="button" onClick={onOpenTextSettings} aria-label="Texte et affichage" className={TAB}>
-            <span aria-hidden className="font-serif text-[19px] font-bold leading-[22px]">
-              Aa
-            </span>
-            <span aria-hidden>Texte</span>
-          </button>
+            <button type="button" onClick={onOpenTextSettings} className={DOCK_ACTION_BTN}>
+              <Icon icon="hugeicons:text-font" aria-hidden className={DOCK_ACTION_ICON} />
+              <span className={DOCK_ACTION_LABEL}>Texte</span>
+            </button>
+          </span>
         </nav>
       )}
 
@@ -167,7 +161,7 @@ export function ReaderDock({
           // Sélection : barre d'actions sur deux lignes, sur toute la largeur (cibles tactiles larges),
           // toujours sombre même en mode clair (SELECTION_SURFACE).
           clusterMode
-            ? cn(SELECTION_SURFACE, 'w-[calc(100vw-1.5rem)] max-w-md overflow-visible rounded-[22px]')
+            ? DOCK_BAR
             : 'overflow-x-auto rounded-full px-1.5 py-1',
         )}
       >
