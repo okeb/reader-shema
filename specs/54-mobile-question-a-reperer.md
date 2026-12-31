@@ -1,6 +1,6 @@
 # Spec 54 — Questions : lire en cherchant
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : M + éditorial · **Dépendances** : spec 19 (quiz), doctrine 00, [PR #2](https://github.com/okeb/reader-shema/pull/2) (questions réécrites)
+> **Statut** : En cours (code prêt, textes à relire) · **Priorité** : 🟠 Moyenne · **Effort** : M + éditorial · **Dépendances** : spec 19 (quiz), doctrine 00, [PR #2](https://github.com/okeb/reader-shema/pull/2) (questions réécrites)
 >
 > Modification **M12** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé, chapitre Genèse 2)
 
@@ -170,35 +170,24 @@ Les questions de la PR #2 emploient les mots et les noms de la BYM (Yitzhak, Sha
 
 ### 8.1 Données
 
-`Quiz` devient une union, distinguée par `kind`. Les questions au choix gardent leur format.
+`quiz.ts` garde ses 27 questions au choix : l'ordinateur continue de les afficher. Deux tables s'y ajoutent, par identifiant de question.
 
 ```ts
-interface QuestionBase {
-  id: string;            // "genese:2", inchangé
-  bookId: string;
-  chapter: number;
-  prompt: string;
-  explanation: string;
-  verseRef: { bookId: string; chapter: number; verse: string };
-  icon?: string;
-}
-
-interface FindQuestion extends QuestionBase {
-  kind: 'find';
+// quiz-find.ts : absente de cette table, la question reste au choix
+interface FindData {
   title: string;                  // « Le texte ne le nomme jamais. »
   answerVerses: number[];         // [16, 17]
   showAt: number;                 // 17 : l'explication s'ouvre dessous
   clue: string;
-  near?: Record<number, string>;  // { 9: "Vous brûlez…" }
+  near?: Record<number, string>;  // { 9: "Tu brûles…" }
+  trap?: boolean;                 // le dessin est un piège : la réponse n'en laisse que l'ombre
 }
 
-interface ChoiceQuestion extends QuestionBase {
-  kind: 'choice';
-  type: QuizType;
-  choices: QuizChoice[];
-  answer: string | string[];
-}
+// quiz-usual.ts : textes avec les noms usuels, pour la LSG et la Darby
+interface UsualTexts { prompt?: string; choices?: QuizChoice[]; explanation?: string }
 ```
+
+L'app tutoie : les pistes et les indices aussi.
 
 ### 8.2 Persistance
 
@@ -211,7 +200,8 @@ interface ChoiceQuestion extends QuestionBase {
 
 | Fichier | Changement |
 | --- | --- |
-| `src/shared/constants/quiz.ts` | Union de types, tri, indices et pistes |
+| `src/shared/constants/quiz-find.ts` | Nouveau : tri, indices et pistes |
+| `src/shared/constants/quiz-usual.ts` | Nouveau : noms usuels |
 | `src/presentation/hooks/use-find-question.ts` | Nouveau : recherche en cours, piste, réponse |
 | `src/presentation/components/molecules/m-find-question.tsx` | Nouveau : invitation et renvoi |
 | `src/presentation/components/molecules/m-find-question-bar.tsx` | Nouveau : barre à la place du dock |

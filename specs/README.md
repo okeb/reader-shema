@@ -61,8 +61,8 @@ la doctrine gagne.
 | 50 | [Présenter : l’aide-mémoire de celui qui parle](50-mobile-presenter.md) | 🟢 Basse | M | ✅ Implémenté | [spec 49](49-mobile-etude.md) |
 | 51 | [Réglages : un seul panneau au lieu de deux](51-mobile-reglages.md) | 🔴 Haute | M | ✅ Implémenté | spec 03 (réglages de lecture), spec 20 (couleur) |
 | 52 | [Accueil : lire tout de suite, ou reprendre](52-mobile-accueil.md) | 🔴 Haute | M | ✅ Implémenté | specs 04, 13, 16, 18 ; doctrine 00 ; lot 0 ([spec 42](42-refonte-mobile.md)) |
-| 53 | [Bouton « i » : le livre, les personnages et les scènes](53-mobile-infos-chapitre.md) | 🟠 Moyenne | M (technique) + éditorial | Proposé | fiche de livre existante ; doctrine 00 |
-| 54 | [Questions : lire en cherchant](54-mobile-question-a-reperer.md) | 🟠 Moyenne | M + éditorial | Proposé | spec 19 (quiz), doctrine 00 |
+| 53 | [Bouton « i » : le livre, les personnages et les scènes](53-mobile-infos-chapitre.md) | 🟠 Moyenne | M (technique) + éditorial | En cours | fiche de livre existante ; doctrine 00 |
+| 54 | [Questions : lire en cherchant](54-mobile-question-a-reperer.md) | 🟠 Moyenne | M + éditorial | En cours | spec 19 (quiz), doctrine 00 |
 | 55 | [Mots d’origine : le grec et l’hébreu sous le texte](55-mobile-mots-origine.md) | 🟠 Moyenne | L | Proposé | specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md) |
 | 56 | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M | En cours | lot 0 ; specs 22 et 39 (synchronisation) |
 | 57 | [Choix de la version au style du dock](57-mobile-choix-version.md) | 🟠 Moyenne | S | ✅ Implémenté | specs 43 et 44 |

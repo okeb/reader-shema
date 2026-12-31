@@ -1,6 +1,6 @@
 # Spec 53 — Bouton « i » : le livre, les personnages et les scènes
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
+> **Statut** : En cours (Marc prêt, textes à relire) · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
 >
 > Modification **M11** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -98,7 +98,9 @@ Toucher un nom ferme le panneau et colore ses paroles dans le texte. Le reste pa
 - Sans lieu ou sans personnage, la partie ne s’affiche pas. Sans les deux, l’onglet disparaît.
 - Chaque chapitre est relu par une personne avant sa mise en ligne.
 
-**Données par chapitre :** le plan, les lieux (nom, dessin, verset) et les paroles (nom, type, verset, début et fin). Les positions dépendent de la traduction : à saisir pour chaque version. Sans elles, colorer le verset entier.
+**Données par chapitre** (`src/shared/constants/chapter-scenes/<livre>.ts`) : les lieux, les autres scènes et les paroles. Le plan vient des intertitres du texte, il n'est pas à saisir. **Marc est le modèle** pour les autres livres.
+
+Une parole est bornée par ses premiers et derniers mots, version par version, et non par des positions : une révision du texte ne décale rien. Si ces mots ont changé, le verset entier s'allume.
 
 ### 4.2 La page d’un lieu
 
