@@ -22,6 +22,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **Questions et versions** : avec la Segond et la Darby, les questions emploient les noms usuels.
 - **Questions de chapitre** : elles sont toutes réécrites pour faire découvrir quelque chose : une idée reçue que le texte corrige, un mot hébreu ou grec, un détail que l'on survole. Chaque réponse se vérifie dans le passage.
 
+## [0.20.0] : 2026-12-31
+
+### Ajouté
+
+- **Mots d'origine sous le texte** : dans « Texte », coche Grec (ou Hébreu), Prononciation ou Numéro pour voir sous chaque mot français le mot d'origine qui lui correspond. Une ligne en haut du chapitre rappelle ton choix, et le verset que tu lis reste à sa place quand l'affichage change.
+- **Fiche d'un mot** : touche un mot pour voir son sens dans le dictionnaire, les autres façons dont il est traduit ailleurs, le verset en grec ou en hébreu, et passer au mot voisin avec les flèches. Le bouton « α Grec » du panneau d'un verset annote ce verset seul.
+
+### Modifié
+
+- **Fin de chapitre** : tout en bas de la page, la tuile « Suivant » prend un orange léger pour t'inviter à continuer.
+
 ## [0.19.4] : 2026-12-31
 
 ### Corrigé

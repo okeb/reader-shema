@@ -26,6 +26,8 @@ import {
   type AccentKey,
   type ReadingTint,
   type AvatarHarmony,
+  type OriginLayers,
+  hasOriginLayer,
   AVATAR_HARMONY_OPTIONS,
 } from '@/src/shared/constants/reader-preferences';
 import { jsonStorage } from './multi-key-storage';
@@ -105,6 +107,10 @@ interface ReaderPrefsState extends ReaderPreferences {
   toggleFocus: () => void;
   toggleQuiz: () => void;
   setStrongOriginalText: (on: boolean) => void;
+  /** Coche ou décoche une ligne sous les mots ; un choix non vide devient le « dernier choix ». */
+  setOriginLayer: (key: keyof OriginLayers, on: boolean) => void;
+  /** Remplace toutes les lignes (ex. « Afficher sous tout le texte », ou la croix du rappel). */
+  setOriginLayers: (layers: OriginLayers) => void;
   setAvatarHarmony: (harmony: AvatarHarmony) => void;
   setFollowAudio: (on: boolean) => void;
 }
@@ -130,6 +136,8 @@ function pickPrefs(s: ReaderPreferences): ReaderPreferences {
     reduceMotion: s.reduceMotion,
     quizEnabled: s.quizEnabled,
     strongOriginalText: s.strongOriginalText,
+    originLayers: s.originLayers,
+    originLastLayers: s.originLastLayers,
     avatarHarmony: s.avatarHarmony,
     followAudio: s.followAudio,
   };
@@ -162,6 +170,16 @@ export const useReaderPreferences = create<ReaderPrefsState>()(
       toggleFocus: () => set((s) => { s.focusMode = !s.focusMode; }),
       toggleQuiz: () => set((s) => { s.quizEnabled = !s.quizEnabled; }),
       setStrongOriginalText: (strongOriginalText) => set((s) => { s.strongOriginalText = strongOriginalText; }),
+      setOriginLayer: (key, on) =>
+        set((s) => {
+          s.originLayers = { ...(s.originLayers ?? READER_PREFS_DEFAULTS.originLayers), [key]: on };
+          if (hasOriginLayer(s.originLayers)) s.originLastLayers = { ...s.originLayers };
+        }),
+      setOriginLayers: (layers) =>
+        set((s) => {
+          s.originLayers = { ...layers };
+          if (hasOriginLayer(layers)) s.originLastLayers = { ...layers };
+        }),
       setAvatarHarmony: (avatarHarmony) => set((s) => { s.avatarHarmony = avatarHarmony; }),
       setFollowAudio: (followAudio) => set((s) => { s.followAudio = followAudio; }),
     })),

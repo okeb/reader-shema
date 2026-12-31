@@ -24,6 +24,8 @@ export interface StrongResume {
    */
   bookId: string;
   chapter: number;
+  /** Fiche d'un mot d'origine ouverte au téléphone (spec 55) : verset, rang du mot, verset annoté seul. */
+  origin?: { verse: number; index: number; single: boolean };
 }
 
 interface StrongResumeState {
