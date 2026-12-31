@@ -1,0 +1,72 @@
+# Spec 43 — Barre du haut : la version remplace la roue
+
+> **Statut** : Proposé · **Priorité** : 🔴 Haute · **Effort** : S · **Dépendances** : spec 12 (dock), spec 51 (réglages)
+>
+> Modification **M1** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
+
+## 1. Objectif
+
+La barre du haut dit ce qu’on lit : le livre, le chapitre et la version.
+
+## 2. Valeur utilisateur
+
+La version lue est visible et modifiable en un toucher, sans chercher dans un menu.
+
+## 3. Périmètre
+
+- **Inclus** : le comportement décrit ci-dessous, sur mobile.
+- **Exclu** (pour cette itération) : les réglages eux-mêmes ([spec 51](51-mobile-reglages.md)).
+
+## 4. Comportement et écrans
+
+**Aujourd’hui**
+
+```text
++------------------------------------+
+| [r]      < Marc 2 v >       (roue) |
++------------------------------------+
+| Markos (Marc)                  > i |
+| Chapitre 2                         |
+| 1 Texte du verset... (son)         |
+| 2 Texte du verset... (son)         |
+|                                    |
+| ( BYM v | hist | Aa | ... | loupe )|
++------------------------------------+
+```
+
+**Demain**
+
+```text
++------------------------------------+
+| [r]        Marc 2 v          BYM v |
++------------------------------------+
+| 2  Marc                        > i |
+|    Chapitre 2                      |
+| 1 Texte du verset...               |
+| 2 Texte du verset...               |
+|                                    |
+| (Carnet)( <  Rechercher  > )( Aa ) |
++------------------------------------+
+```
+
+- Déplacer le sélecteur de version du dock vers le haut à droite. Son menu garde « Version » et « Comparer avec… ».
+- Retirer la roue. Son contenu va dans [M9](51-mobile-reglages.md).
+- Retirer les flèches de chapitre du haut. Elles vont dans le dock ([M2](44-mobile-dock-trois-zones.md)).
+- Garder « Écouter le chapitre » et « Infos » à côté du titre.
+- Afficher le numéro de chapitre en très grand, à gauche du titre.
+
+## 5. Fichiers à modifier
+
+- `src/presentation/components/organisms/o-reader-topbar.tsx`
+- `src/presentation/components/molecules/m-book-chapter-selector.tsx`
+- `src/presentation/components/molecules/m-version-picker.tsx`
+
+## 6. Critères d'acceptation
+
+- [ ] La version lue est affichée en haut à droite ; la toucher ouvre le choix
+- [ ] La roue a disparu, et les flèches de chapitre sont dans le dock
+- [ ] Aucun réglage actuel n’a disparu
+
+## 7. Questions ouvertes
+
+Aucune à ce jour.
