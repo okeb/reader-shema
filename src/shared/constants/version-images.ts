@@ -5,6 +5,8 @@
  */
 const VERSIONS_WITH_IMAGE: ReadonlySet<string> = new Set<string>([
   'bym',
+  'lsg',
+  'darby',
 ]);
 
 /** Chemin de l'image de la version, ou `null` si elle n'en a pas encore. */

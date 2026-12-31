@@ -9,6 +9,14 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.13.4] : 2026-12-31
+
+### Modifié
+
+- **Dock** : il n'a plus de bordure.
+- **Choix de la version** : chaque Bible se présente par sa couverture, son traducteur, son édition et ses droits, au lieu d'un début de verset. Segond 1910 et Darby 1885 ont désormais leur couverture, tirée de leur page de titre d'origine.
+- **Réglages du texte sur téléphone** : « Texte et affichage » prend l'apparence du dock, comme le choix de la version. Les réglages sont rangés en sections repliables : polices, espacement du texte, couleur, logo, repères dans le texte et lecture. Un petit schéma montre l'effet de chaque choix : thème, interligne, largeur, fond, disposition, colonnes et repères. Le dock s'efface pendant les réglages et revient après la fermeture.
+
 ## [0.13.3] : 2026-12-31
 
 ### Modifié

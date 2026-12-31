@@ -29,8 +29,18 @@ export const DOCK_ACTION_BTN =
 export const DOCK_ACTION_ICON = 'h-[22px] w-[22px]';
 /** Libellé sous l'icône : 11 px, 10 px sous 360 px de large. */
 export const DOCK_ACTION_LABEL = 'text-center font-sans text-[11px] font-medium leading-none max-[359px]:text-[10px]';
-/** Conteneur de la barre (sombre, opaque, arrondi 22 px). À combiner avec `GLASS_PILL`. */
-export const DOCK_BAR = `${SELECTION_SURFACE} w-[calc(100vw-1.5rem)] max-w-md overflow-visible rounded-[22px]`;
+/** Conteneur de la barre (sombre, opaque, arrondi 22 px, sans bordure). À combiner avec `GLASS_PILL`. */
+export const DOCK_BAR = `${SELECTION_SURFACE} border-0 w-[calc(100vw-1.5rem)] max-w-md overflow-visible rounded-[22px]`;
+/**
+ * Feuille du bas au style du dock (spec 57) : même surface, décollée des bords de 12 px comme le
+ * dock, coins arrondis à 22 px. À passer en `className` de `BottomSheet`.
+ */
+export const DOCK_SHEET = `${SELECTION_SURFACE} mx-3 mb-[calc(env(safe-area-inset-bottom,0px)+12px)] max-h-[calc(88dvh-12px)] w-[calc(100%-1.5rem)] rounded-[22px] px-3 pb-4 shadow-lg`;
+/** Pastille de choix au style du dock : ton plus clair, active en orange. */
+export const DOCK_PILL = 'h-11 rounded-full px-4 text-sm font-medium transition-colors';
+export const DOCK_PILL_IDLE = 'bg-foreground/[0.08] text-foreground hover:bg-primary/10 hover:text-primary';
+export const DOCK_PILL_ACTIVE = 'bg-primary/10 font-semibold text-primary';
+
 /** Menu ouvert depuis la barre (« Plus », « Partager », « Carnet »). */
 export const DOCK_MENU = `${SELECTION_SURFACE} flex w-44 flex-col gap-0.5 rounded-xl p-1`;
 /** Élément d'un `DOCK_MENU`. */
