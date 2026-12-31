@@ -214,7 +214,7 @@ export function DoodleBible({ ref, still = false, enter = false }: DoodleArtProp
   useImperativeHandle(ref, () => ({ trigger: () => !still && flipMany() }), [still]);
 
   return (
-    <svg className={cn('dd-art', enter && 'dd-enter', still && 'dd-still')} viewBox={BIBLE_VIEWBOX} aria-hidden="true">
+    <svg className={cn('dd-art', enter && 'dd-enter', still && 'dd-still')} viewBox={BIBLE_VIEWBOX} preserveAspectRatio="xMinYMid meet" aria-hidden="true">
       <defs>
         <linearGradient id={`${uid}-cover`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#9a6634" />

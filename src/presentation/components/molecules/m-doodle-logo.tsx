@@ -66,20 +66,28 @@ export function DoodleLogo({ doodle, logo, className, replayKey }: DoodleLogoPro
             </button>
           )}
         </span>
-        {/* Le dessin est remonté (clé) à chaque retour, pour rejouer son entrée. */}
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
+        {/* Le dessin est remonté (clé) à chaque retour, pour rejouer son entrée. Un bloc et non un
+            <button> : Safari (iPhone) calcule mal la largeur d'un dessin à `aspect-ratio` dans un
+            bouton, l'étire et centre l'illustration au milieu de la barre. */}
+        <span
+          role="button"
           tabIndex={showDoodle ? 0 : -1}
           aria-hidden={!showDoodle || undefined}
           aria-label={`${doodle.label} : en savoir plus`}
+          onClick={() => setSheetOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setSheetOpen(true);
+            }
+          }}
           className={cn(
-            'origin-left transition-[opacity,transform] duration-500 ease-out',
+            'inline-block w-max cursor-pointer origin-left transition-[opacity,transform] duration-500 ease-out',
             showDoodle ? 'pointer-events-auto scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0',
           )}
         >
           <DoodleRenderer key={`${doodle.id}:${replayKey ?? ''}`} id={doodle.id} art={doodle.art} label={doodle.label} replay reactive={false} className={className} />
-        </button>
+        </span>
       </span>
       <DoodleSheet open={sheetOpen} doodle={doodle} onClose={() => setSheetOpen(false)} />
     </>
