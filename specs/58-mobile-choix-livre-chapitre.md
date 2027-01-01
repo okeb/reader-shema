@@ -1,6 +1,6 @@
 # Spec 58 — Choix du livre et du chapitre au style du dock
 
-> **Statut** : En cours · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 43](43-mobile-barre-du-haut.md) (barre du haut), [spec 57](57-mobile-choix-version.md) (feuille au style du dock)
+> **Statut** : Livré (2027-01-01) · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 43](43-mobile-barre-du-haut.md) (barre du haut), [spec 57](57-mobile-choix-version.md) (feuille au style du dock)
 >
 > Suite de la [refonte mobile](42-refonte-mobile.md), demandée par l'utilisateur le 2027-01-01 avec deux maquettes (« Choisir un livre », « Genèse · Choisir un chapitre »).
 
@@ -66,10 +66,10 @@ Aucune donnée nouvelle : les repères viennent de `useChapterMarkers`, la reche
 
 ## 7. Critères d'acceptation
 
-- [ ] Au téléphone, « Genèse 2 ▾ » ouvre la feuille sur les chapitres de Genèse, le 2 marqué
-- [ ] Le dock s'efface avant l'ouverture et revient après la fermeture
-- [ ] Toucher « 5 » ouvre Genèse 5 et ferme la feuille
-- [ ] « ‹ Livres » montre les livres par section, Genèse marqué
-- [ ] « jean » dans le filtre montre Jean et les épîtres ; Entrée ouvre les chapitres de Jean
-- [ ] Abdias (un chapitre) s'ouvre directement
-- [ ] À l'ordinateur, le menu d'origine reste inchangé
+- [x] Au téléphone, « Genèse 2 ▾ » ouvre la feuille sur les chapitres de Genèse, le 2 marqué
+- [x] Le dock s'efface avant l'ouverture et revient après la fermeture
+- [x] Toucher « 5 » ouvre Genèse 5 et ferme la feuille
+- [x] « ‹ Livres » montre les livres par section, Genèse marqué
+- [x] « jean » dans le filtre montre Jean et les épîtres ; Entrée ouvre les chapitres de Jean
+- [x] Abdias (un chapitre) s'ouvre directement
+- [x] À l'ordinateur, le menu d'origine reste inchangé

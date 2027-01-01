@@ -229,11 +229,11 @@ L'explication s'insère dans les deux mises en page, « verset par verset » et 
 ## 9. Critères d'acceptation
 
 - [ ] En Genèse 2, on peut lire tout le chapitre sans toucher à la question
-- [ ] Toucher le verset 9 donne une piste ; toucher le 16 ou le 17 ouvre l'explication sous le 17
-- [ ] « Montrer » ouvre la même explication
-- [ ] Sans lancer la recherche, la pastille « Et la pomme ? » au bout du verset 17 ouvre l'explication
-- [ ] Au bon verset, la pomme tombe et laisse un contour vide avec un point d'interrogation (sauf animations réduites)
-- [ ] L'invitation et la réponse suivent les maquettes du 2027-01-01
+- [x] Toucher le verset 9 donne une piste ; toucher le 16 ou le 17 ouvre l'explication sous le 17
+- [x] « Montrer » ouvre la même explication
+- [x] Sans lancer la recherche, la pastille « Et la pomme ? » au bout du verset 17 ouvre l'explication
+- [x] Au bon verset, la pomme tombe et laisse un contour vide avec un point d'interrogation (sauf animations réduites)
+- [x] L'invitation et la réponse suivent les maquettes du 2027-01-01
 - [ ] Pendant la recherche, toucher un verset n'ouvre pas le panneau du verset ; après « Arrêter », si
 - [ ] Après un rechargement, la question trouvée renvoie au verset 17 et la question masquée reste masquée
 - [ ] En Jean 3, la carte au choix est après le dernier verset, et rien n'est au-dessus du titre

@@ -14,6 +14,8 @@ interface BottomSheetProps {
   title: string;
   /** Mot court à côté du titre (ex. « Comparer » quand le titre est la référence). */
   kicker?: string;
+  /** Élément avant le titre, dans l'en-tête fixe (ex. « ‹ Livres », spec 58). */
+  leading?: ReactNode;
   children: ReactNode;
   /**
    * Sans voile sombre : le texte derrière reste visible, pour voir l'effet d'un réglage en direct
@@ -40,6 +42,7 @@ export function BottomSheet({
   onClose,
   title,
   kicker,
+  leading,
   children,
   clear = false,
   className,
@@ -116,8 +119,9 @@ export function BottomSheet({
         onClick={(e) => e.stopPropagation()}
         className={sheetClass}
       >
-        <div className="mb-2 flex shrink-0 items-center justify-between">
-          <h2 className="flex min-w-0 items-baseline gap-2 font-serif text-[18px] font-bold leading-tight">
+        <div className="mb-2 flex shrink-0 items-center justify-between gap-3">
+          {leading}
+          <h2 className="mr-auto flex min-w-0 items-baseline gap-2 font-serif text-[18px] font-bold leading-tight">
             <span className="truncate">{title}</span>
             {kicker && <span className="shrink-0 font-sans text-[13px] font-medium text-muted-foreground">{kicker}</span>}
           </h2>
