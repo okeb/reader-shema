@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Corrigé
+
+- **« Comparer » : le mot apparié s'affiche en couleur vive** (accent plein, texte inversé, visible sur les deux thèmes).
+
 ## [0.28.0] : 2027-01-02
 
 ### Ajouté
