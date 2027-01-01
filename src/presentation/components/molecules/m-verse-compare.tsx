@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
+import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { StrongFetchItem, StrongToken } from '@/src/domain/entities';
 import type { GetVersesTextResult, GetStrongsForVersesResult } from '@/src/domain/use-cases/bible';
@@ -77,9 +78,9 @@ interface VerseCompareProps {
  * « Comparer » (spec 47) : le texte original en tête (toggle persisté, spec 35), puis le verset
  * dans chaque version, une ligne par version avec sa pastille. Les mots qui diffèrent de la version
  * lue sont surlignés dans les autres (`<mark>`) et soulignés dans la version lue. Toucher un mot
- * source ou traduit l'apparie au mot original correspondant, par code Strong et rang — le jugement
- * « quelle version rend le mieux » se fait mot à mot. La comparaison ignore les majuscules, les
- * accents et la ponctuation (`compareTexts`).
+ * source ou traduit l'apparie au mot original correspondant, par code Strong et rang, et ouvre
+ * sous le verset une carte définition (translittération, morphologie, définition) — re-tap ou ×
+ * la referme. La comparaison ignore les majuscules, les accents et la ponctuation (`compareTexts`).
  */
 export function VerseCompare({ open, onClose, onExited, reference, items, primaryId }: VerseCompareProps) {
   const versions = useMemo(
@@ -109,7 +110,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
     })),
   });
   const loading = results.some((r) => r.isLoading);
-  const [selected, setSelected] = useState<Pairing | null>(null);
+  const [selected, setSelected] = useState<(Pairing & { itemId: string }) | null>(null);
 
   return (
     <BottomSheet
@@ -135,6 +136,14 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
             return { tokens: list, map: pairIndex(list ?? []) };
           });
           const lang = origTokens?.find((t) => t.lang)?.lang === 'hebrew' ? 'hebrew' : 'greek';
+          // La définition : le premier token chargé portant ce code Strong et sa définition.
+          const defToken =
+            selected == null || selected.itemId !== item.id
+              ? undefined
+              : pairs
+                  .map((p) => p.tokens?.find((tk) => tk.strong === selected.strong))
+                  .filter((t): t is StrongToken => t != null)
+                  .find((t) => t.definition) ?? pairs.flatMap((p) => p.tokens ?? []).find((tk) => tk.strong === selected.strong);
           const isSel = (p: Pairing | null) => p != null && selected != null && p.strong === selected.strong && p.rank === selected.rank;
           const pairsKey = (map: Map<string, Pairing>, w: string, n: number): Pairing | null => {
             const p = map.get(`${w}:${n}`);
@@ -185,7 +194,13 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                         key={`${oi}-${t.strong ?? ''}`}
                         type="button"
                         disabled={!t.strong}
-                        onClick={() => t.strong && setSelected({ strong: t.strong, rank })}
+                        onClick={() =>
+                          t.strong
+                            ? setSelected(
+                                isSel({ strong: t.strong, rank }) ? null : { strong: t.strong, rank, itemId: item.id },
+                              )
+                            : undefined
+                        }
                         className={cn(
                           'font-serif text-[16px] leading-snug',
                           lang === 'hebrew' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
@@ -198,6 +213,49 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                       </button>
                     );
                   })}
+                </div>
+              )}
+              {selected != null && selected.itemId === item.id && defToken && (
+                <div className="mb-3 rounded-[14px] bg-foreground/[4%] p-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {defToken.translit && (
+                      <span className="font-sans text-[18px] font-semibold leading-tight text-foreground">
+                        {defToken.translit.charAt(0).toUpperCase() + defToken.translit.slice(1)}
+                      </span>
+                    )}
+                    {defToken.lemma && (
+                      <span className="font-serif text-[17px] text-foreground/80">{defToken.lemma}</span>
+                    )}
+                    <span className="rounded bg-primary/15 px-1.5 font-sans text-[10px] font-bold text-primary">
+                      {defToken.strong?.replace(/^[HG]/, '') ?? ''}
+                    </span>
+                    {defToken.lang && (
+                      <span className="font-sans text-[12px] italic text-muted-foreground">
+                        ({defToken.lang === 'hebrew' ? 'hébreu' : 'grec'})
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Fermer la définition"
+                      onClick={() => setSelected(null)}
+                      className="ml-auto grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.08] hover:text-foreground"
+                    >
+                      <Icon icon="hugeicons:cancel-01" className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+                  {defToken.morph_fr && !/^[HG]?\d+$/.test(defToken.morph_fr) && !defToken.morph_fr.startsWith('V-') && (
+                    <span className="mt-1.5 inline-block rounded bg-purple-500/10 px-1.5 font-sans text-[10px] font-medium text-purple-600 dark:text-purple-300">
+                      {defToken.morph_fr}
+                    </span>
+                  )}
+                  {defToken.phonetique && (
+                    <p className="mt-1 font-mono text-[12px] text-muted-foreground">{defToken.phonetique}</p>
+                  )}
+                  {defToken.definition && (
+                    <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-foreground/85">
+                      {defToken.definition}
+                    </p>
+                  )}
                 </div>
               )}
               <ul className="divide-y divide-white/[8%]">
@@ -230,9 +288,9 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                               return (
                                 <span
                                   key={k}
-                                  onClick={pairing ? () => setSelected(pairing) : undefined}
+                                  onClick={pairing ? () => setSelected(isSel(pairing) ? null : { ...pairing, itemId: item.id }) : undefined}
                                   role={pairing ? 'button' : undefined}
-                                  title={pairing ? `Texte original : voir ce mot` : undefined}
+                                  title={pairing ? `Texte original  — définition` : undefined}
                                   className={cn(
                                     'underline decoration-primary/60 underline-offset-[3px]',
                                     pairing && 'cursor-pointer',
@@ -247,8 +305,8 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                               return (
                                 <mark
                                   key={k}
-                                  onClick={pairing ? () => setSelected(pairing) : undefined}
-                                  title={pairing ? 'Texte original : voir ce mot' : undefined}
+                                  onClick={pairing ? () => setSelected(isSel(pairing) ? null : { ...pairing, itemId: item.id }) : undefined}
+                                  title={pairing ? 'Texte original  — définition' : undefined}
                                   className={cn(
                                     'rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]',
                                     pairing && 'cursor-pointer hover:bg-primary/40',
@@ -262,8 +320,8 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                             return pairing ? (
                               <span
                                 key={k}
-                                onClick={() => setSelected(pairing)}
-                                title="Texte original : voir ce mot"
+                                onClick={() => setSelected(isSel(pairing) ? null : { ...pairing, itemId: item.id })}
+                                title="Texte original  — définition"
                                 className={cn(
                                   'cursor-pointer rounded-[3px] transition-colors hover:bg-foreground/[0.08]',
                                   active && 'bg-primary/20 font-semibold ring-1 ring-primary/40',
