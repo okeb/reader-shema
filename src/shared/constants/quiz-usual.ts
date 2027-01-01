@@ -14,7 +14,7 @@ export interface UsualTexts {
 export const USUAL_TEXTS: Record<string, UsualTexts> = {
   'genese:2': {
     explanation:
-      "Le texte parle seulement de « l'arbre de la connaissance du bien et du mal ». La pomme vient sans doute en partie du latin, où mālum veut dire « pomme » et malum « mal ».",
+      "Pas de pomme : seulement « l'arbre de la connaissance du bien et du mal ».\n\nLa pomme vient sans doute en partie du latin : mālum veut dire pomme, et malum veut dire mal.",
   },
   'genese:3': {
     explanation:

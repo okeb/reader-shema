@@ -5,7 +5,10 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { BIBLE_BOOKS, BOOK_SECTIONS, getBookById, searchBooks } from '@/src/shared/constants/bible-books';
 import { useChapterMarkers } from '@/src/presentation/hooks/use-chapter-markers';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
+import { openAfterDock, dockAway } from '@/src/presentation/lib/dock-away';
 import { BookMarkers, ChapterGrid, bookMarkerLabel } from './m-chapter-grid';
+import { BookChapterSheet } from './m-book-chapter-sheet';
 
 interface BookChapterSelectorProps {
   bookId: string;
@@ -40,6 +43,18 @@ export function BookChapterSelector({
   const [open, setOpen] = useState(false);
   const [popBookId, setPopBookId] = useState(bookId);
   const [search, setSearch] = useState('');
+  // Téléphone (spec 58) : la pastille ouvre une feuille au style du dock au lieu du menu. Le dock
+  // descend d'abord, puis la feuille monte ; il remonte quand elle est sortie.
+  const phone = usePhoneLayout();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(sheetTimer.current), []);
+  const openSheet = () => {
+    if (sheetOpen) return;
+    window.clearTimeout(sheetTimer.current);
+    sheetTimer.current = openAfterDock(() => setSheetOpen(true));
+  };
+  useEffect(() => () => dockAway(false), []);
 
   const ref = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -131,7 +146,9 @@ export function BookChapterSelector({
 
       {/* Déclencheur central */}
       <button
-        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="dialog"
+        aria-expanded={phone ? sheetOpen : open}
+        onClick={phone ? openSheet : () => setOpen((o) => !o)}
         className="group flex max-w-[260px] items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 transition-colors hover:bg-primary/5"
       >
         <span className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
@@ -139,7 +156,10 @@ export function BookChapterSelector({
         </span>
         <Icon
           icon="hugeicons:arrow-down-01"
-          className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-180')}
+          className={cn(
+            'h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-transform',
+            (phone ? sheetOpen : open) && 'rotate-180',
+          )}
         />
       </button>
 
@@ -151,8 +171,18 @@ export function BookChapterSelector({
         <Icon icon="hugeicons:arrow-right-01" className="h-4 w-4 shrink-0" />
       </button>
 
-      {/* Popover */}
-      {open && (
+      {phone && (
+        <BookChapterSheet
+          open={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          bookId={bookId}
+          chapter={chapter}
+          onSelect={onSelect}
+        />
+      )}
+
+      {/* Popover (ordinateur) */}
+      {open && !phone && (
         <div className="absolute left-1/2 top-full z-30 mt-2 w-[388px] max-w-[92vw] -translate-x-1/2 overflow-hidden rounded-xl border border-input bg-popover shadow-2xl">
           <div className="flex h-72">
             {/* Liste des livres */}

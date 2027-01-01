@@ -32,56 +32,59 @@ Une question au choix vient après le texte : la poser avant oblige à deviner.
 
 ### 5.1 Écrans
 
+Maquettes de l'utilisateur du 2027-01-01 (Genèse 2, sur iPhone).
+
 ```text
-1. L'INVITATION
+1. L'INVITATION : une ligne discrète, qui ne repousse presque plus le texte
 +------------------------------------+
 | 2  Genèse                          |
 |    Chapitre 2                      |
-|                                    |
-| (dessin) À repérer en lisant      X|
-|          Quel était le fruit       |
-|          défendu ?                 |
+| +--------------------------------+ |
+| | (pomme) À repérer en lisant  X | |
+| |         Quel était le fruit    | |
+| |         défendu ?              | |
+| +--------------------------------+ |
+| L'homme dans le jardin             |
+| 7 L'Éternel Dieu forma l'homme...  |
 +------------------------------------+
 
-2. PENDANT LA RECHERCHE
+2. PENDANT LA RECHERCHE : la barre prend la place du dock
 +------------------------------------+
 | 9 L'Éternel Dieu fit pousser...    |
-|                                    |
 | +--------------------------------+ |
 | | Quel était le fruit défendu ?  | |
-| | Lisez, puis touchez le verset  | |
+| | Lis, puis touche le verset     | |
 | | qui répond.                    | |
 | | (Un indice) (Montrer) (Arrêter)| |
 | +--------------------------------+ |
 +------------------------------------+
 
 3. UN VERSET PROCHE A ÉTÉ TOUCHÉ
-+------------------------------------+
-| | Quel était le fruit défendu ?  | |
-| | Vous brûlez : l'arbre est là.  | |
+| | Tu brûles : l'arbre est là.    | |
 | | Mais l'interdit, pas encore.   | |
-| | (Un indice) (Montrer) (Arrêter)| |
+
+4. LA RÉPONSE, SOUS LE VERSET 17 : une carte orange
++------------------------------------+
+| 17 mais tu ne mangeras pas...      |
+| +--------------------------------+ |
+| |        ( ? )  contour vide     | |
+| | Le texte ne le nomme jamais.   | |
+| | Pas de pomme : seulement       | |
+| | « l'arbre de la connaissance   | |
+| | du bien et du mal ».           | |
+| | La pomme vient sans doute...   | |
+| | [     Garder ce verset      ]  | |
+| +--------------------------------+ |
 +------------------------------------+
 
-4. LA RÉPONSE, SOUS LE VERSET 17
-+------------------------------------+
-| (dessin)                           |
-| Le texte ne le nomme jamais.       |
-| Pas de pomme : seulement « l'arbre |
-| de la connaissance du bien et du   |
-| mal ».                             |
-| La pomme vient sans doute en       |
-| partie du latin...                 |
-| (Garder ce verset)                 |
-+------------------------------------+
+5. SANS JOUER : une pastille au verset qui répond
+| 17 mais tu ne mangeras pas ... tu  |
+| mourras. (Et la pomme ?)           |
 
-5. AU RETOUR SUR LE CHAPITRE
-+------------------------------------+
-| (dessin) La réponse est au        X|
-|          verset 17                 |
-|          Quel était le fruit       |
-|          défendu ?                 |
-+------------------------------------+
+6. AU RETOUR SUR LE CHAPITRE
+| | ( ? )  La réponse est au       X | |
+| |        verset 17               | |
+| |        Quel était le fruit ... | |
 ```
 
 ### 5.2 Comportement
@@ -94,20 +97,28 @@ Une question au choix vient après le texte : la poser avant oblige à deviner.
 - **Un indice** : dit quoi chercher, sans donner le numéro du verset.
 - **Montrer** : mène à la réponse. L'explication est la même que si on l'avait trouvée.
 - **Garder ce verset** : ouvre le panneau du verset (surligner, note, étude), comme un toucher normal.
+- **Sans jouer** : celui qui lit sans lancer la recherche trouve, à la fin du verset où s'ouvre l'explication, une petite pastille (« Et la pomme ? » en Genèse 2, « Et la réponse ? » ailleurs). Un toucher montre la réponse, comme « Montrer ». La pastille disparaît pendant la recherche et une fois la réponse vue.
 - La croix masque la question de ce chapitre, avec un message « Question masquée ».
 - Changer de chapitre, revenir à l'accueil ou lancer « Paroles de » arrête la recherche.
 - Rien ne s'ouvre tout seul et rien ne bloque la lecture.
 
 ### 5.3 Le dessin
 
-Chaque question a un petit dessin. Avant la réponse, il ne doit pas la souffler. Pour Genèse 2, c'est un piège voulu : la pomme de l'invitation devient un contour vide avec un point d'interrogation. Si le dessin trahit la réponse, en prendre un neutre.
+Chaque question a un petit dessin en couleur (émoji Fluent), à gauche de l'invitation. Avant la réponse, il ne doit pas la souffler. Pour Genèse 2, c'est un piège voulu : au bon verset, la pomme tombe et laisse un contour vide, en pointillés, avec un point d'interrogation. Ce contour remplace ensuite la pomme dans l'invitation. Si le dessin trahit la réponse, en prendre un neutre.
+
+### 5.3 bis Apparence (maquettes du 2027-01-01)
+
+- **Invitation** : carte gris clair (`bg-foreground/[6%]`), coins de 26 px, serrée (12 px en haut et en bas), dessin de 48 px à gauche, « À repérer en lisant » en 14 px atténué, question en 17 px semi-gras, croix à droite. Peu d'écart avec le titre au-dessus et le texte en dessous.
+- **Barre** : inchangée (surface du dock, question en serif 18 px, trois pastilles).
+- **Réponse** : carte pleine de la couleur principale, texte sombre. Le dessin centré en haut, le titre en serif gras 24 px, l'explication en 15 px, un paragraphe par idée, et « Garder ce verset » en bouton sombre sur toute la largeur.
+- L'app tutoie : « Lis, puis touche le verset qui répond. »
 
 ### 5.4 Accessibilité
 
 - La barre annonce les pistes (`aria-live="polite"`). Après la réponse, le focus va à l'explication.
 - Boutons de 44 px au moins, texte de 16 px environ.
 - Au clavier, Entrée sur un verset répond et Échap arrête la recherche.
-- Si le téléphone réduit les animations, l'explication apparaît sans mouvement et le défilement est immédiat.
+- Si le téléphone réduit les animations, l'explication apparaît sans mouvement, la pomme ne tombe pas (le contour s'affiche directement) et le défilement est immédiat.
 
 ## 6. Question au choix
 
@@ -180,7 +191,8 @@ interface FindData {
   showAt: number;                 // 17 : l'explication s'ouvre dessous
   clue: string;
   near?: Record<number, string>;  // { 9: "Tu brûles…" }
-  trap?: boolean;                 // le dessin est un piège : la réponse n'en laisse que l'ombre
+  trap?: boolean;                 // le dessin est un piège : la pomme tombe, il reste un contour vide
+  peek?: string;                  // « Et la pomme ? » : pastille pour qui lit sans jouer
 }
 
 // quiz-usual.ts : textes avec les noms usuels, pour la LSG et la Darby
@@ -205,7 +217,8 @@ L'app tutoie : les pistes et les indices aussi.
 | `src/presentation/hooks/use-find-question.ts` | Nouveau : recherche en cours, piste, réponse |
 | `src/presentation/components/molecules/m-find-question.tsx` | Nouveau : invitation et renvoi |
 | `src/presentation/components/molecules/m-find-question-bar.tsx` | Nouveau : barre à la place du dock |
-| `src/presentation/components/molecules/m-find-answer.tsx` | Nouveau : explication sous le verset |
+| `src/presentation/components/molecules/m-find-answer.tsx` | Nouveau : explication sous le verset, carte orange |
+| `src/presentation/components/atoms/a-find-drawing.tsx` | Nouveau : dessin de la question, contour vide et chute de la pomme |
 | `src/presentation/stores/quiz-hidden.store.ts` | Nouveau : questions masquées |
 | `src/presentation/components/molecules/m-book-info-panel.tsx` | Au téléphone, n'affiche plus la carte au-dessus du titre |
 | `src/presentation/components/organisms/o-reader-content.tsx` | Toucher un verset répond ; explication après `showAt` ; carte au choix en fin de texte |
@@ -216,8 +229,11 @@ L'explication s'insère dans les deux mises en page, « verset par verset » et 
 ## 9. Critères d'acceptation
 
 - [ ] En Genèse 2, on peut lire tout le chapitre sans toucher à la question
-- [ ] Toucher le verset 9 donne une piste ; toucher le 16 ou le 17 ouvre l'explication sous le 17
-- [ ] « Montrer » ouvre la même explication
+- [x] Toucher le verset 9 donne une piste ; toucher le 16 ou le 17 ouvre l'explication sous le 17
+- [x] « Montrer » ouvre la même explication
+- [x] Sans lancer la recherche, la pastille « Et la pomme ? » au bout du verset 17 ouvre l'explication
+- [x] Au bon verset, la pomme tombe et laisse un contour vide avec un point d'interrogation (sauf animations réduites)
+- [x] L'invitation et la réponse suivent les maquettes du 2027-01-01
 - [ ] Pendant la recherche, toucher un verset n'ouvre pas le panneau du verset ; après « Arrêter », si
 - [ ] Après un rechargement, la question trouvée renvoie au verset 17 et la question masquée reste masquée
 - [ ] En Jean 3, la carte au choix est après le dernier verset, et rien n'est au-dessus du titre
