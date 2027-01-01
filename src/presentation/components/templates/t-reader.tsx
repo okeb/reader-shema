@@ -765,6 +765,17 @@ export function TReader({
     [selectionData, bmIdFor],
   );
 
+  /** Les ids bmIdFor de la sélection courante — pilules vives du carnet (spec 60). */
+  const carnetSelectionIds = useMemo(() => {
+    const ids: string[] = [];
+    for (const id of selection.selectedIds) {
+      const d = selectionData.get(id);
+      if (!d || !d.bookId || d.chapter == null || d.verse == null) continue;
+      ids.push(bmIdFor(d.bookId, d.chapter, d.verse));
+    }
+    return ids;
+  }, [selection.selectedIds, selectionData, bmIdFor]);
+
   // Ouvre le lecteur de note (index) sur la sélection (action « Note » du cluster, spec 34).
   // On affiche d'abord les notes déjà liées à la sélection (intersection) avant écriture ;
   // la création se fait depuis le viewer via `createNoteFromSelection`.
@@ -1312,6 +1323,7 @@ export function TReader({
         onClose={() => setCarnet(null)}
         onExited={() => dockAway(false)}
         version={primaryId}
+        currentVerseIds={carnetSelectionIds}
         onOpenPassage={openPassageFromCarnet}
         onEditNote={editNoteFromCarnet}
         onAddNote={addNoteFromCarnet}
