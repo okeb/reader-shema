@@ -66,6 +66,10 @@ FEUILLE « ÉCOUTE »
   - « Arrêter l'écoute » : arrête et ferme la feuille ; l'étage lecteur disparaît.
 - **Animations** (demande de l'utilisateur : « smooth, presque un effet de morphisme ») : le bloc et la pilule sont un seul élément qui se transforme. Largeur, coins, hauteur des deux étages, taille du bouton et marges s'animent ensemble (500 ms, courbe de détente à la iOS) ; la référence complète laisse place en fondu à la courte, ce qui part s'efface vite, ce qui arrive attend que la forme se pose. Quand l'écoute commence ou s'arrête, l'étage lecteur s'ouvre ou se referme de la même façon. Tout est coupé si les animations sont réduites.
 
+### Écouter la sélection (2027-01-01)
+
+À la demande de l'utilisateur, la barre de sélection du verset a un bouton « Écouter », juste avant « Copier » (ordinateur et téléphone). Il lit les versets sélectionnés, et eux seuls, dans l'ordre du texte, puis s'arrête sans enchaîner la suite du chapitre. Pendant la lecture, son icône devient l'égaliseur animé qui suit déjà le verset lu ; un toucher arrête la lecture et rend l'icône de lecture. Le bouton n'apparaît que si au moins un verset choisi a de l'audio.
+
 ## 5. Accessibilité
 
 - Le bouton lecture/pause a un nom qui suit l'état (« Mettre en pause », « Reprendre la lecture »).
@@ -76,6 +80,7 @@ FEUILLE « ÉCOUTE »
 
 | Fichier | Changement |
 | --- | --- |
+| `src/presentation/components/molecules/m-verse-actions.tsx` | Bouton « Écouter » de la sélection |
 | `src/presentation/components/molecules/m-dock-player.tsx` | Nouveau : étage lecteur, qui se transforme en pilule |
 | `src/presentation/components/molecules/m-listen-sheet.tsx` | Nouveau : feuille « Écoute » |
 | `src/presentation/components/molecules/m-reader-dock.tsx` | Étage lecteur dans le dock et dans la barre de sélection ; pilule repliée au lieu de l'effacement |
@@ -92,4 +97,5 @@ FEUILLE « ÉCOUTE »
 - [ ] Toucher un verset : la barre de sélection s'affiche sous l'étage lecteur
 - [x] La feuille « Écoute » change de verset, de vitesse, d'enchaînement, mène au verset lu et arrête l'écoute
 - [x] La vitesse choisie est gardée après un rechargement
+- [x] « Écouter » dans la barre de sélection lit les versets choisis seulement, montre l'égaliseur animé, et s'arrête au toucher.
 - [x] À l'ordinateur, le lecteur flottant ne change pas

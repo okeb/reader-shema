@@ -69,24 +69,33 @@ export function AAudioVerseButton({
     >
       {isCurrent ? (
         // Égaliseur 3 barres : animé pendant la lecture, figé en pause.
-        <span className="flex h-3.5 items-end gap-[2px]" aria-hidden>
-          <span
-            className={cn('w-[2px] rounded-full bg-primary', isPlaying && 'animate-eq')}
-            style={{ height: '60%', animationDelay: '0ms' }}
-          />
-          <span
-            className={cn('w-[2px] rounded-full bg-primary', isPlaying && 'animate-eq')}
-            style={{ height: '100%', animationDelay: '180ms' }}
-          />
-          <span
-            className={cn('w-[2px] rounded-full bg-primary', isPlaying && 'animate-eq')}
-            style={{ height: '60%', animationDelay: '360ms' }}
-          />
-        </span>
+        <AudioEq playing={isPlaying} />
       ) : (
         <Icon icon="hugeicons:volume-high" className="h-3 w-3" aria-hidden />
       )}
     </button>
+  );
+}
+
+/**
+ * Égaliseur 3 barres de la lecture audio (spec 37) : animé pendant la lecture, figé en pause. Repère
+ * du verset lu, repris par le bouton « Écouter » de la sélection (spec 59).
+ */
+export function AudioEq({ playing, className }: { playing: boolean; className?: string }) {
+  return (
+    <span className={cn('flex h-3.5 items-end gap-[2px]', className)} aria-hidden>
+      {[
+        ['60%', '0ms'],
+        ['100%', '180ms'],
+        ['60%', '360ms'],
+      ].map(([height, delay]) => (
+        <span
+          key={delay}
+          className={cn('w-[2px] rounded-full bg-primary', playing && 'animate-eq')}
+          style={{ height, animationDelay: delay }}
+        />
+      ))}
+    </span>
   );
 }
 
