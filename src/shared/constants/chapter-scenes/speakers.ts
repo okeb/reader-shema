@@ -64,6 +64,10 @@ export const SPEAKERS: Record<string, SpeakerName> = {
   aveugle: { usual: "L'aveugle" },
   zacchée: { usual: 'Zacchée', bym: 'Zakkay' },
   noble: { usual: 'Le noble' },
+  // Luc 23-24 : les malfaiteurs crucifiés, Cléopas d'Emmaüs.
+  malfaiteur: { usual: 'Un malfaiteur' },
+  'malfaiteur-bon': { usual: "L'autre malfaiteur" },
+  chleopas: { usual: 'Cléopas', bym: 'Cléopas' },
   'voix-cieux': { usual: 'Une voix des cieux' },
   'voix-nuee': { usual: 'Une voix dans la nuée' },
   'esprit-impur': { usual: "L'esprit impur" },
