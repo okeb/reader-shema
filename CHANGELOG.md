@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.31.1] : 2027-01-04
+
 ### Corrigé
 
 - **Panneau « i » de Luc, Jean, Ruth et Aggée relu** : les paroles s'allument sans déborder sur le récit ni sur la réplique suivante, les paroles qui manquaient sont ajoutées (la parabole des vignerons, l'économe et ses débiteurs, Nicodème…), plusieurs locuteurs sont rectifiés (les disciples de Jean, la Samaritaine, les deux hommes au tombeau…), et les noms suivent le texte lu (Boaz, Zachée, Sychar).
