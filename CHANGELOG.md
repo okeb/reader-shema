@@ -9,6 +9,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.26.0] : 2027-01-02
+
+### Ajouté
+
+- **Le panneau « i » s'ouvre sur Luc** : qui parle, les lieux et les scènes des chapitres 1 à 10 (la suite arrive : 11 à 24 en cours) ; la page du lieu **Jéricho** s'ajoute aux pages existantes.
+- **« Comparer » gagne le texte original** : le verset en hébreu ou en grec peut s'afficher au-dessus des versions (toggle mémorisé) ; toucher un mot, original ou traduit, allume son correspondant ; dans la version que tu lis, les mots concernés sont soulignés.
+
+### Modifié
+
+- **Notes : la note et ses versets se distinguent à la lecture** — dans la fiche d'une note, le texte de la note et celui des versets n'ont plus la même typographie.
+
 ## [0.25.0] : 2027-01-01
 
 ### Ajouté

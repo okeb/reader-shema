@@ -835,7 +835,7 @@ function NoteConsult({
         Retour aux notes
       </button>
       <h3 className="truncate font-serif text-[16px] font-semibold text-foreground">{anchor?.reference ?? 'Note'}</h3>
-      <p className="mt-2 whitespace-pre-line font-reader text-[15px] leading-[1.55] text-foreground">{note.text || 'Note vide'}</p>
+      <p className="mt-2 whitespace-pre-line font-sans text-[15px] leading-relaxed text-foreground">{note.text || 'Note vide'}</p>
       {note.verses.length > 0 && (
         <>
           <h4 className="mt-5 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
@@ -851,7 +851,7 @@ function NoteConsult({
                 >
                   {v.reference}
                 </button>
-                <p className="mt-2 font-reader text-[15px] leading-[1.55] text-foreground/90">{v.text || v.reference}</p>
+                <p className="mt-2 font-reader text-[14px] leading-[1.55] text-muted-foreground">{v.text || v.reference}</p>
               </li>
             ))}
           </ul>
