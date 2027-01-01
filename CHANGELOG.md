@@ -9,6 +9,18 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.29.0] : 2027-01-03
+
+### Ajouté
+
+- **Luc complet au panneau « i »** : les 24 chapitres sont désormais renseignés, de la Nativité à l'ascension — qui parle, les lieux, les scènes et les sources (l'ajout précédent n'en couvrait que 10).
+- **« Comparer » : la définition du mot original** — toucher un mot, original ou traduit, ouvre sous le verset une carte repliable avec la translittération, la morphologie et la définition du mot source.
+
+### Corrigé
+
+- **« Comparer » : l'appariement devient symétrique** — toucher un mot dans n'importe quelle ligne (texte original ou une version) allume son équivalent dans les autres lignes et le texte original.
+- **« Comparer » : le mot apparié s'affiche en couleur vive** — accent plein, texte inversé, visible sur les deux thèmes.
+
 ## [0.28.0] : 2027-01-02
 
 ### Ajouté

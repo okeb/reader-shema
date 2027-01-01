@@ -192,7 +192,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                           lang === 'hebrew' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
                           'rounded px-1 transition-colors',
                           t.strong ? 'hover:bg-foreground/[0.10]' : 'opacity-60',
-                          active && 'bg-primary/20 font-semibold text-foreground shadow-sm ring-1 ring-primary/40',
+                          active && 'rounded-[3px] bg-primary px-0.5 font-semibold text-background shadow-sm',
                         )}
                       >
                         {word}
@@ -280,7 +280,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                                   className={cn(
                                     'underline decoration-primary/60 underline-offset-[3px]',
                                     pairing && 'cursor-pointer',
-                                    active && 'rounded-[3px] bg-primary/20 font-semibold no-underline ring-1 ring-primary/40',
+                                    active && 'rounded-[3px] bg-primary px-0.5 font-semibold text-background shadow-sm no-underline',
                                   )}
                                 >
                                   {t.text}
@@ -296,7 +296,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                                   className={cn(
                                     'rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]',
                                     pairing && 'cursor-pointer hover:bg-primary/40',
-                                    active && 'font-semibold ring-1 ring-primary/40',
+                                    active && 'rounded-[3px] bg-primary px-0.5 text-background shadow-sm font-semibold',
                                   )}
                                 >
                                   {t.text}
@@ -310,7 +310,7 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                                 title="Texte original  — définition"
                                 className={cn(
                                   'cursor-pointer rounded-[3px] transition-colors hover:bg-foreground/[0.08]',
-                                  active && 'bg-primary/20 font-semibold ring-1 ring-primary/40',
+                                  active && 'rounded-[3px] bg-primary px-0.5 text-background shadow-sm font-semibold',
                                 )}
                               >
                                 {t.text}
