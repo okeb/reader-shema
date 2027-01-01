@@ -1,6 +1,6 @@
 # Spec 53 — Bouton « i » : le livre, les personnages et les scènes
 
-> **Statut** : En cours (Marc prêt, textes à relire) · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
+> **Statut** : En cours (Marc, Aggée, Ruth et Jonas prêts, textes à relire ; vérification automatique en place) · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
 >
 > Modification **M11** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -65,6 +65,7 @@ ONGLET PERSONNAGES ET SCÈNES
 - « Qui parle » n’affiche que des noms, en boutons. « Lieux à découvrir » affiche deux cartes par ligne : un dessin, le lieu, le verset. Toucher une carte ouvre la page du lieu (§ 4.2).
 - « Autres scènes » est une simple liste, pour les endroits sans page (une maison, des champs). Toucher une ligne mène au verset.
 - Texte de 16 px environ, cibles de 44 px au moins.
+- **Sources** : en bas de l'onglet « Personnages et scènes », la liste « Pour vérifier, et aller plus loin ». Chaque ligne est un renvoi interne (elle ouvre le verset) ou un lien externe (nouvel onglet). Le livre renseigné fournit son champ `sources`, commun à tous ses chapitres ; `scenes:check` exige https et vérifie chaque renvoi dans les trois textes.
 
 Toucher un nom ferme le panneau et colore ses paroles dans le texte. Le reste passe en gris.
 
@@ -170,3 +171,24 @@ Une parole est bornée par ses premiers et derniers mots, version par version, e
 ## 7. Questions ouvertes
 
 - **Personnages et lieux :** qui remplit et relit les chapitres, et par quel livre commencer ?
+
+## 8. Suivi des livres
+
+Le pipeline, testé avec Aggée (2 chapitres, pilote du déploiement) :
+
+1. rédaction du brouillon `<livre>.ts` (IA, mêmes règles que Marc : ne jamais trancher quand le texte ne dit pas qui parle ; `pretres` et `peuple` en groupes génériques) ;
+2. **vérification automatique** : `npm run scenes:check` (scripts/check-chapter-scenes.ts) — chaque ancre doit se retrouver dans le verset de sa version (BYM, LSG, Darby) avec la normalisation exacte du runtime ; locuteurs, lieux et sources doivent exister (renvois internes vérifiés dans les trois textes, liens https) ;
+3. branchage dans `LOADERS` (`src/shared/constants/chapter-scenes/index.ts`) ;
+4. relecture dans l'app, puis cochage ci-dessous.
+
+| Livre | Données | Ancres (`scenes:check`) | Relecture |
+|---|---|---|---|
+| Marc | prêt | ✓ (11 ancres LSG obsolètes corrigées 2027-01) | à relire |
+| Aggée | prêt (pilote) | ✓ | à relire |
+| Ruth | prêt | ✓ | à relire |
+| Jonas | prêt (psaume ch. 2, versifications différentes entre LSG et les autres) | ✓ | à relire |
+
+Règle des cartes de lieu : les **lieux nommés par le texte** d'abord. Le décor certain mais non nommé passe sinon par les scènes du panneau et les moments de la page du lieu. **Exception documentée** : une carte peut être ajoutée quand le lieu de l'action est certain (tout le livre ou tout le chapitre s'y passe) ; la justification se met dans l'en-tête du fichier du livre. Premier cas : Aggée — tout le livre est prononcé au temple, à Yeroushalaim (520 av. J.-C., deuxième année de Darius Iᵉʳ), cartes liées à 1:4 et 2:3.
+
+Le check a révélé que les ancres LSG de Marc avaient été écrites pour un ancien texte (artefacts Strong `(5737)`, mots collés) ; la db actuelle est nettoyée. Le garde-fou est désormais le premier maillon obligatoire de l'ajout d'un livre.
+

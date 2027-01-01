@@ -1,4 +1,4 @@
-import type { BookScenes } from '.';
+import type { BookScenes, Source } from '.';
 
 /**
  * Évangile de Marc (spec 53), modèle pour les autres livres. Rédigé avec une IA, positions vérifiées dans
@@ -38,7 +38,7 @@ export const MARC: BookScenes = {
       { v: 10, by: ['jesus'], at: { bym: ['Mais afin que vous', 'sur la Terre'], darby: ['Or, afin que vous', 'pardonner les péchés'] } },
       { v: 11, by: ['jesus'], at: { lsg: ["Je te l'ordonne,", "Je te l'ordonne,"] } },
       { v: 11, by: ['jesus'], at: { bym: null, lsg: ['lève-toi, prends ton lit,'], darby: null } },
-      { v: 12, by: ['foule'], at: { bym: ["Nous n'avons jamais rien"], lsg: ["Nous n'avonsjamais rien vu"], darby: ["Nous n'avons jamais vu"] } },
+      { v: 12, by: ['foule'], at: { bym: ["Nous n'avons jamais rien"], lsg: ["Nous n'avons jamais rien vu"], darby: ["Nous n'avons jamais vu"] } },
       { v: 14, by: ['jesus'], at: { bym: ['Suis-moi.', 'Suis-moi.'], lsg: ['Suis-moi.', 'Suis-moi.'], darby: ['Suis-moi.', 'Suis-moi.'] } },
       { v: 16, by: ['scribes', 'pharisiens'], at: { bym: ['Pourquoi mange-t-il et boit-il'], lsg: ['Pourquoi mange-t-il et boit-il'], darby: ['Pourquoi mange-t-il et boit-il'] } },
       { v: 17, by: ['jesus'], at: { bym: ['Ce ne sont pas'], lsg: ['Ce ne sont pas'], darby: ['Ceux qui sont en'] } },
@@ -114,7 +114,7 @@ export const MARC: BookScenes = {
       { v: 31, by: ['disciples'], at: { bym: ['Tu vois que la'], lsg: ['Tu vois la foule'], darby: ['Tu vois la foule'] } },
       { v: 34, by: ['jesus'], at: { bym: ['Ma fille, ta foi'], lsg: ['Ma fille, ta foi'], darby: ['[Ma] fille, ta foi'] } },
       { v: 35, by: ['gens-jairus'], at: { bym: ['Ta fille est morte.'], lsg: ['Ta fille est morte'], darby: ['Ta fille est morte'] } },
-      { v: 36, by: ['jesus'], at: { bym: ["N'aie pas peur, crois"], lsg: ['Ne crains (5737) pas,'], darby: ['Ne crains pas, crois'] } },
+      { v: 36, by: ['jesus'], at: { bym: ["N'aie pas peur, crois"], lsg: ['Ne crains pas,'], darby: ['Ne crains pas, crois'] } },
       { v: 39, by: ['jesus'], at: { bym: ['Pourquoi faites-vous tout ce'], lsg: ['Pourquoi faites-vous du bruit,'], darby: ['Pourquoi faites-vous ce tumulte,'] } },
       { v: 41, by: ['jesus'], at: { bym: ['Talitha koumi,', 'Talitha koumi,'], lsg: ['Talitha koumi,', 'Talitha koumi,'], darby: ['Talitha coumi ;', 'Talitha coumi ;'] } },
       { v: 41, by: ['jesus'], at: { bym: ['Jeune fille, je te'], lsg: ['Jeune fille, lève-toi, je'], darby: ['Jeune fille, je te'] } },
@@ -133,7 +133,7 @@ export const MARC: BookScenes = {
       { v: 15, by: ['gens'], at: { bym: ["C'est Éliyah.", "C'est Éliyah."], lsg: ["C'est Elie.", "C'est Elie."], darby: ["C'est Élie ;", "C'est Élie ;"] } },
       { v: 15, by: ['gens'], at: { bym: ["C'est un prophète, ou"], lsg: ["C'est un prophète comme"], darby: ["C'est un prophète, comme"] } },
       { v: 16, by: ['herode'], at: { bym: ['Ce Yohanan que moi'], lsg: ["Ce Jean que j'ai"], darby: ["C'est Jean que j'ai"] } },
-      { v: 18, by: ['jean-baptiste'], at: { bym: ["Il n'est pas légal"], lsg: ["Il ne t'estpas permis"], darby: ["Il ne t'est pas"] } },
+      { v: 18, by: ['jean-baptiste'], at: { bym: ["Il n'est pas légal"], lsg: ["Il ne t'est pas permis"], darby: ["Il ne t'est pas"] } },
       { v: 22, by: ['herode'], at: { bym: ['Demande-moi ce que tu'], lsg: ['Demande-moi ce que tu'], darby: ['Demande-moi tout ce que'] } },
       { v: 23, by: ['herode'], at: { bym: ['Quoi que ce soit'], lsg: ['Ce que tu me'], darby: ['Tout ce que tu'] } },
       { v: 24, by: ['fille-herodias'], at: { bym: ['Que demanderai-je ?', 'Que demanderai-je ?'], lsg: ['Que demanderai-je ?', 'Que demanderai-je ?'], darby: ['Que dois-je demander ?', 'dois-je demander ?'] } },
@@ -146,7 +146,7 @@ export const MARC: BookScenes = {
       { v: 37, by: ['disciples'], at: { bym: ['Irions-nous acheter des pains'], lsg: ['Irions-nous acheter des pains'], darby: ['Irons-nous acheter pour 200'] } },
       { v: 38, by: ['jesus'], at: { bym: ['Combien avez-vous de pains', 'Allez et voyez.'], lsg: ['Combien avez-vous de pains', '? Allez voir.'], darby: ['Combien de pains avez-vous', 'Allez et regardez.'] } },
       { v: 38, by: ['disciples'], at: { bym: ['Cinq, et deux poissons.'], lsg: ['Cinq, et deux poissons.'], darby: ['Cinq, et deux poissons.'] } },
-      { v: 50, by: ['jesus'], at: { bym: ["Ayez confiance, c'est moi,"], lsg: ["Rassurez-vous, c'est moi, n'ayezpas"], darby: ['Ayez bon courage ;'] } },
+      { v: 50, by: ['jesus'], at: { bym: ["Ayez confiance, c'est moi,"], lsg: ["Rassurez-vous, c'est moi,"], darby: ['Ayez bon courage ;'] } },
     ],
   },
   7: {
@@ -189,7 +189,7 @@ export const MARC: BookScenes = {
       { v: 19, by: ['disciples'], at: { bym: ['12.'], lsg: ['Douze,', 'Douze,'], darby: ['Douze.'] } },
       { v: 20, by: ['jesus'], at: { bym: ["Et quand j'ai rompu", 'avez-vous emportées ?'], lsg: ["Et quand j'ai rompu", 'avez-vous emportées ?'], darby: ['Et quand [je rompis]', 'de morceaux ?'] } },
       { v: 20, by: ['disciples'], at: { bym: ['7.'], lsg: ['Sept,', 'Sept,'], darby: ['Sept.'] } },
-      { v: 21, by: ['jesus'], at: { bym: ['Comment ne comprenez-vous pas'], lsg: ['Ne comprenez-vous pasencore ?'], darby: ['Comment ne comprenez-vous pas'] } },
+      { v: 21, by: ['jesus'], at: { bym: ['Comment ne comprenez-vous pas'], lsg: ['Ne comprenez-vous pas encore ?'], darby: ['Comment ne comprenez-vous pas'] } },
       { v: 24, by: ['aveugle-bethsaida'], at: { bym: ['Je vois des humains,'], lsg: ["J'aperçois les hommes, mais"], darby: ['Je vois des hommes,'] } },
       { v: 26, by: ['jesus'], at: { bym: ["N'entre pas dans le"], lsg: ["N'entre pas au village."], darby: ["N'entre pas dans la"] } },
       { v: 27, by: ['jesus'], at: { bym: ['Qui dit-on que je'], lsg: ['Qui dit-on que je'], darby: ['Qui disent les hommes'] } },
@@ -280,7 +280,7 @@ export const MARC: BookScenes = {
       { v: 51, by: ['jesus'], at: { bym: ['Que veux-tu que je', 'pour toi ?'], lsg: ['Que veux-tu que je', 'te fasse ?'], darby: ['Que veux-tu que je', 'te fasse ?'] } },
       { v: 51, by: ['bartimee'], at: { bym: ['Rhabboni, que je recouvre'], lsg: ['Rabbouni,', 'Rabbouni,'], darby: ['Rabboni, que je recouvre'] } },
       { v: 51, by: ['bartimee'], at: { bym: null, lsg: ['que je recouvre la'], darby: null } },
-      { v: 52, by: ['jesus'], at: { bym: ["Va, ta foi t'a", "foi t'a sauvé."], lsg: ['Va, ta foi t', "t 'a sauvé."], darby: ["Va, ta foi t'a", "t'a guéri ;"] } },
+      { v: 52, by: ['jesus'], at: { bym: ["Va, ta foi t'a", "foi t'a sauvé."], lsg: ['Va, ta foi t', "t'a sauvé."], darby: ["Va, ta foi t'a", "t'a guéri ;"] } },
     ],
   },
   11: {
@@ -293,7 +293,7 @@ export const MARC: BookScenes = {
       { v: 9, by: ['foule'], at: { bym: ['Hosanna ! Béni soit'], lsg: ['Hosanna ! Béni soit'], darby: ['Hosanna, béni soit celui'] } },
       { v: 10, by: ['foule'] },
       { v: 14, by: ['jesus'], at: { bym: ["Plus jamais, pour l'éternité,", 'de toi !'], lsg: ['Que jamais personne ne', 'ton fruit !'], darby: ['Que désormais personne ne', 'fruit de toi.'] } },
-      { v: 17, by: ['jesus'], at: { bym: ["N'est-il pas écrit :"], lsg: ["N'est-ilpas écrit : Ma"], darby: ["N'est-il pas écrit :"] } },
+      { v: 17, by: ['jesus'], at: { bym: ["N'est-il pas écrit :"], lsg: ["N'est-il pas écrit :"], darby: ["N'est-il pas écrit :"] } },
       { v: 21, by: ['pierre'], at: { bym: ['Rabbi, voici, le figuier'], lsg: ['Rabbi, regarde, le figuier'], darby: ['Rabbi, voici, le figuier'] } },
       { v: 22, by: ['jesus'], at: { bym: ['Ayez foi en Elohîm.'], lsg: ['Ayez foi en Dieu.'], darby: ['Ayez foi en Dieu.'] } },
       { v: [23, 26], by: ['jesus'] },
@@ -360,7 +360,7 @@ export const MARC: BookScenes = {
       { v: 13, by: ['jesus'], at: { bym: ['Allez dans la ville,'], lsg: ['Allez à la ville'], darby: ['Allez à la ville'] } },
       { v: [14, 15], by: ['jesus'] },
       { v: 18, by: ['jesus'], at: { bym: ['Amen, je vous le'], lsg: ['Je vous le dis'], darby: ['En vérité, je vous'] } },
-      { v: 19, by: ['disciples'], at: { bym: ['Est-ce moi ?', 'Est-ce moi ?'], lsg: ['Est-ce moi?'], darby: ['Est-ce moi ?', 'Est-ce moi ?'] } },
+      { v: 19, by: ['disciples'], at: { bym: ['Est-ce moi ?', 'Est-ce moi ?'], lsg: ['Est-ce moi ?'], darby: ['Est-ce moi ?', 'Est-ce moi ?'] } },
       { v: 19, by: ['disciples'], at: { bym: ['Est-ce moi ?'], darby: ['Est-ce moi ?'], lsg: null } },
       { v: 20, by: ['jesus'], at: { bym: ["C'est l'un des douze"], lsg: ["C'est l'un des douze,"], darby: ["C'est l'un d'entre les"] } },
       { v: 21, by: ['jesus'] },
@@ -377,7 +377,7 @@ export const MARC: BookScenes = {
       { v: 36, by: ['jesus'], at: { bym: ['Abba, Père, toutes choses'], lsg: ['Abba, Père, toutes choses'], darby: ['Abba, Père, toutes choses'] } },
       { v: 37, by: ['jesus'], at: { bym: ["Shim'ôn, tu dors !"], lsg: ['Simon, tu dors !'], darby: ['Simon, tu dors ?'] } },
       { v: 38, by: ['jesus'] },
-      { v: 41, by: ['jesus'], at: { bym: ['Dormez maintenant, et reposez-vous'], lsg: ['Dormez (5720) maintenant, et'], darby: ['Dormez dorénavant et reposez-vous'] } },
+      { v: 41, by: ['jesus'], at: { bym: ['Dormez maintenant, et reposez-vous'], lsg: ['Dormez maintenant,'], darby: ['Dormez dorénavant et reposez-vous'] } },
       { v: 42, by: ['jesus'] },
       { v: 44, by: ['judas'], at: { bym: ["Celui que j'embrasserai, c'est"], lsg: ['Celui que je baiserai,'], darby: ["Celui que j'embrasserai, c'est"] } },
       { v: 45, by: ['judas'], at: { bym: ['Rabbi, Rabbi !', 'Rabbi, Rabbi !'], lsg: ['Rabbi !', 'Rabbi !'], darby: ['Rabbi, Rabbi !', 'Rabbi, Rabbi !'] } },
@@ -407,10 +407,10 @@ export const MARC: BookScenes = {
       { v: 4, by: ['pilate'], at: { bym: ['Ne réponds-tu rien ?'], lsg: ['Ne réponds-tu rien ?'], darby: ['Ne réponds-tu rien ?'] } },
       { v: 9, by: ['pilate'], at: { bym: ['Voulez-vous que je vous'], lsg: ['Voulez-vous que je vous'], darby: ['Voulez-vous que je vous'] } },
       { v: 12, by: ['pilate'], at: { bym: ['Que voulez-vous donc que'], lsg: ['Que voulez-vous donc que'], darby: ['Que voulez-vous donc que'] } },
-      { v: 13, by: ['foule'], at: { bym: ['Crucifie-le !'], lsg: ['Crucifie-le!'], darby: ['Crucifie-le !'] } },
+      { v: 13, by: ['foule'], at: { bym: ['Crucifie-le !'], lsg: ['Crucifie-le !'], darby: ['Crucifie-le !'] } },
       { v: 14, by: ['pilate'], at: { bym: ['Mais quel mal a-t-il', 'a-t-il fait ?'], lsg: ['Quel mal a-t-il fait', 'a-t-il fait ?'], darby: ['Mais quel mal a-t-il', 'a-t-il fait ?'] } },
-      { v: 14, by: ['foule'], at: { bym: ['Crucifie-le !'], lsg: ['Crucifie-le!'], darby: ['Crucifie-le !'] } },
-      { v: 18, by: ['soldats'], at: { bym: ['Nous te saluons, Roi'], lsg: ['Salut, roi des Juifs!'], darby: ['Salut, roi des Juifs'] } },
+      { v: 14, by: ['foule'], at: { bym: ['Crucifie-le !'], lsg: ['Crucifie-le !'], darby: ['Crucifie-le !'] } },
+      { v: 18, by: ['soldats'], at: { bym: ['Nous te saluons, Roi'], lsg: ['Salut, roi des Juifs !'], darby: ['Salut, roi des Juifs'] } },
       { v: 28, by: ['ecriture'], kind: 'citation', at: { bym: ['Et avec des violeurs'], lsg: ['Il a été mis'], darby: ['« Et il a'] } },
       { v: 29, by: ['passants'], at: { bym: ['Hé ! Toi qui'], lsg: ['Hé ! toi qui'], darby: ['Hé ! toi qui'] } },
       { v: 30, by: ['passants'] },
@@ -435,3 +435,12 @@ export const MARC: BookScenes = {
     ],
   },
 };
+
+/** Sources (spec 53) : ce que le lecteur peut vérifier, et où aller plus loin. */
+export const SOURCES: readonly Source[] = [
+  {
+    label: 'Évangile selon Marc — Wikipédia',
+    href: 'https://fr.wikipedia.org/wiki/%C3%89vangile_selon_Marc',
+    note: "L'auteur, la langue et la date supposées de ce plus ancien évangile. Qui parle où reste à vérifier dans le texte : toucher un nom colore ses paroles, dans les trois versions.",
+  },
+];

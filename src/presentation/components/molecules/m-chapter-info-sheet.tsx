@@ -74,7 +74,7 @@ export function ChapterInfoSheet({
     setMore(false);
   }, [open]);
 
-  const { scenes, voices } = content;
+  const { scenes, voices, sources } = content;
   const shown: Tab = scenes ? tab : 'livre';
   const reference = `${bookName} ${chapter}`;
   const plan = verses.filter((v) => v.titre).map((v) => [v.titre!, v.number] as const);
@@ -223,6 +223,49 @@ export function ChapterInfoSheet({
                   <>
                     <h3 className={SHEET_LABEL}>{scenes.places.length > 0 ? 'Autres scènes' : 'Scènes'}</h3>
                     <VerseLines items={scenes.scenes} onPick={onGoToVerse} />
+                  </>
+                )}
+                {sources && sources.length > 0 && (
+                  <>
+                    <h3 className={SHEET_LABEL}>Pour vérifier, et aller plus loin</h3>
+                    <ul className="flex flex-col gap-1.5">
+                      {sources.map((s) => {
+                        const row = 'flex min-h-12 items-center gap-3 rounded-[14px] bg-foreground/[0.06] px-3.5 py-2 transition-colors hover:bg-primary/10';
+                        return (
+                          <li key={s.label}>
+                            {s.href ? (
+                              <a href={s.href} target="_blank" rel="noopener noreferrer" className={row}>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate font-sans text-[14px] font-medium text-foreground">{s.label}</span>
+                                  {s.note && <span className="block font-sans text-[12px] leading-snug text-muted-foreground">{s.note}</span>}
+                                </span>
+                                <Icon icon="hugeicons:link-square-02" aria-hidden className="h-[18px] w-[18px] shrink-0 text-primary" />
+                                <span className="sr-only">(nouvel onglet)</span>
+                              </a>
+                            ) : s.ref ? (
+                              <button
+                                type="button"
+                                onClick={() => s.ref && onOpenPassage(s.ref.bookId, s.ref.chapter, s.ref.verse)}
+                                className={cn(row, 'w-full text-left')}
+                              >
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate font-sans text-[14px] font-medium text-foreground">{s.label}</span>
+                                  {s.note && <span className="block font-sans text-[12px] leading-snug text-muted-foreground">{s.note}</span>}
+                                </span>
+                                <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-[18px] w-[18px] shrink-0 text-primary" />
+                              </button>
+                            ) : (
+                              <div className={cn(row, 'w-full')}>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block font-sans text-[14px] font-medium leading-snug text-foreground">{s.label}</span>
+                                  {s.note && <span className="block font-sans text-[12px] leading-snug text-muted-foreground">{s.note}</span>}
+                                </span>
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </>
                 )}
               </div>

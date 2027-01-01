@@ -32,13 +32,40 @@ export interface ChapterScenes {
 
 export type BookScenes = Readonly<Record<number, ChapterScenes>>;
 
+/**
+ * Une source (spec 53) : ce que le lecteur peut vérifier, et où aller plus loin. Elle pointe un
+ * renvoi interne dans la Bible, ou un lien externe ; l'intitulé porte la référence en clair.
+ */
+export interface Source {
+  /** Le renvoi interne (ouvre le verset des trois versions). */
+  ref?: { bookId: string; chapter: number; verse: number };
+  /** Le lien externe (https, nouvel onglet). */
+  href?: string;
+  /** L'intitulé affiché ; pour un renvoi, la référence est écrite en toute lettre. */
+  label: string;
+  /** Ce que cette source permet de vérifier. */
+  note?: string;
+}
+
+/** Un livre renseigné : ses chapitres, et ses sources communes à tous. */
+export interface BookData {
+  chapters: BookScenes;
+  sources?: readonly Source[];
+}
+
 /** Livres déjà renseignés, chargés à la demande. */
-const LOADERS: Record<string, () => Promise<BookScenes>> = {
-  marc: () => import('./marc').then((m) => m.MARC),
+const LOADERS: Record<string, () => Promise<BookData>> = {
+  marc: () => import('./marc').then((m) => ({ chapters: m.MARC, sources: m.SOURCES })),
+  aggee: () => import('./aggee').then((m) => ({ chapters: m.AGGEE, sources: m.SOURCES })),
+  ruth: () => import('./ruth').then((m) => ({ chapters: m.RUTH, sources: m.SOURCES })),
+  jonas: () => import('./jonas').then((m) => ({ chapters: m.JONAS, sources: m.SOURCES })),
 };
+
+/** Ids des livres reliés — sert aux vérifications hors runtime (scripts/check-chapter-scenes.ts). */
+export const SCENE_BOOKS = Object.keys(LOADERS);
 
 export const hasScenes = (bookId: string): boolean => bookId in LOADERS;
 
-export async function loadScenes(bookId: string): Promise<BookScenes | null> {
+export async function loadScenes(bookId: string): Promise<BookData | null> {
   return (await LOADERS[bookId]?.()) ?? null;
 }
