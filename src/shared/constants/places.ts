@@ -397,13 +397,13 @@ export const PLACES: Record<string, Place> = {
   // établies ; Tarsis reste discutée, sa page n'a donc pas de carte.
   bethleem: {
     name: 'Bethléhem',
-    summary: 'Le village de Juda, à une petite heure au sud de Jérusalem, dit « maison du pain »',
+    summary: 'Le village de Juda, à une dizaine de kilomètres au sud de Jérusalem, dit « maison du pain »',
     certainty: 'Emplacement connu',
     icon: 'hugeicons:house-01',
     mentions: 'Aussi appelée Éphrata ; en Ruth, « Éphratiens » désigne ses habitants',
     moments: [
       ['Naomi et Ruth y reviennent', 'ruth', 1, 19],
-      ['Ruth y glane dans le champ de Booz', 'ruth', 2, 4],
+      ['Ruth y glane dans le champ de Boaz', 'ruth', 2, 4],
       ['{jesus} y naît', 'luc', 2, 4],
     ],
     facts: [
@@ -416,17 +416,17 @@ export const PLACES: Record<string, Place> = {
   },
   moab: {
     name: 'Moab',
-    summary: "Le plateau à l'est de la mer Morte, le pays du petit-fils de Loth",
+    summary: "Le plateau à l'est de la mer Morte, le pays des descendants de Loth",
     certainty: 'Région connue',
     icon: 'hugeicons:mountain',
     mentions: "Le pays d'où vient Ruth",
     moments: [
-      ["La famine chasse la famille d'Élimélec", 'ruth', 1, 2],
+      ["Fuyant la famine, la famille d'Élimélec s'y installe", 'ruth', 1, 2],
       ['Naomi en revient avec Ruth', 'ruth', 1, 22],
     ],
     facts: [
       'Moab porte le nom du fils aîné de Loth, né après la destruction de Sodome (Genèse 19:37).',
-      'Ruth est Moabite : son livre raconte son passage de Moab à Bethléhem, aux champs de Booz.',
+      'Ruth est Moabite : son livre raconte son passage de Moab à Bethléhem, aux champs de Boaz.',
     ],
     links: [wiki('Moab', 'Moab')],
     map: [35.3, 30.9, 36, 31.8],
