@@ -66,6 +66,7 @@ la doctrine gagne.
 | 55 | [Mots d’origine : le grec et l’hébreu sous le texte](55-mobile-mots-origine.md) | 🟠 Moyenne | L | Proposé | specs 02, 29, 31, 35 ; [spec 47](47-mobile-panneau-verset.md), [spec 51](51-mobile-reglages.md) |
 | 56 | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M | En cours | lot 0 ; specs 22 et 39 (synchronisation) |
 | 57 | [Choix de la version au style du dock](57-mobile-choix-version.md) | 🟠 Moyenne | S | ✅ Implémenté | specs 43 et 44 |
+| 58 | [Choix du livre et du chapitre au style du dock](58-mobile-choix-livre-chapitre.md) | 🟠 Moyenne | S | En cours | specs 43 et 57 |
 
 **Légende effort** : S = quelques heures · M = 1–2 jours · L = 3 jours et +.
 
