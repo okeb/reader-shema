@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Corrigé
+
+- **Barre du haut** : sur iPhone, le texte ne défile plus au-dessus de la barre, entre le bord de l'écran et le logo.
+
 ## [0.23.0] : 2027-01-01
 
 ### Ajouté

@@ -76,3 +76,4 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 
 - **Collée en haut (2026-12-31)** : à la demande de l'utilisateur, la barre n'a plus de marge au-dessus (`top-0`, seule la zone sûre du téléphone). Logo, livre et version s'alignent en haut ; un doodle plus haut déborde vers le bas. Voile ramené à 72 px.
 - **Petite marge en haut (2027-01-01)** : à la demande de l'utilisateur, les éléments ne sont plus collés au bord : 12 px de marge au-dessus, en plus de la zone sûre du téléphone. Voile porté à 84 px (92 px sur ordinateur).
+- **Plus de texte au-dessus de la barre (2027-01-01)** : l'utilisateur voyait le texte défiler entre le bord de l'écran et la barre sur iPhone. La page part désormais du bord de l'écran (`viewport-fit=cover`) ; la barre compense par une marge intérieure égale à la zone sûre (barre d'état, encoche), et son voile couvre cette zone en plus de ses 84 px. Les éléments restent à la même place.
