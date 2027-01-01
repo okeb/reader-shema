@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.21.2] : 2027-01-01
+
 ### Modifié
 
 - **Mots d'origine** : le mot dont la fiche est ouverte retrouve un fond léger, sur le mot français seulement.
