@@ -94,7 +94,9 @@ export function ReaderTopbar({
       <div
         aria-hidden
         className={cn(
-          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[84px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[92px]',
+          // Part du bord de l'écran et couvre la zone sûre du téléphone (encoche, heure) en plus de la
+          // barre : les éléments restent à leur place, et le texte ne passe plus au-dessus d'eux.
+          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[calc(env(safe-area-inset-top,0px)+84px)] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[calc(env(safe-area-inset-top,0px)+92px)]',
           scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
         )}
       />
