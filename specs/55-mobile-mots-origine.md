@@ -120,3 +120,4 @@ FICHE DU MOT
 - **Reprise** : `strong-resume.store.ts` garde `origin` (verset, mot, verset seul) ; « Fiche complète » puis Retour rouvre la fiche.
 - **Non vérifié** : l'écoute et la présentation d'une étude avec les mots affichés, et un appareil réel. La relecture grecque de Marc 2:5 (question ouverte) reste à faire.
 - **Mot actif (2027-01-01)** : à la demande de l'utilisateur, plus de fond ni de cadre ; le mot français est souligné en orange et ses lignes d'origine passent en gras.
+- **Fond léger (2027-01-01)** : à la demande de l'utilisateur, le mot français actif reçoit aussi `bg-primary/15`, sur le mot seul, sans toucher aux lignes d'origine.
