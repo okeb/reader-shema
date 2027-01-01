@@ -13,7 +13,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
-- **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (« à l'instant », « il y a 2 h », « le 3 janvier »…).
+- **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (12/01/2027, « hier », « 2 h »…).
 
 ## [0.29.0] : 2027-01-03
 
