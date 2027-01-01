@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.31.0] : 2027-01-04
+
+### Ajouté
+
+- **Jean s'ouvre au panneau « i »** : les chapitres 1 à 5 — l'appel des premiers disciples, la noce de Qanah, Nicodème de nuit, la Samaritaine à la source de Yaacov, l'officier du roi et la piscine Béthesda ; qui parle, les lieux, les scènes et les sources.
+
 ## [0.30.0] : 2027-01-03
 
 ### Ajouté
