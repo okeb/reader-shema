@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.21.1] : 2027-01-01
+
 ### Modifié
 
 - **Mots d'origine** : le mot dont la fiche est ouverte est souligné, et son mot grec ou hébreu passe en gras, au lieu d'être encadré.
