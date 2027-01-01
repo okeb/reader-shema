@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ChapterVerse } from '@/src/domain/entities';
-import { hasScenes, loadScenes, type ChapterScenes } from '@/src/shared/constants/chapter-scenes';
+import { hasScenes, loadScenes, type ChapterScenes, type Source } from '@/src/shared/constants/chapter-scenes';
 import { chapterVoices, type Voice, type VoicePassage } from '@/src/presentation/lib/chapter-voices';
 
 export interface ActiveVoice {
@@ -14,6 +14,8 @@ export interface ActiveVoice {
 
 export interface ChapterVoices {
   scenes: ChapterScenes | undefined;
+  /** Les sources du livre (spec 53) : à afficher en bas de l'onglet. */
+  sources?: readonly Source[];
   voices: Voice[];
   active: ActiveVoice | null;
   start: (id: string) => void;
@@ -35,7 +37,7 @@ export function useChapterVoices(
     enabled: hasScenes(bookId),
     staleTime: Infinity,
   });
-  const scenes = data?.[chapter];
+  const scenes = data?.chapters[chapter];
   const voices = useMemo(() => chapterVoices(scenes, verses ?? [], versionId), [scenes, verses, versionId]);
   const [pick, setPick] = useState<{ id: string; index: number } | null>(null);
 
@@ -58,5 +60,5 @@ export function useChapterVoices(
       }),
     [voices],
   );
-  return { scenes, voices, active, start, move, stop };
+  return { scenes, sources: data?.sources, voices, active, start, move, stop };
 }

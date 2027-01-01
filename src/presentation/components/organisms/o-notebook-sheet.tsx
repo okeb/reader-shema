@@ -45,6 +45,8 @@ interface NotebookSheetProps {
   onPresent?: (studyId: string) => void;
   /** Ouvre l'historique de lecture. */
   onOpenHistory: () => void;
+  /** Ids bmIdFor de la sélection courante en lecture (spec 60) : pilules vives dans l'onglet Notes. */
+  currentVerseIds?: string[];
 }
 
 const TABS: { key: NotebookTab; label: string; icon: string }[] = [
@@ -89,6 +91,7 @@ export function NotebookSheet({
   onAddNote,
   onPresent,
   onOpenHistory,
+  currentVerseIds,
 }: NotebookSheetProps) {
   const open = target != null;
   const [tab, setTab] = useState<NotebookTab>('etudes');
@@ -188,7 +191,7 @@ export function NotebookSheet({
           >
             {tab === 'etudes' && <StudiesTab studies={studies} notes={notes} onOpen={(id) => setStudyId(id)} />}
             {tab === 'surlignes' && <HighlightsTab version={version} onOpenPassage={onOpenPassage} />}
-            {tab === 'notes' && <NotesTab notes={notes} onEditNote={(id) => onEditNote(id, { tab: 'notes' })} onOpenPassage={onOpenPassage} />}
+            {tab === 'notes' && <NotesTab notes={notes} currentVerseIds={currentVerseIds} onEditNote={(id) => onEditNote(id, { tab: 'notes' })} onOpenPassage={onOpenPassage} />}
           </div>
           <div className="mt-5 flex flex-col gap-1 border-t border-white/[8%] pt-3">
             <button
@@ -729,13 +732,32 @@ function HighlightsTab({ version, onOpenPassage }: { version: string; onOpenPass
 
 function NotesTab({
   notes,
+  currentVerseIds,
   onEditNote,
   onOpenPassage,
 }: {
   notes: Note[];
+  /** Ids bmIdFor de la sélection courante en lecture — les pilules correspondantes sont vives. */
+  currentVerseIds?: string[];
   onEditNote: (id: string) => void;
   onOpenPassage: (bookId: string, chapter: number, verse?: number) => void;
 }) {
+  // La note en lecture seule (chevron) ; vide ou disparue → la liste.
+  const [consultId, setConsultId] = useState<string | null>(null);
+  if (consultId && notes.some((n) => n.id === consultId)) {
+    const note = notes.find((n) => n.id === consultId)!;
+    return (
+      <NoteConsult
+        note={note}
+        onBack={() => setConsultId(null)}
+        onEdit={() => {
+          setConsultId(null);
+          onEditNote(note.id);
+        }}
+        onOpenPassage={onOpenPassage}
+      />
+    );
+  }
   if (notes.length === 0) {
     return (
       <EmptyState icon="hugeicons:notebook-pen" title="Aucune note pour l'instant">
@@ -743,25 +765,103 @@ function NotesTab({
       </EmptyState>
     );
   }
+  const live = (verseId: string) => currentVerseIds?.includes(verseId) ?? false;
   return (
-    <ul className="flex flex-col gap-2">
-      {notes.map((n) => {
-        const anchor = n.verses[0];
-        const reference = noteReference(n);
-        return (
-          <li key={n.id} className="rounded-[16px] bg-foreground/[0.06] px-4 py-3">
-            <button type="button" onClick={() => onEditNote(n.id)} className="w-full text-left" aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}>
-              <p className="line-clamp-4 whitespace-pre-line font-sans text-[14px] leading-snug text-foreground">{n.text || 'Note vide'}</p>
+    <ul className="divide-y divide-white/[8%]">
+      {notes.map((n) => (
+        <li key={n.id} className="flex items-start gap-1 py-2">
+          <div className="min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => onEditNote(n.id)}
+              className="w-full py-1 text-left"
+              aria-label={`Modifier la note : ${n.text.slice(0, 60)}`}
+            >
+              <p className="line-clamp-3 whitespace-pre-line font-sans text-[14px] leading-snug text-foreground">{n.text || 'Note vide'}</p>
             </button>
-            {anchor && (
-              <div className="mt-2">
-                <RefLink label={reference} onClick={() => onOpenPassage(anchor.bookId, anchor.chapter, anchor.verse)} />
-                <p className="line-clamp-2 font-serif text-[14px] leading-snug text-muted-foreground">{n.verses.map((v) => v.text).join(' ')}</p>
+            {n.verses.length > 0 && (
+              <div className="flex flex-wrap gap-1 pb-1">
+                {n.verses.map((v) => (
+                  <button
+                    key={v.verseId}
+                    type="button"
+                    onClick={() => onOpenPassage(v.bookId, v.chapter, v.verse)}
+                    className={cn(DOCK_PILL, live(v.verseId) ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE, 'h-9 text-[13px]')}
+                  >
+                    {v.reference}
+                  </button>
+                ))}
               </div>
             )}
-          </li>
-        );
-      })}
+          </div>
+          <button
+            type="button"
+            onClick={() => setConsultId(n.id)}
+            aria-label={`Consulter la note : ${n.text.slice(0, 60)}`}
+            className="mt-1 grid h-11 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+          >
+            <Icon icon="hugeicons:arrow-right-01" aria-hidden className="h-5 w-5" />
+          </button>
+        </li>
+      ))}
     </ul>
+  );
+}
+
+/**
+ * La note en lecture seule (chevron, spec 60) : le texte complet, puis chaque verset en pilule
+ * vive avec son texte. Toucher une pilule ouvre le passage ; « Modifier » ouvre l'éditeur.
+ */
+function NoteConsult({
+  note,
+  onBack,
+  onEdit,
+  onOpenPassage,
+}: {
+  note: Note;
+  onBack: () => void;
+  onEdit: () => void;
+  onOpenPassage: (bookId: string, chapter: number, verse?: number) => void;
+}) {
+  const anchor = note.verses[0];
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={onBack}
+        className="-ml-2 mb-1 flex h-11 items-center gap-1 rounded-full pl-1.5 pr-3 font-sans text-[14px] font-medium text-primary transition-colors hover:bg-primary/10"
+      >
+        <Icon icon="hugeicons:arrow-left-01" aria-hidden className="h-5 w-5" />
+        Retour aux notes
+      </button>
+      <h3 className="truncate font-serif text-[16px] font-semibold text-foreground">{anchor?.reference ?? 'Note'}</h3>
+      <p className="mt-2 whitespace-pre-line font-reader text-[15px] leading-[1.55] text-foreground">{note.text || 'Note vide'}</p>
+      {note.verses.length > 0 && (
+        <>
+          <h4 className="mt-5 font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            {plural(note.verses.length, 'Verset')} de la note
+          </h4>
+          <ul className="divide-y divide-white/[8%]">
+            {note.verses.map((v) => (
+              <li key={v.verseId} className="py-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenPassage(v.bookId, v.chapter, v.verse)}
+                  className={cn(DOCK_PILL, DOCK_PILL_ACTIVE, 'h-9 text-[13px]')}
+                >
+                  {v.reference}
+                </button>
+                <p className="mt-2 font-reader text-[15px] leading-[1.55] text-foreground/90">{v.text || v.reference}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-5 flex">
+        <button type="button" onClick={onEdit} className={cn(DOCK_PILL, DOCK_PILL_IDLE)}>
+          Modifier
+        </button>
+      </div>
+    </div>
   );
 }

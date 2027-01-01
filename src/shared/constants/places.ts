@@ -290,6 +290,7 @@ export const PLACES: Record<string, Place> = {
       ['David en fait sa ville', '2samuel', 5, 7],
       ['Salomon y bâtit le temple', '1rois', 6, 1],
       ['Babylone la brûle', '2rois', 25, 9],
+      ['La maison de YHWH y est relevée', 'aggee', 1, 14],
       ['{jesus} y entre, puis va au temple', 'marc', 11, 11],
       ['Des Juifs de tous les pays y sont réunis', 'actes', 2, 5],
     ],
@@ -391,6 +392,95 @@ export const PLACES: Record<string, Place> = {
     ],
     map: JERUSALEM,
     points: near('golgotha'),
+  },
+  // Ancien Testament (Ruth, Jonas, spec 53). Les identifications de Moab, Joppé et Ninive sont
+  // établies ; Tarsis reste discutée, sa page n'a donc pas de carte.
+  bethleem: {
+    name: 'Bethléhem',
+    summary: 'Le village de Juda, à une petite heure au sud de Jérusalem, dit « maison du pain »',
+    certainty: 'Emplacement connu',
+    icon: 'hugeicons:house-01',
+    mentions: 'Aussi appelée Éphrata ; en Ruth, « Éphratiens » désigne ses habitants',
+    moments: [
+      ['Naomi et Ruth y reviennent', 'ruth', 1, 19],
+      ['Ruth y glane dans le champ de Booz', 'ruth', 2, 4],
+      ['{jesus} y naît', 'luc', 2, 4],
+    ],
+    facts: [
+      'Son nom signifie « maison du pain » ; le nom d\'Éphrata (« fertile ») reste accolé au lieu.',
+      "La basilique de la Nativité est l'un des plus anciens lieux du culte du pays, vénéré depuis le 4ᵉ siècle.",
+    ],
+    links: [wiki('Bethléhem', 'Bethl%C3%A9hem')],
+    map: [35.15, 31.66, 35.29, 31.8],
+    points: ['bethleem', 'jerusalem'],
+  },
+  moab: {
+    name: 'Moab',
+    summary: "Le plateau à l'est de la mer Morte, le pays du petit-fils de Loth",
+    certainty: 'Région connue',
+    icon: 'hugeicons:mountain',
+    mentions: "Le pays d'où vient Ruth",
+    moments: [
+      ["La famine chasse la famille d'Élimélec", 'ruth', 1, 2],
+      ['Naomi en revient avec Ruth', 'ruth', 1, 22],
+    ],
+    facts: [
+      'Moab porte le nom du fils aîné de Loth, né après la destruction de Sodome (Genèse 19:37).',
+      'Ruth est Moabite : son livre raconte son passage de Moab à Bethléhem, aux champs de Booz.',
+    ],
+    links: [wiki('Moab', 'Moab')],
+    map: [35.3, 30.9, 36, 31.8],
+    points: ['moab'],
+  },
+  joppa: {
+    name: 'Joppé',
+    bym: 'Yapho',
+    summary: 'Le port de la côte, où Jonas embarque pour Tarsis',
+    certainty: 'Emplacement connu',
+    icon: 'hugeicons:boat',
+    mentions: "Aujourd'hui Jaffa, la vieille ville au sud de Tel-Aviv",
+    moments: [
+      ['Jonas y embarque pour Tarsis', 'jonas', 1, 3],
+      ['Pierre y ressuscite Tabitha', 'actes', 9, 36],
+    ],
+    facts: [
+      'Le seul bon port naturel près de Yeroushalaim, sur la côte ; les cèdres du temple y furent débarqués.',
+      'Le vieux port et la colline de Tell Yaffa existent encore, au sud de Tel-Aviv.',
+    ],
+    links: [wiki('Jaffa', 'Jaffa')],
+    map: [34.7, 31.98, 34.82, 32.1],
+    points: ['joppa'],
+  },
+  tarsis: {
+    name: 'Tarsis',
+    summary: 'La destination de Jonas, au-delà de la mer, là où vont les navires les plus lointains',
+    certainty: 'Emplacement discuté',
+    icon: 'hugeicons:boat',
+    mentions: 'Le mot a aussi désigné une pierre précieuse et des « navires de Tarsis »',
+    moments: [["Jonas s'y enfuit", 'jonas', 1, 3]],
+    facts: [
+      'Le texte ne la situe pas : elle est « loin » de Joppé, et on y va par bateau.',
+      "La proposition la plus citée est Tartessos, en Espagne du Sud ; d'autres parlent de la Sardaigne ou des mines d'étain de Cornouailles.",
+    ],
+    links: [wiki('Tarsis', 'Tarsis')],
+  },
+  nineve: {
+    name: 'Ninive',
+    summary: "La grande capitale de l'Assyrie, sur le Tigre",
+    certainty: 'Emplacement connu',
+    icon: 'hugeicons:castle-02',
+    mentions: 'Ses collines de ruine sont aux portes de Mossoul, en Irak',
+    moments: [
+      ['Jonas y est envoyé', 'jonas', 1, 2],
+      ['Du roi aux bêtes, la ville se repent', 'jonas', 3, 5],
+    ],
+    facts: [
+      'Le livre la dit « de trois jours de marche » : ville ou province ? la taille exacte reste discutée.',
+      "Les fouilles de Kouyunjik et de Nabî Younous ont rendu ses palais, dont la bibliothèque d'Assurbanipal.",
+    ],
+    links: [wiki('Ninive', 'Ninive')],
+    map: [43.05, 36.28, 43.3, 36.45],
+    points: ['nineve'],
   },
 };
 

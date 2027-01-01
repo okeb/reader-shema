@@ -38,6 +38,8 @@ export interface NoteEditorProps {
  *  - le verset ancre (titre) ;
  *  - la liste des versets associés à la note courante (chacun détachable via ✕) ;
  *  - un champ « + Associer un verset » (saisie d'une référence, ex. « jean 3 16 ») ;
+ *  - l'association insère au curseur une ligne-citation `« texte » — (Référence)`, sauf si la note
+ *    la cite déjà ; la référence structurée reste la seule source de vérité (spec 60) ;
  *  - les autres notes sur le verset ancre (cliquables pour éditer) + bouton « Nouvelle note » ;
  *  - le textarea.
  *
@@ -134,6 +136,27 @@ export function NoteEditor({
       verseText = textMap[itemKey] ?? '';
     } catch {
       /* texte indisponible — on associe quand même (référence affichée) */
+    }
+    // La ligne-citation (spec 60) : du texte simple inséré au curseur (ou à la fin hors focus),
+    // sauf si la note cite déjà la référence. Pas de rich-text : la donnée vit dans `verses`.
+    if (verseText) {
+      const refLine = `(${parsed.bookName} ${parsed.chapter}:${first})`;
+      const citation = `« ${verseText} » — ${refLine}`;
+      const ta = textRef.current;
+      const focused = ta != null && document.activeElement === ta;
+      const at = focused && ta ? ta.selectionStart : null;
+      setText((prev) => {
+        if (prev.includes(refLine)) return prev;
+        if (at === null) {
+          const pad = prev.length > 0 && !prev.endsWith('\n') ? '\n' : '';
+          return `${prev}${pad}${citation}\n`;
+        }
+        const before = prev.slice(0, at);
+        const after = prev.slice(at);
+        const lead = before.length > 0 && !before.endsWith('\n') ? '\n' : '';
+        const trail = after.length > 0 && !after.startsWith('\n') ? '\n' : '';
+        return `${before}${lead}${citation}${trail}${after}`;
+      });
     }
     setVerses((prev) => [
       ...prev,

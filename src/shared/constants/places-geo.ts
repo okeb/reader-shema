@@ -35,4 +35,7 @@ export const MAP_POINTS: Record<string, { label: string; at: LonLat; side: Label
   'mont-des-oliviers': { label: 'Mont des Oliviers', at: [35.2457, 31.7779], side: 'r' },
   'gethsemane': { label: 'Gethsémané', at: [35.2394, 31.7794], side: 't' },
   'golgotha': { label: 'Golgotha', at: [35.2298, 31.7784], side: 't' },
+  'moab': { label: 'Moab', at: [35.779, 31.503], side: 'r' },
+  'joppa': { label: 'Joppé', at: [34.7489, 32.0522], side: 'l' },
+  'nineve': { label: 'Ninive', at: [43.1528, 36.3594], side: 'l' },
 };

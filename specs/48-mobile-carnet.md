@@ -72,3 +72,7 @@ Tout ce que le lecteur garde est au même endroit : études, surlignages et note
 - **Étude « Favoris »** : elle existe toujours, même vide, pour qu'on puisse y ranger un verset ; elle ne revient pas si le lecteur la supprime.
 - **Liens** : `/read?carnet=etudes|surlignes|notes|<id d'étude>` ouvre le carnet ; l'ancien `/read?signets=1` ouvre les études. La page `/favoris` montre l'étude « Favoris » et garde la sauvegarde des données.
 - **Retirés** : les panneaux Signets et Mes notes, et le menu du Carnet (`m-bookmark-panel`, `m-notes-panel`, `m-dock-overflow`).
+
+## Itérations
+
+- **[Spec 60](60-mobile-notes-listes-pilules-verset-insere.md)** : onglet Notes en listes avec pilules, note en lecture seule (chevron), verset inséré dans le corps de note (2027-01).
