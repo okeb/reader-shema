@@ -75,7 +75,7 @@ Les outils se rangent selon la question du lecteur, et aucun n’est caché derr
 - « Verset révisé » garde son icône dans le texte.
 - L’audio d’un verset ne s’affiche que sur le verset sélectionné : c’est l’option « Sélection », qui devient le réglage par défaut.
 - **Grec ou Hébreu :** montre les mots d’origine sous ce verset ([M13](55-mobile-mots-origine.md)). Ne pas l’appeler « Langue » : on le confondrait avec la langue de l’application.
-- **Comparer :** le verset dans chaque version, avec les mots différents soulignés. La comparaison ignore les majuscules, les accents et la ponctuation.
+- **Comparer :** le verset dans chaque version, avec les mots différents surlignés dans les autres et soulignés dans la version lue. Le texte original (Hébreu/Grec, spec 35) peut s'afficher en tête du verset — toggle persisté — et les mots s'apparient au toucher : toucher un mot, source ou traduit, allume son mot original correspondant (par code Strong et rang). La comparaison ignore les majuscules, les accents et la ponctuation.
 - **Renvois :** la référence et le texte complet de chaque passage lié.
 
 **À garder de l’existant**

@@ -1,15 +1,65 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
-import type { StrongFetchItem } from '@/src/domain/entities';
+import type { StrongFetchItem, StrongToken } from '@/src/domain/entities';
+import type { GetVersesTextResult, GetStrongsForVersesResult } from '@/src/domain/use-cases/bible';
 import { compareTexts } from '@/src/domain/services/verse-compare.service';
-import { createGetVersesTextQuery } from '@/src/application/factories/bible';
+import { createGetVersesTextQuery, createGetStrongsForVersesQuery } from '@/src/application/factories/bible';
 import { SELECTABLE_VERSIONS } from '@/src/shared/constants/bible-versions';
 import { runQuery } from '@/src/presentation/hooks/use-cqrs';
+import { useStrongsForVerses } from '@/src/presentation/hooks/use-strongs-for-verses';
+import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { BottomSheet } from './m-bottom-sheet';
+
+/** Un mot source apparié : (code Strong, rang parmi les mêmes dans le texte original). */
+interface Pairing {
+  strong: string;
+  rank: number;
+}
+
+/** Forme d'un mot sans majuscule, accent ni ponctuation : sert à joindre un mot rendu au mot
+ * traduit tokenisé (les deux tokenisations suivent le texte, les formes coïncident). */
+const norm = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z']/g, '');
+
+/** Rang de ce mot source parmi ceux qui portent le même code Strong, à sa gauche —
+ * même convention que `findOriginalIndex` du panneau Strong (m-strong-verse.tsx, spec 35). */
+function sourceRankOf(tokens: StrongToken[], index: number): number {
+  const strong = tokens[index]?.strong;
+  if (!strong) return -1;
+  let seen = 0;
+  for (let i = 0; i < index; i++) if (tokens[i].strong === strong) seen++;
+  return seen;
+}
+
+/** Table « forme-n → (Strong, rang) » pour appairer les mots rendus aux mots tokenisés. */
+function pairIndex(tokens: StrongToken[]): Map<string, Pairing> {
+  const map = new Map<string, Pairing>();
+  const seen = new Map<string, number>();
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const w = norm(t.text);
+    if (!w || !t.strong) continue;
+    const n = seen.get(w) ?? 0;
+    seen.set(w, n + 1);
+    if (!map.has(`${w}:${n}`)) map.set(`${w}:${n}`, { strong: t.strong, rank: sourceRankOf(tokens, i) });
+  }
+  return map;
+}
+
+/** Le mot n d'une forme, dans la liste des mots source : son rang côté source. */
+function rankIn(tokens: StrongToken[], w: string, n: number): number {
+  let seen = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    if (norm(tokens[i].text) !== w || !tokens[i].strong) continue;
+    seen++;
+    if (seen === n) return sourceRankOf(tokens, i);
+  }
+  return -1;
+}
 
 interface VerseCompareProps {
   open: boolean;
@@ -24,9 +74,12 @@ interface VerseCompareProps {
 }
 
 /**
- * « Comparer » (spec 47) : le verset dans chaque version, une ligne par version avec sa pastille.
- * Les mots qui diffèrent de la version lue sont surlignés dans les autres (`<mark>`). La
- * comparaison ignore les majuscules, les accents et la ponctuation (`compareTexts`).
+ * « Comparer » (spec 47) : le texte original en tête (toggle persisté, spec 35), puis le verset
+ * dans chaque version, une ligne par version avec sa pastille. Les mots qui diffèrent de la version
+ * lue sont surlignés dans les autres (`<mark>`) et soulignés dans la version lue. Toucher un mot
+ * source ou traduit l'apparie au mot original correspondant, par code Strong et rang — le jugement
+ * « quelle version rend le mieux » se fait mot à mot. La comparaison ignore les majuscules, les
+ * accents et la ponctuation (`compareTexts`).
  */
 export function VerseCompare({ open, onClose, onExited, reference, items, primaryId }: VerseCompareProps) {
   const versions = useMemo(
@@ -37,12 +90,26 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
   const results = useQueries({
     queries: versions.map((v) => ({
       queryKey: ['bible', 'verses-text', v.id, key],
-      queryFn: () => runQuery<{ data: Record<string, string> }>(createGetVersesTextQuery(v.id, items)),
+      queryFn: () => runQuery<GetVersesTextResult>(createGetVersesTextQuery(v.id, items)),
       enabled: open && items.length > 0,
       staleTime: 1000 * 60 * 60,
     })),
   });
+  // Les tokens traduits de chaque version, et le texte source : pour la ligne originale (spec 35)
+  // et l'appariement au tap. Rien n'est requis tant que le toggle est caché.
+  const showOriginal = useReaderPreferences((s) => s.strongOriginalText);
+  const setStrongOriginalText = useReaderPreferences((s) => s.setStrongOriginalText);
+  const original = useStrongsForVerses('orig', showOriginal ? items : []);
+  const strongs = useQueries({
+    queries: versions.map((v) => ({
+      queryKey: ['bible', 'strongs', 'compare', v.id, key],
+      queryFn: () => runQuery<GetStrongsForVersesResult>(createGetStrongsForVersesQuery(v.id, items)),
+      enabled: open && showOriginal && items.length > 0,
+      staleTime: 1000 * 60 * 60,
+    })),
+  });
   const loading = results.some((r) => r.isLoading);
+  const [selected, setSelected] = useState<Pairing | null>(null);
 
   return (
     <BottomSheet
@@ -58,48 +125,185 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
           const texts = versions.map((_, i) => results[i]?.data?.[item.id] ?? '');
           // Chaque version est comparée à la version lue (en tête de liste), pas aux autres entre elles.
           const tokens = texts.map((t, i) => (i === 0 ? compareTexts([t])[0] : compareTexts([texts[0], t])[1]));
+          // Les mots qui changent quelque part : ils sont soulignés dans la version lue.
+          const concerne = (k: number) => tokens.slice(1).some((o) => o?.[k]?.differs === true);
+          // Appariement par version : mot rendu → (Strong, rang source).
+          const origTokens = showOriginal && !original.isError ? original.data?.[item.id] : undefined;
+          const hasOriginal = origTokens !== undefined && origTokens.length > 0;
+          const pairs = versions.map((v, vi) => {
+            const list = strongs[vi]?.data?.[item.id];
+            return { tokens: list, map: pairIndex(list ?? []) };
+          });
+          const lang = origTokens?.find((t) => t.lang)?.lang === 'hebrew' ? 'hebrew' : 'greek';
+          const isSel = (p: Pairing | null) => p != null && selected != null && p.strong === selected.strong && p.rank === selected.rank;
+          const pairsKey = (map: Map<string, Pairing>, w: string, n: number): Pairing | null => {
+            const p = map.get(`${w}:${n}`);
+            if (p == null) return null;
+            // Le rang stocké est un rang de ligne ; ramené au rang source via le texte original.
+            if (origTokens && origTokens.length > 0) {
+              const r = rankIn(origTokens, w, n);
+              return r >= 0 ? { strong: p.strong, rank: r } : null;
+            }
+            return p;
+          };
+
           return (
             <section key={item.id}>
               {items.length > 1 && (
                 <h3 className="font-sans text-[13px] font-semibold text-muted-foreground">Verset {item.verse}</h3>
               )}
-              <ul className="divide-y divide-white/[8%]">
-                {versions.map((v, i) => (
-                  <li key={v.id} className="flex gap-3 py-3">
-                    <span
-                      title={v.label}
-                      className={cn(
-                        'mt-0.5 h-6 w-14 shrink-0 rounded-full text-center font-sans text-[12px] font-semibold leading-6',
-                        v.id === primaryId ? 'bg-primary/15 text-primary' : 'bg-foreground/[0.08] text-muted-foreground',
-                      )}
-                    >
-                      {v.shortLabel}
-                    </span>
-                    {texts[i] ? (
-                      <p className="min-w-0 font-reader text-[15px] leading-[1.6] text-foreground">
-                        {tokens[i].map((t, k) =>
-                          // Les mots qui changent ne sont marqués que dans les autres versions : la
-                          // version lue sert de repère. <mark> les signale aussi aux lecteurs d'écran.
-                          t.differs && v.id !== primaryId ? (
-                            <mark key={k} className="rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]">
-                              {t.text}
-                            </mark>
-                          ) : (
-                            <span key={k}>{t.text}</span>
-                          ),
-                        )}
-                      </p>
-                    ) : (
-                      <p className="font-sans text-[13px] text-muted-foreground">
-                        {loading ? 'Chargement…' : 'Ce verset manque dans cette version.'}
-                      </p>
+              {/* Texte original (spec 35) : la source au-dessus des traductions, mots appariés au tap. */}
+              {showOriginal && (
+                <div
+                  dir={lang === 'hebrew' ? 'rtl' : 'ltr'}
+                  className={cn(
+                    'mb-3 flex flex-wrap items-baseline gap-x-1 gap-y-1 rounded-2xl bg-foreground/[2%] p-2.5 font-serif text-[15px] leading-relaxed',
+                    lang === 'hebrew' ? 'text-right' : '',
+                  )}
+                  aria-label="Texte original"
+                >
+                  <span
+                    title="Texte original"
+                    className={cn(
+                      'mx-1.5 h-6 w-11 shrink-0 rounded-full text-center font-sans text-[11px] font-semibold leading-6',
+                      lang === 'hebrew' ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300' : 'bg-purple-500/15 text-purple-600 dark:text-purple-300',
                     )}
-                  </li>
-                ))}
+                  >
+                    {lang === 'hebrew' ? 'Heb' : 'Gre'}
+                  </span>
+                  {!origTokens && <span className="font-sans text-[13px] text-muted-foreground animate-pulse">Chargement…</span>}
+                  {origTokens && !hasOriginal && (
+                    <span className="font-sans text-[13px] text-muted-foreground">Texte original indisponible pour ce verset.</span>
+                  )}
+                  {(origTokens ?? []).map((t, oi) => {
+                    const word = (t.text ?? '').trim();
+                    if (!word) return null;
+                    const rank = sourceRankOf(origTokens ?? [], oi);
+                    const active = !!t.strong && isSel({ strong: t.strong, rank });
+                    return (
+                      <button
+                        key={`${oi}-${t.strong ?? ''}`}
+                        type="button"
+                        disabled={!t.strong}
+                        onClick={() => t.strong && setSelected({ strong: t.strong, rank })}
+                        className={cn(
+                          'font-serif text-[16px] leading-snug',
+                          lang === 'hebrew' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-purple-500/15 text-purple-700 dark:text-purple-300',
+                          'rounded px-1 transition-colors',
+                          t.strong ? 'hover:bg-foreground/[0.10]' : 'opacity-60',
+                          active && 'bg-primary/20 font-semibold text-foreground shadow-sm ring-1 ring-primary/40',
+                        )}
+                      >
+                        {word}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <ul className="divide-y divide-white/[8%]">
+                {versions.map((v, i) => {
+                  const { tokens: lineTokens, map } = pairs[i];
+                  // Compteur d'occurrences par forme le long de la ligne rendue.
+                  const seen = new Map<string, number>();
+                  return (
+                    <li key={v.id} className="flex gap-3 py-3">
+                      <span
+                        title={v.label}
+                        className={cn(
+                          'mt-0.5 h-6 w-14 shrink-0 rounded-full text-center font-sans text-[12px] font-semibold leading-6',
+                          v.id === primaryId ? 'bg-primary/15 text-primary' : 'bg-foreground/[0.08] text-muted-foreground',
+                        )}
+                      >
+                        {v.shortLabel}
+                      </span>
+                      {texts[i] ? (
+                        <p className="min-w-0 font-reader text-[15px] leading-[1.6] text-foreground">
+                          {tokens[i].map((t, k) => {
+                            const w = norm(t.text);
+                            const n = w ? (seen.get(w) ?? 0) : -1;
+                            if (w) seen.set(w, n + 1);
+                            // Mots appariables : Strong connu dans cette version + mot source chargé.
+                            const pairing = w && lineTokens && origTokens && hasOriginal ? pairsKey(map, w, n) : null;
+                            const active = pairing != null && isSel(pairing);
+                            const base = t.differs && v.id !== primaryId;
+                            if (v.id === primaryId && concerne(k)) {
+                              return (
+                                <span
+                                  key={k}
+                                  onClick={pairing ? () => setSelected(pairing) : undefined}
+                                  role={pairing ? 'button' : undefined}
+                                  title={pairing ? `Texte original : voir ce mot` : undefined}
+                                  className={cn(
+                                    'underline decoration-primary/60 underline-offset-[3px]',
+                                    pairing && 'cursor-pointer',
+                                    active && 'rounded-[3px] bg-primary/20 font-semibold no-underline ring-1 ring-primary/40',
+                                  )}
+                                >
+                                  {t.text}
+                                </span>
+                              );
+                            }
+                            if (base) {
+                              return (
+                                <mark
+                                  key={k}
+                                  onClick={pairing ? () => setSelected(pairing) : undefined}
+                                  title={pairing ? 'Texte original : voir ce mot' : undefined}
+                                  className={cn(
+                                    'rounded-[3px] bg-primary/25 px-0.5 text-foreground [box-decoration-break:clone]',
+                                    pairing && 'cursor-pointer hover:bg-primary/40',
+                                    active && 'font-semibold ring-1 ring-primary/40',
+                                  )}
+                                >
+                                  {t.text}
+                                </mark>
+                              );
+                            }
+                            return pairing ? (
+                              <span
+                                key={k}
+                                onClick={() => setSelected(pairing)}
+                                title="Texte original : voir ce mot"
+                                className={cn(
+                                  'cursor-pointer rounded-[3px] transition-colors hover:bg-foreground/[0.08]',
+                                  active && 'bg-primary/20 font-semibold ring-1 ring-primary/40',
+                                )}
+                              >
+                                {t.text}
+                              </span>
+                            ) : (
+                              <span key={k}>{t.text}</span>
+                            );
+                          })}
+                        </p>
+                      ) : (
+                        <p className="font-sans text-[13px] text-muted-foreground">
+                          {loading ? 'Chargement…' : 'Ce verset manque dans cette version.'}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           );
         })}
+      </div>
+      <div className="mt-4 flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setSelected(null);
+            setStrongOriginalText(!showOriginal);
+          }}
+          aria-pressed={showOriginal}
+          className={cn(
+            'flex h-9 items-center gap-1.5 rounded-full px-3 font-sans text-[13px] font-medium transition-colors',
+            showOriginal ? 'bg-primary/10 text-primary' : 'bg-foreground/[0.06] text-muted-foreground hover:text-foreground',
+          )}
+        >
+          Texte original ({showOriginal ? 'affiché' : 'masqué'})
+        </button>
       </div>
     </BottomSheet>
   );
