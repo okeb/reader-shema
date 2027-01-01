@@ -16,9 +16,14 @@ export interface FindData {
   clue: string;
   /** Pistes des versets proches. */
   near?: Record<number, string>;
-  /** Le dessin est un piège (la pomme de Genèse 2) : la réponse n'en laisse que l'ombre. */
+  /** Le dessin est un piège (la pomme de Genèse 2) : au bon verset, il tombe et laisse un contour vide. */
   trap?: boolean;
+  /** Pastille au bout du verset `showAt`, pour qui lit sans jouer (défaut : « Et la réponse ? »). */
+  peek?: string;
 }
+
+/** Libellé de la pastille de qui lit sans jouer, quand la question n'en donne pas. */
+export const DEFAULT_PEEK = 'Et la réponse ?';
 
 export const FIND_QUESTIONS: Record<string, FindData> = {
   'genese:2': {
@@ -33,6 +38,7 @@ export const FIND_QUESTIONS: Record<string, FindData> = {
       15: 'Tout près. Lis la suite.',
     },
     trap: true,
+    peek: 'Et la pomme ?',
   },
   'genese:3': {
     title: 'Il est avec elle.',

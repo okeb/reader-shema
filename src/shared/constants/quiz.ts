@@ -39,7 +39,7 @@ const QUIZZES: Quiz[] = [
     ],
     answer: "c",
     explanation:
-      "Le texte parle seulement de « l'arbre de la connaissance de ce qui est bon ou mauvais ». La pomme vient sans doute en partie du latin, où mālum veut dire « pomme » et malum « mal ».",
+      "Pas de pomme : seulement « l'arbre de la connaissance de ce qui est bon ou mauvais ».\n\nLa pomme vient sans doute en partie du latin : mālum veut dire pomme, et malum veut dire mal.",
     verseRef: { bookId: "genese", chapter: 2, verse: "16-17" },
     icon: "fluent-emoji:green-apple",
   },

@@ -17,7 +17,7 @@ import { VerseNumber } from '@/src/presentation/components/atoms/a-verse-number'
 import { AAudioVerseButton } from '@/src/presentation/components/atoms/a-audio-verse-button';
 import { BookInfoPanel } from '@/src/presentation/components/molecules/m-book-info-panel';
 import { VersionCredits } from '@/src/presentation/components/molecules/m-version-credits';
-import { FindAnswer, goToFindAnswer } from '@/src/presentation/components/molecules/m-find-answer';
+import { FindAnswer, FindPeek, goToFindAnswer } from '@/src/presentation/components/molecules/m-find-answer';
 import { FindQuestionCard } from '@/src/presentation/components/molecules/m-find-question';
 import { QuizCard } from '@/src/presentation/components/molecules/m-quiz-card';
 import type { ActiveVoice } from '@/src/presentation/hooks/use-chapter-voices';
@@ -303,6 +303,11 @@ export function ReaderContent({
           },
         }
       : undefined;
+  // Pastille « Et la pomme ? » au bout du verset de l'explication, pour qui lit sans jouer.
+  const peekAt = (n: number, spacing: string) =>
+    findQuestion && !findQuestion.answered && !findQuestion.hunting && n === findQuestion.find.showAt ? (
+      <FindPeek question={findQuestion} className={spacing} />
+    ) : null;
   const answerAfter = (block: ReadBlock) =>
     findQuestion && answerAt != null && block.kind === 'paragraph' && block.verses.at(-1)?.number === answerAt ? (
       <FindAnswer question={findQuestion} reduceMotion={reduceMotion} onKeep={(n) => onKeepVerse?.(n)} />
@@ -522,6 +527,7 @@ export function ReaderContent({
                             className="ml-1.5"
                           />
                         )}
+                        {peekAt(v.number, 'ml-2')}
                       </p>
                     </div>
                   );
@@ -639,7 +645,8 @@ export function ReaderContent({
                           visibility={audioVerseMode === 'selection' ? 'selection' : 'always'}
                           isSelected={isSel}
                         />
-                      )}{' '}
+                      )}
+                      {peekAt(v.number, 'ml-1.5')}{' '}
                     </span>
                   );
                 })}

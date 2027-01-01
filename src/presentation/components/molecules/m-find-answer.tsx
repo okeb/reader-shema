@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import { DOCK_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import { FindDrawing } from '@/src/presentation/components/atoms/a-find-drawing';
 import type { FindQuestion } from '@/src/presentation/hooks/use-find-question';
+import { DEFAULT_PEEK } from '@/src/shared/constants/quiz-find';
 
 /** Id de l'explication, pour y revenir depuis la carte du haut. */
 export const FIND_ANSWER_ID = 'reponse-a-reperer';
@@ -34,6 +34,8 @@ export function FindAnswer({ question, reduceMotion, onKeep }: FindAnswerProps) 
     return () => window.cancelAnimationFrame(id);
   }, [justAnswered, reduceMotion]);
 
+  // Un paragraphe par idée (les explications séparent leurs idées par une ligne vide).
+  const paragraphs = quiz.explanation.split(/\n\s*\n/);
   return (
     <aside
       ref={ref}
@@ -41,27 +43,30 @@ export function FindAnswer({ question, reduceMotion, onKeep }: FindAnswerProps) 
       tabIndex={-1}
       aria-label={quiz.prompt}
       className={cn(
-        'my-6 break-inside-avoid rounded-3xl bg-primary/10 px-6 py-5 font-sans outline-none',
+        // Carte pleine de la couleur principale, texte sombre (maquettes du 2027-01-01).
+        'my-6 break-inside-avoid overflow-hidden rounded-[26px] bg-primary px-6 pb-6 pt-7 font-sans text-black/85 outline-none',
         justAnswered && !reduceMotion && 'animate-in fade-in duration-300',
       )}
     >
-      <div className="flex items-start gap-4">
-        <p className="min-w-0 flex-1 text-[20px] font-semibold leading-snug tracking-tight text-foreground/90">
-          {find.title}
-        </p>
-        <span aria-hidden className="relative grid h-14 w-14 shrink-0 place-items-center">
-          <Icon
-            icon={quiz.icon ?? 'hugeicons:help-circle'}
-            className={cn('h-14 w-14 text-primary/50', find.trap && 'opacity-20 brightness-0 dark:invert')}
-          />
-          {find.trap && <span className="absolute font-serif text-2xl font-bold text-primary">?</span>}
-        </span>
+      <div className="flex justify-center">
+        <FindDrawing
+          icon={quiz.icon}
+          trap={find.trap}
+          empty
+          fall={justAnswered && !reduceMotion}
+          className="h-20 w-20 text-[36px]"
+        />
       </div>
-      <p className="mt-3 text-[14px] leading-relaxed text-foreground/80">{quiz.explanation}</p>
+      <p className="mt-4 font-serif text-[24px] font-bold leading-tight tracking-tight">{find.title}</p>
+      {paragraphs.map((text) => (
+        <p key={text} className="mt-2.5 text-[15px] leading-relaxed">
+          {text}
+        </p>
+      ))}
       <button
         type="button"
         onClick={() => onKeep(find.answerVerses.includes(find.showAt) ? find.showAt : find.answerVerses[0])}
-        className={cn(DOCK_PILL, 'mt-4 bg-primary/10 font-semibold text-primary hover:bg-primary/20')}
+        className="mt-5 h-12 w-full rounded-full bg-black/85 text-[15px] font-semibold text-white transition-colors hover:bg-black"
       >
         Garder ce verset
       </button>
@@ -70,3 +75,26 @@ export function FindAnswer({ question, reduceMotion, onKeep }: FindAnswerProps) 
 }
 
 export default FindAnswer;
+
+/**
+ * Pastille de qui lit sans jouer (spec 54), au bout du verset où s'ouvre l'explication :
+ * « Et la pomme ? ». Un toucher montre la réponse, comme « Montrer ».
+ */
+export function FindPeek({ question, className }: { question: FindQuestion; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        question.reveal();
+      }}
+      className={cn(
+        // Cible tactile élargie à 44 px par le pseudo-élément, sans pousser les lignes.
+        'relative inline-flex h-7 items-center rounded-full bg-primary/10 px-3 align-middle font-sans text-[13px] font-semibold leading-none text-primary transition-colors after:absolute after:-inset-2 after:content-[""] hover:bg-primary/20',
+        className,
+      )}
+    >
+      {question.find.peek ?? DEFAULT_PEEK}
+    </button>
+  );
+}
