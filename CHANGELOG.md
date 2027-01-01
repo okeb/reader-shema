@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Fin de chapitre** : dans les tuiles « Précédent » et « Suivant », le chapitre s'affiche juste sous la flèche, à la même hauteur des deux côtés ; au premier chapitre d'un livre, « Livre précédent ».
+
 ## [0.21.2] : 2027-01-01
 
 ### Modifié
