@@ -9,6 +9,14 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.25.0] : 2027-01-01
+
+### Ajouté
+
+- **Le panneau « i » s'ouvre sur Aggée, Ruth et Jonas** : qui parle, les lieux et les scènes du chapitre (à la suite de Marc), et des sources en bas de l'onglet « Personnages et scènes » pour vérifier, et aller plus loin.
+- **Les notes, plus faciles à consulter** : dans le carnet, l'onglet Notes affiche les notes en listes ; les pilules des versets sélectionnés pendant la lecture s'allument ; un chevron ouvre la note en lecture seule, ses versets visibles ; associer un verset à une note insère sa citation dans le texte.
+- **Lieux dans les pages** : Bethléhem, Moab, Joppé, Tarsis et Ninive gagnent leur page de lieu.
+
 ## [0.24.0] : 2027-01-01
 
 ### Ajouté
