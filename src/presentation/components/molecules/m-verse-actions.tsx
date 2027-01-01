@@ -2,6 +2,7 @@
 
 import { type MouseEvent, type ReactNode } from 'react';
 import { Icon } from '@iconify/react';
+import { AudioEq } from '@/src/presentation/components/atoms/a-audio-verse-button';
 import { cn } from '@/lib/utils';
 import { GLASS_PILL, SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
 import { HIGHLIGHT_COLORS } from '@/src/domain/entities';
@@ -28,6 +29,10 @@ export interface VerseActionsProps {
   reference?: string;
   /** Copier : le texte de la sélection et son lien, d'un seul geste (un message le confirme). */
   onCopy?: () => void;
+  /** Écouter les versets sélectionnés, et eux seuls ; absent si aucun n'a d'audio (spec 59). */
+  onListen?: () => void;
+  /** La sélection est en train d'être lue : l'icône devient l'égaliseur animé, un toucher arrête. */
+  listening?: boolean;
   onClear: () => void;
   // --- Comprendre ---
   /** Langue d'origine du passage : « Grec » (Nouveau Testament) ou « Hébreu ». */
@@ -119,6 +124,8 @@ export function VerseActions({
   hasNote = false,
   onStudy,
   studyCount = 0,
+  onListen,
+  listening = false,
   bare = false,
   className,
 }: VerseActionsProps) {
@@ -140,6 +147,26 @@ export function VerseActions({
     >
       <Icon icon="hugeicons:copy-01" aria-hidden className={bare ? 'h-5 w-5' : 'h-4 w-4'} />
       {!bare && <span className={PILL_LABEL}>Copier</span>}
+    </button>
+  );
+
+  // « Écouter » : lit les versets choisis, et eux seuls. Pendant la lecture, l'égaliseur animé (le
+  // même qu'après le verset lu) ; un toucher arrête la lecture et rend l'icône de lecture.
+  const listen = onListen && (
+    <button
+      type="button"
+      aria-label={listening ? "Arrêter l'écoute de la sélection" : 'Écouter la sélection'}
+      title={listening ? "Arrêter l'écoute" : 'Écouter la sélection'}
+      aria-pressed={listening}
+      onClick={stop(onListen)}
+      className={cn(bare ? HEAD_BTN : PILL_BTN, 'shrink-0', listening && 'text-primary')}
+    >
+      {listening ? (
+        <AudioEq playing className={bare ? 'h-[18px]' : 'h-4'} />
+      ) : (
+        <Icon icon="hugeicons:play" aria-hidden className={bare ? 'h-5 w-5' : 'h-4 w-4'} />
+      )}
+      {!bare && <span className={PILL_LABEL}>{listening ? 'Arrêter' : 'Écouter'}</span>}
     </button>
   );
 
@@ -253,6 +280,7 @@ export function VerseActions({
           <span className="min-w-0 flex-1 truncate font-serif text-[18px] font-bold tracking-tight text-foreground">
             {reference || versesLabel}
           </span>
+          {listen}
           {send}
           <button type="button" aria-label="Désélectionner" title="Désélectionner" onClick={stop(onClear)} className={HEAD_BTN}>
             <Icon icon="hugeicons:cancel-01" aria-hidden className="h-5 w-5" />
@@ -306,6 +334,7 @@ export function VerseActions({
         {keepBtns}
       </span>
       {sep}
+      {listen}
       {send}
       <button
         type="button"

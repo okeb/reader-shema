@@ -942,10 +942,24 @@ export function TReader({
       ? crossRefs.getForVerse(firstSelected.verse)
       : [];
 
+  // « Écouter » de la sélection (spec 59) : les versets choisis qui ont de l'audio, lus seuls.
+  const selectedAudioVerses =
+    mode === 'read'
+      ? verseActions.selectionStudyItems
+          .map((item) => item.verse)
+          .filter((n): n is number => n != null && (verses ?? []).some((v) => v.number === n && v.audio))
+      : [];
+  const listeningSelection = audio.isActive && audio.limited;
+
   const verseActionsBundle: VerseActionsBundle = {
     count: selection.count,
     reference: verseActions.selectionReference,
     onCopy: verseActions.copyPassage,
+    onListen:
+      selectedAudioVerses.length > 0
+        ? () => (listeningSelection ? audio.stop() : audio.playVerses(selectedAudioVerses))
+        : undefined,
+    listening: listeningSelection,
     onClear: clearSelection,
     // Comprendre
     originalLanguage: testamentLang,
