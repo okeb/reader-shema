@@ -64,6 +64,14 @@ export const SPEAKERS: Record<string, SpeakerName> = {
   aveugle: { usual: "L'aveugle" },
   zacchée: { usual: 'Zacchée', bym: 'Zakkay' },
   noble: { usual: 'Le noble' },
+  // Jean (spéc 53) : l'entourage des premiers jours et les interlocuteurs de la Source.
+  andre: { usual: 'André', bym: 'Andreas' },
+  philippe: { usual: 'Philippe', bym: 'Philippos' },
+  nathanael: { usual: 'Nathanaël', bym: 'Netanél' },
+  nicodeme: { usual: 'Nicodème', bym: 'Nikodemos' },
+  samaritaine: { usual: 'La Samaritaine' },
+  malade: { usual: "L'homme malade", bym: "L'homme malade" },
+  juifs: { usual: 'Les Juifs' },
   // Luc 23-24 : les malfaiteurs crucifiés, Cléopas d'Emmaüs.
   malfaiteur: { usual: 'Un malfaiteur' },
   'malfaiteur-bon': { usual: "L'autre malfaiteur" },

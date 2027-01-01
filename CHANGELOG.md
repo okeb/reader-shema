@@ -9,11 +9,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.31.0] : 2027-01-04
+
+### Ajouté
+
+- **Jean s'ouvre au panneau « i »** : les chapitres 1 à 5 — l'appel des premiers disciples, la noce de Qanah, Nicodème de nuit, la Samaritaine à la source de Yaacov, l'officier du roi et la piscine Béthesda ; qui parle, les lieux, les scènes et les sources.
+
 ## [0.30.0] : 2027-01-03
 
 ### Ajouté
 
-- **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (« à l'instant », « il y a 2 h », « le 3 janvier »…).
+- **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (12/01/2027, « hier », « 2 h »…).
 
 ## [0.29.0] : 2027-01-03
 

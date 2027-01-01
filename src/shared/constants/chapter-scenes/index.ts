@@ -60,6 +60,7 @@ const LOADERS: Record<string, () => Promise<BookData>> = {
   ruth: () => import('./ruth').then((m) => ({ chapters: m.RUTH, sources: m.SOURCES })),
   jonas: () => import('./jonas').then((m) => ({ chapters: m.JONAS, sources: m.SOURCES })),
   luc: () => import('./luc').then((m) => ({ chapters: m.LUC, sources: m.SOURCES })),
+  jean: () => import('./jean').then((m) => ({ chapters: m.JEAN, sources: m.SOURCES })),
 };
 
 /** Ids des livres reliés — sert aux vérifications hors runtime (scripts/check-chapter-scenes.ts). */
