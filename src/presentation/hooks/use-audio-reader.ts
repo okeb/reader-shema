@@ -36,6 +36,10 @@ export interface AudioReaderState {
   playChapter: () => void;
   /** Lit un verset précis puis enchaîne les suivants (interrompt la lecture continue). */
   playVerse: (n: number) => void;
+  /** Lit ces versets seulement, dans l'ordre du texte, puis s'arrête (sélection, spec 59). */
+  playVerses: (ns: number[]) => void;
+  /** Vrai pendant une lecture limitée à des versets choisis (`playVerses`). */
+  limited: boolean;
   /** Play/pause de la piste courante (démarre le chapitre si idle). */
   toggle: () => void;
   /** Arrêt + reset (currentVerse = null). */
@@ -134,6 +138,11 @@ export function useAudioReader(
   const currentVerse =
     currentIndex != null ? (playlist[currentIndex]?.verseNumber ?? null) : null;
 
+  // Lecture limitée à des versets choisis (sélection) : les autres pistes sont sautées, et la
+  // lecture s'arrête après le dernier, sans enchaîner le chapitre suivant.
+  const onlyRef = useRef<Set<number> | null>(null);
+  const [limited, setLimited] = useState(false);
+
   // --- Contrôles ---------------------------------------------------------------
 
   const stop = useCallback(() => {
@@ -148,6 +157,8 @@ export function useAudioReader(
       }
     }
     indexRef.current = null;
+    onlyRef.current = null;
+    setLimited(false);
     setCurrentIndex(null);
     setIsPlaying(false);
   }, []);
@@ -174,7 +185,17 @@ export function useAudioReader(
       const idx = indexRef.current;
       const list = playlistRef.current;
       if (idx == null) return;
-      const nxt = idx + dir;
+      const only = onlyRef.current;
+      let nxt = idx + dir;
+      if (only) {
+        while (nxt >= 0 && nxt < list.length && !(list[nxt].kind === 'verse' && only.has(list[nxt].verseNumber ?? -1))) {
+          nxt += dir;
+        }
+        if (nxt < 0 || nxt >= list.length) {
+          if (dir === 1) stop();
+          return;
+        }
+      }
       if (nxt < 0 || nxt >= list.length) {
         stop();
         if (dir === 1) onEndRef.current?.();
@@ -190,6 +211,8 @@ export function useAudioReader(
 
   const playChapter = useCallback(() => {
     if (playlistRef.current.length === 0) return;
+    onlyRef.current = null;
+    setLimited(false);
     playIndex(0);
   }, [playIndex]);
 
@@ -197,7 +220,23 @@ export function useAudioReader(
     (n: number) => {
       const list = playlistRef.current;
       const idx = list.findIndex((t) => t.kind === 'verse' && t.verseNumber === n);
-      if (idx >= 0) playIndex(idx);
+      if (idx < 0) return;
+      onlyRef.current = null;
+      setLimited(false);
+      playIndex(idx);
+    },
+    [playIndex],
+  );
+
+  const playVerses = useCallback(
+    (ns: number[]) => {
+      const list = playlistRef.current;
+      const only = new Set(ns);
+      const idx = list.findIndex((t) => t.kind === 'verse' && only.has(t.verseNumber ?? -1));
+      if (idx < 0) return;
+      onlyRef.current = only;
+      setLimited(true);
+      playIndex(idx);
     },
     [playIndex],
   );
@@ -279,6 +318,8 @@ export function useAudioReader(
     hasAudio,
     playChapter,
     playVerse,
+    playVerses,
+    limited,
     toggle,
     stop,
     next,
