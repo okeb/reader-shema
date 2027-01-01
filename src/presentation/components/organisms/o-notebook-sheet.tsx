@@ -58,6 +58,20 @@ const TABS: { key: NotebookTab; label: string; icon: string }[] = [
 const bookOrder = new Map(BIBLE_BOOKS.map((b, i) => [b.id, i]));
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
+/** « à l'instant », « il y a 5 min », « il y a 2 h », « hier », sinon « le 12 janvier » —
+ *  même convention que l'état de synchronisation (m-sync-status.tsx). */
+const noteRelative = (ts: number, now: number): string => {
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  if (s < 60) return "à l'instant";
+  const m = Math.round(s / 60);
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `il y a ${h} h`;
+  const d = Math.round(h / 24);
+  if (d < 2) return 'hier';
+  return `le ${new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+};
+
 /** Lien-référence : ouvre le passage dans la lecture. */
 function RefLink({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -771,6 +785,9 @@ function NotesTab({
       {notes.map((n) => (
         <li key={n.id} className="flex items-start gap-1 py-2">
           <div className="min-w-0 flex-1">
+            <p className="pb-0.5 font-sans text-[11px] leading-none text-muted-foreground opacity-70">
+              Modifiée {noteRelative(n.updatedAt, Date.now())}
+            </p>
             <button
               type="button"
               onClick={() => onEditNote(n.id)}
