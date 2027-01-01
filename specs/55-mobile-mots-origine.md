@@ -119,3 +119,4 @@ FICHE DU MOT
 - **Fiche** : `o-origin-word-sheet.tsx`, surface du dock, sans voile ni blocage du défilement ; le dock s'efface (`dockAway`). « Le même mot ailleurs » lit 24 occurrences de la concordance BYM et montre jusqu'à 8 traductions différentes. Sélectionner un verset ferme la fiche.
 - **Reprise** : `strong-resume.store.ts` garde `origin` (verset, mot, verset seul) ; « Fiche complète » puis Retour rouvre la fiche.
 - **Non vérifié** : l'écoute et la présentation d'une étude avec les mots affichés, et un appareil réel. La relecture grecque de Marc 2:5 (question ouverte) reste à faire.
+- **Mot actif (2027-01-01)** : à la demande de l'utilisateur, plus de fond ni de cadre ; le mot français est souligné en orange et ses lignes d'origine passent en gras.
