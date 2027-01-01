@@ -9,6 +9,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.22.0] : 2027-01-01
+
+### Ajouté
+
+- **Choisir un livre** : au téléphone, « Genèse 2 ▾ » ouvre une feuille sombre, comme le dock. Elle montre d'abord les chapitres du livre lu, en grandes tuiles ; « Livres » mène à tous les livres, rangés par partie, avec un filtre.
+- **Questions en lisant** : si tu lis sans jouer, une petite pastille au bout du verset qui répond (« Et la pomme ? ») montre la réponse d'un toucher.
+
+### Modifié
+
+- **Questions en lisant** : la question du haut tient sur une ligne discrète, son dessin à gauche. La réponse s'ouvre dans une carte orange. En Genèse 2, la pomme tombe et ne laisse qu'un contour vide : le texte ne nomme jamais le fruit.
+
 ## [0.21.3] : 2027-01-01
 
 ### Modifié

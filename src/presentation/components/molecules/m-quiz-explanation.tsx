@@ -68,7 +68,7 @@ export function QuizExplanation({
           )}
         </div>
       </div>
-      <p className="text-[13px] leading-relaxed text-foreground/80">{quiz.explanation}</p>
+      <p className="whitespace-pre-line text-[13px] leading-relaxed text-foreground/80">{quiz.explanation}</p>
       <div className="mt-3 flex items-center justify-between gap-3">
         <button
           type="button"
