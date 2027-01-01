@@ -10,7 +10,8 @@ import type { OriginVerse } from '@/src/presentation/hooks/use-origin-words';
  * colonne alignée en haut de la ligne ; le mot français garde l'interligne du texte, de sorte que
  * les mots sans Strong et les numéros de verset restent sur la même ligne de base.
  *
- * Toucher un mot qui porte un Strong ouvre sa fiche (sans sélectionner le verset).
+ * Toucher un mot qui porte un Strong ouvre sa fiche (sans sélectionner le verset). Le mot de la fiche
+ * est souligné et ses lignes d'origine passent en gras.
  */
 export function OriginVerseText({
   verse,
@@ -59,27 +60,28 @@ export function OriginVerseText({
               }}
               className={cn(
                 'inline-flex flex-col items-start rounded-[6px] pb-1 text-left align-top transition-colors',
-                active ? 'bg-primary/15 text-primary ring-2 ring-primary/40' : 'hover:bg-foreground/[0.06]',
+                !active && 'hover:bg-foreground/[0.06]',
               )}
             >
-              <span>{word}</span>
+              {/* Mot de la fiche : souligné, ses lignes d'origine en gras ; pas de fond ni de cadre. */}
+              <span className={cn(active && 'underline decoration-primary decoration-2 underline-offset-4')}>{word}</span>
               {layers.word && (
                 <span
                   lang={hebrew ? 'he' : 'grc'}
                   dir={hebrew ? 'rtl' : 'ltr'}
                   className={cn(
-                    'font-serif text-[0.8em] leading-tight',
-                    active ? 'text-primary' : 'text-primary/90',
+                    'font-serif text-[0.8em] leading-tight text-primary/90',
+                    active && 'font-bold text-primary',
                   )}
                 >
                   {w.form}
                 </span>
               )}
               {layers.pron && w.pron && (
-                <span className="font-sans text-[0.66em] italic leading-tight text-muted-foreground">{w.pron}</span>
+                <span className={cn('font-sans text-[0.66em] italic leading-tight text-muted-foreground', active && 'font-bold text-foreground/80')}>{w.pron}</span>
               )}
               {layers.num && (
-                <span className="font-sans text-[0.6em] font-semibold tabular-nums leading-tight text-muted-foreground/80">
+                <span className={cn('font-sans text-[0.6em] font-semibold tabular-nums leading-tight text-muted-foreground/80', active && 'font-bold text-foreground/80')}>
                   {w.code}
                 </span>
               )}
