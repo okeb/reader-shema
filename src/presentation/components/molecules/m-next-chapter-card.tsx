@@ -32,6 +32,7 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
   const nextBook = next ? getBookById(next.bookId) : undefined;
   const prevBook = prev ? getBookById(prev.bookId) : undefined;
   const newBook = next != null && next.bookId !== bookId;
+  const prevBookChange = prev != null && prev.bookId !== bookId;
 
   // Tout en bas de la page, la tuile « Suivant » prend un orange léger.
   const lit = useAtPageEnd();
@@ -46,13 +47,16 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
           onClick={() => onGo(prev)}
           aria-label={`Chapitre précédent : ${prevLabel}`}
           className={cn(
-            'flex min-h-[108px] flex-col justify-between rounded-[18px] bg-foreground/[0.05] p-3.5 text-left transition-colors hover:bg-foreground/[0.08] active:bg-foreground/[0.08]',
+            // La flèche, puis « Précédent » et le chapitre juste dessous, en haut de la tuile.
+            'flex min-h-[108px] flex-col justify-start gap-2.5 rounded-[18px] bg-foreground/[0.05] p-3.5 text-left transition-colors hover:bg-foreground/[0.08] active:bg-foreground/[0.08]',
             next ? 'col-span-1' : 'col-span-3',
           )}
         >
           <Icon icon="hugeicons:arrow-left-02" aria-hidden className="h-[18px] w-[18px] text-muted-foreground" />
           <span className="flex flex-col gap-0.5">
-            <span className="font-sans text-[12px] text-muted-foreground">Précédent</span>
+            <span className="font-sans text-[12px] text-muted-foreground">
+              {prevBookChange ? 'Livre précédent' : 'Précédent'}
+            </span>
             <span className="font-sans text-[15px] font-semibold text-foreground">{prevLabel}</span>
           </span>
         </button>
@@ -63,7 +67,8 @@ export function NextChapterCard({ version, bookId, next, prev, onGo }: NextChapt
           onClick={() => onGo(next)}
           aria-label={`Chapitre suivant : ${nextLabel}${heading ? `, ${heading}` : ''}`}
           className={cn(
-            'group flex min-h-[108px] flex-col justify-between gap-2.5 rounded-[18px] px-4 py-3.5 text-right transition-colors duration-300',
+            // Calée en haut comme « Précédent » : flèche, libellé et chapitre sur les mêmes lignes.
+            'group flex min-h-[108px] flex-col justify-start gap-2.5 rounded-[18px] p-3.5 text-right transition-colors duration-300',
             // Neutre comme « Précédent ». Tout en bas de la page, un orange léger invite à continuer
             // sans faire croire à une sélection ; l'orange vif reste le retour du toucher.
             lit
