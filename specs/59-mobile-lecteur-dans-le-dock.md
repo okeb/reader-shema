@@ -1,0 +1,95 @@
+# Spec 59 — Le lecteur audio dans le dock
+
+> **Statut** : En cours · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : [spec 37](37-lecture-audio-versets.md) (lecture audio), [spec 44](44-mobile-dock-trois-zones.md) (dock), [spec 57](57-mobile-choix-version.md) (feuilles au style du dock)
+>
+> Suite de la [refonte mobile](42-refonte-mobile.md). Choix de l'utilisateur du 2027-01-01 : l'option 1 de la [maquette](https://claude.ai/artifact/EQYWDUG2W4uiPVsgjKD7tC) (lecteur soudé au dock), avec une ligne repliée au défilement.
+
+## 1. Objectif
+
+Au téléphone, pendant l'écoute, le lecteur audio est aujourd'hui une deuxième pilule qui flotte au-dessus du dock. Il devient l'étage du haut du dock : un seul bloc sombre. Quand on fait défiler vers le bas, le dock ne disparaît plus pendant l'écoute : il se replie en une ligne, avec le bouton lecture/pause et la référence du verset lu.
+
+## 2. Valeur utilisateur
+
+- **Une seule barre à la fois**, comme pour les feuilles et la barre de sélection.
+- **Moins de texte caché** : plus d'espace entre deux surfaces, et une seule petite ligne pendant la lecture.
+- **La pause toujours à portée**, même en faisant défiler ou en sélectionnant un verset.
+
+## 3. Périmètre
+
+- **Inclus** : le téléphone (sous `md`) ; l'étage lecteur, la ligne repliée, la feuille « Écoute », la vitesse de lecture.
+- **Exclu** : l'ordinateur, qui garde le lecteur flottant ; le lecteur flottant reste aussi au téléphone quand une autre barre remplace le dock (question à repérer, « Paroles de »).
+
+## 4. Comportement
+
+```text
+BLOC COMPLET (à l'arrêt, en remontant, en fin de chapitre)
++------------------------------------+
+|  ━━━━━━━━━━━━━───────────────────  |  ← progression
+| (⏸)  Genèse 2 · Verset 9        ⌃  |
+|      Puis Genèse 3                 |
+|------------------------------------|
+| Carnet    ‹  Rechercher  ›   Texte |
++------------------------------------+
+
+EN DESCENDANT DANS LE TEXTE, PENDANT L'ÉCOUTE
+          +--------------------+
+          | (⏸) Genèse 2:9     |
+          +--------------------+
+
+FEUILLE « ÉCOUTE »
++------------------------------------+
+| Écoute                           X |
+| Genèse 2 · Verset 9                |
+| ━━━━━━━━━━━━━───────────────────   |
+|        (⏮)   ( ⏸ )   (⏭)          |
+| Vitesse                            |
+| (0,75 ×) (1 ×) (1,25 ×) (1,5 ×)    |
+| À la fin, enchaîner Genèse 3   [●] |
+| (Aller au verset lu) (Arrêter)     |
++------------------------------------+
+```
+
+- **Sans écoute** : rien ne change ; le dock s'efface en descendant, comme aujourd'hui.
+- **Pendant l'écoute** (y compris en pause) : l'étage lecteur s'ajoute au-dessus du dock, dans la même surface. Le bloc prend des coins de 22 px au lieu de la forme de pilule.
+  - Le bouton orange met en pause ou reprend.
+  - Le reste de la ligne (référence, suite, chevron) ouvre la feuille « Écoute ».
+  - La progression (piste en cours sur le nombre de pistes) court en fine ligne sur le bord du haut.
+  - Pendant le titre narré : « Genèse 2 · Titre ».
+- **En descendant dans le texte** : le bloc s'efface et laisse une pilule centrée, à la largeur de son contenu : bouton lecture/pause de 32 px (zone tactile de 44 px) et « Genèse 2:9 ». Toucher la référence ouvre la feuille. En remontant, en fin de chapitre, ou quand le focus entre dans le dock, le bloc complet revient.
+- **Sélection d'un verset** : l'étage lecteur reste au-dessus de la barre de sélection.
+- **Feuille ouverte** (version, texte, carnet, écoute…) : le bloc descend avec le dock, l'écoute continue.
+- **Feuille « Écoute »**, au style du dock :
+  - verset précédent, lecture/pause, verset suivant ;
+  - vitesse : 0,75 ×, 1 ×, 1,25 ×, 1,5 × ; gardée d'une visite à l'autre ;
+  - « À la fin, enchaîner … » (le réglage de la spec 37), s'il y a un chapitre suivant ;
+  - « Aller au verset lu » : ferme la feuille et amène le verset au milieu de l'écran (mode lecture) ;
+  - « Arrêter l'écoute » : arrête et ferme la feuille ; l'étage lecteur disparaît.
+- **Animations** : le bloc glisse vers le bas et la pilule apparaît en fondu montant ; coupées si les animations sont réduites.
+
+## 5. Accessibilité
+
+- Le bouton lecture/pause a un nom qui suit l'état (« Mettre en pause », « Reprendre la lecture »).
+- La référence du verset lu reste annoncée par la zone `aria-live` existante (spec 37).
+- Cibles de 44 px au moins.
+
+## 6. Spécification technique
+
+| Fichier | Changement |
+| --- | --- |
+| `src/presentation/components/molecules/m-dock-player.tsx` | Nouveau : étage lecteur et pilule repliée |
+| `src/presentation/components/molecules/m-listen-sheet.tsx` | Nouveau : feuille « Écoute » |
+| `src/presentation/components/molecules/m-reader-dock.tsx` | Étage lecteur dans le dock et dans la barre de sélection ; pilule repliée au lieu de l'effacement |
+| `src/presentation/components/molecules/m-audio-player.tsx` | Masqué au téléphone, sauf quand une autre barre remplace le dock |
+| `src/presentation/hooks/use-audio-reader.ts` | Expose la progression ; applique la vitesse à chaque piste |
+| `src/presentation/stores/audio-player.store.ts` | Nouvelle préférence `rate` (vitesse), gardée avec `continueNext` |
+| `src/presentation/components/templates/t-reader.tsx` | Relie le dock au lecteur, ouvre la feuille |
+
+## 7. Critères d'acceptation
+
+- [ ] Au téléphone, lancer l'écoute ajoute l'étage lecteur au-dessus du dock, dans la même surface
+- [ ] En descendant, la pilule « ⏸ Genèse 2:9 » remplace le bloc ; en remontant, le bloc revient
+- [ ] Sans écoute, le dock s'efface en descendant comme avant
+- [ ] Toucher un verset : la barre de sélection s'affiche sous l'étage lecteur
+- [ ] La feuille « Écoute » change de verset, de vitesse, d'enchaînement, mène au verset lu et arrête l'écoute
+- [ ] La vitesse choisie est gardée après un rechargement
+- [ ] À l'ordinateur, le lecteur flottant ne change pas
