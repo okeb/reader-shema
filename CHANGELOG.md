@@ -9,6 +9,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Comparateur : des squelettes** remplacent les textes « Chargement… » pendant le chargement de l'original et des versions.
+- **Fiche d'un mot d'origine (lecture)** : squelettes de mots et de puces pendant la recherche.
+- **Le verset en cours d'écoute brille discrètement** (léger balayage de la couleur d'accent) et s'éteint à la pause.
+
+### Modifié
+
+- **Personnage choisi : un gros trait souligné** remplace le fond coloré — le texte reste en couleur normale, la couleur passe dans le trait.
+- **Strong → normal : le texte bascule en fondu** (0,3 s), l'ancre du navigateur garde le verset lu devant les yeux, plus de perte de place.
+
 ## [0.31.1] : 2027-01-04
 
 ### Corrigé

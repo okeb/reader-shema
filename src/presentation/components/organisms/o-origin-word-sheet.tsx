@@ -10,6 +10,7 @@ import { SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floatin
 import { OrigineText } from '@/src/presentation/components/atoms/a-origine-text';
 import type { OriginVerse } from '@/src/presentation/hooks/use-origin-words';
 import { useStrongOccurrences } from '@/src/presentation/hooks/use-strong-occurrences';
+import { Skeleton } from '@/src/presentation/components/atoms/a-skeleton';
 import { useStrongsForVerses } from '@/src/presentation/hooks/use-strongs-for-verses';
 
 /** Durée de la sortie (ms), comme les feuilles du bas. */
@@ -75,7 +76,11 @@ function SameWordElsewhere({
   }, [others, strongs.data, root]);
 
   if (occurrences.isLoading || strongs.isLoading) {
-    return <p className="font-sans text-[13px] text-muted-foreground">Recherche des autres versets…</p>;
+    return <div className="flex flex-wrap gap-1.5">
+          {[52, 64, 44, 60, 52, 68, 48, 60].map((w, i) => (
+            <Skeleton key={i} className="h-5 rounded-full" style={{ width: `${w}px` }} />
+          ))}
+        </div>;
   }
   if (chips.length === 0) {
     return <p className="font-sans text-[13px] text-muted-foreground">Pas d&apos;autre traduction trouvée.</p>;
@@ -283,7 +288,11 @@ export function OriginWordSheet({
 
       <div data-sheet-body className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
         {!verse ? (
-          <p className="py-6 font-sans text-[14px] text-muted-foreground">Chargement des mots d&apos;origine…</p>
+          <div className="flex flex-wrap items-baseline gap-x-1 gap-y-2 pt-2" aria-hidden>
+          {[26, 34, 22, 40, 30, 20, 36, 26, 34, 22, 40, 30, 26, 36, 24].map((w, i) => (
+            <Skeleton key={i} className="h-4 rounded" style={{ width: `${w}px` }} />
+          ))}
+        </div>
         ) : !word ? (
           <p className="py-6 font-sans text-[14px] text-muted-foreground">
             Pas de mot d&apos;origine pour ce verset.
