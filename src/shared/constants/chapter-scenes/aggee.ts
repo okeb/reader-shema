@@ -33,6 +33,8 @@ export const AGGEE: BookScenes = {
     places: [['jerusalem', 3]],
     scenes: [['Le temple : les fondements posés', 18]],
     speech: [
+      // L'ordre donné au prophète fait partie de la parole de YHWH (comme 2:11 et 2:21).
+      { v: 2, by: ['yhwh'] },
       { v: [3, 9], by: ['yhwh'] },
       { v: 11, by: ['yhwh'] },
       // Le jugement, puis la réponse des prêtres.
@@ -43,7 +45,7 @@ export const AGGEE: BookScenes = {
       { v: 13, by: ['pretres'], at: { bym: ['Elles seront impures'], lsg: ['Elles seront souillées'], darby: ['Elle est impure'] } },
       { v: 14, by: ['yhwh'], at: { bym: ['Tel est ce peuple'], lsg: ['Tel est ce peuple'], darby: ['Ainsi est ce peuple'] } },
       { v: [15, 19], by: ['yhwh'] },
-      { v: 21, by: ['yhwh'], at: { bym: ['Je secouerai'], lsg: ["J'ébranlerai"], darby: ["J'ébranlerai"] } },
+      { v: 21, by: ['yhwh'] },
       { v: [22, 23], by: ['yhwh'] },
     ],
   },

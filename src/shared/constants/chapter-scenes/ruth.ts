@@ -4,7 +4,7 @@ import type { BookScenes, Source } from '.';
  * Livre de Ruth (spec 53). Rédigé avec une IA, ancres vérifiées dans les trois versions par
  * `scripts/check-chapter-scenes.ts` : à relire par une personne. Règles : les lieux cardés sont
  * nommés par le texte (Moab, Bethléhem) ; les paroles rapportées à l'intérieur d'une parole
- * gardent le locuteur extérieur ; devant Booz le matin du chapitre 4, la même bénédiction est
+ * gardent le locuteur extérieur ; devant Boaz le matin du chapitre 4, la même bénédiction est
  * portée par les deux groupes (les anciens et le peuple).
  */
 export const RUTH: BookScenes = {
@@ -27,7 +27,7 @@ export const RUTH: BookScenes = {
   },
   2: {
     places: [['bethleem', 4]],
-    scenes: [['Le champ de Booz', 3]],
+    scenes: [['Le champ de Boaz', 3]],
     speech: [
       { v: 2, by: ['ruth'], at: { bym: ["S'il te plaît", 'grâce.'], lsg: ['Laisse-moi', 'grâce.'], darby: ['Je te prie', 'grâce.'] } },
       { v: 2, by: ['noemi'], at: { bym: ['Va, ma fille'], lsg: ['Va, ma fille'], darby: ['Va, ma fille'] } },
@@ -42,7 +42,7 @@ export const RUTH: BookScenes = {
       { v: 11, by: ['booz'], at: { bym: ["On m'a raconté"], lsg: ["On m'a rapporté"], darby: ['Tout ce que tu as fait'] } },
       { v: 12, by: ['booz'] },
       { v: 13, by: ['ruth'], at: { bym: ['Mon seigneur'], lsg: ['Oh ! que je trouve'], darby: ['Mon seigneur'] } },
-      { v: 14, by: ['booz'], at: { bym: ['Approche-toi ici'], lsg: ['Approche, mange'], darby: ['Approche-toi ici'] } },
+      { v: 14, by: ['booz'], at: { bym: ['Approche-toi ici', 'dans le vinaigre.'], lsg: ['Approche, mange', 'dans le vinaigre.'], darby: ['Approche-toi ici', 'dans le vinaigre.'] } },
       { v: 15, by: ['booz'], at: { bym: ['Elle glanera même'], lsg: ["Qu'elle glane aussi"], darby: ["Qu'elle glane même"] } },
       { v: 16, by: ['booz'] },
       { v: 19, by: ['noemi'], at: { bym: ['Où as-tu glané', "t'a reconnue !"], lsg: ['Où as-tu glané', "intéressé à toi !"], darby: ['Où as-tu glané', "t'a reconnue !"] } },
@@ -97,7 +97,7 @@ export const RUTH: BookScenes = {
 export const SOURCES: readonly Source[] = [
   { label: 'Genèse 19:37 — le nom de Moab', ref: { bookId: 'genese', chapter: 19, verse: 37 }, note: 'Le pays porte le nom du fils aîné de Loth.' },
   { label: 'Deutéronome 25:5 — la loi du rachat du frère', ref: { bookId: 'deuteronome', chapter: 25, verse: 5 }, note: 'Le cadre appliqué au chapitre 4 : relever le nom du défunt.' },
-  { label: 'Matthieu 1:5 — Ruth dans la généalogie', ref: { bookId: 'matthieu', chapter: 1, verse: 5 }, note: '« Booz, de Routh, engendra Obed » : la Moabite entre dans la lignée du Mashiah.' },
+  { label: 'Matthieu 1:5 — Ruth dans la généalogie', ref: { bookId: 'matthieu', chapter: 1, verse: 5 }, note: '« Boaz engendra Obed, à partir de Routh » : la Moabite entre dans la lignée du Mashiah.' },
   { label: 'Livre de Ruth — Wikipédia', href: 'https://fr.wikipedia.org/wiki/Livre_de_Ruth', note: 'La place du livre, ses datations et sa langue.' },
   { label: 'Moab — Wikipédia', href: 'https://fr.wikipedia.org/wiki/Moab', note: "Le plateau à l'est de la mer Morte, ses sites et son histoire." },
 ];

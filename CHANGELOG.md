@@ -9,6 +9,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.31.1] : 2027-01-04
+
+### Corrigé
+
+- **Panneau « i » de Luc, Jean, Ruth et Aggée relu** : les paroles s'allument sans déborder sur le récit ni sur la réplique suivante, les paroles qui manquaient sont ajoutées (la parabole des vignerons, l'économe et ses débiteurs, Nicodème…), plusieurs locuteurs sont rectifiés (les disciples de Jean, la Samaritaine, les deux hommes au tombeau…), et les noms suivent le texte lu (Boaz, Zachée, Sychar).
+- **Lieux** : des cartes ajoutées là où l'action se passe (Nazareth, Jérusalem, le mont des Oliviers, Bethsaïda, Jéricho…) et retirées là où le texte ne nomme pas le lieu ; la page de Moab et celle de Bethléhem sont précisées.
+
 ## [0.31.0] : 2027-01-04
 
 ### Ajouté
