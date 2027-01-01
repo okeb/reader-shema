@@ -1,5 +1,6 @@
 'use client';
 
+import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getBookById } from '@/src/shared/constants/bible-books';
@@ -27,6 +28,8 @@ export interface AudioReaderState {
   isActive: boolean;
   /** Numéro du verset en cours (null si idle ou pendant la piste titre). */
   currentVerse: number | null;
+  /** Part de la playlist lue (0 à 1), piste en cours comprise (spec 59). */
+  progress: number;
   /** Au moins un verset du passage a de l'audio. */
   hasAudio: boolean;
   /** Lecture continue depuis le début (titre + versets). */
@@ -156,6 +159,10 @@ export function useAudioReader(
     indexRef.current = index;
     setCurrentIndex(index);
     audio.src = list[index].url;
+    // Vitesse choisie (spec 59) : un nouveau `src` remet la vitesse à sa valeur par défaut.
+    const rate = useAudioPlayer.getState().rate;
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
     audio.play().catch(() => {
       /* Une erreur média (404, décodage) déclenche l'événement `error` qui zappe
          la piste. Un blocage d'autoplay éventuel se résout au prochain clic. */
@@ -234,6 +241,15 @@ export function useAudioReader(
     };
   }, [advance]);
 
+  // La vitesse change pendant la lecture : elle s'applique tout de suite.
+  const rate = useAudioPlayer((st) => st.rate);
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
+  }, [rate]);
+
   // --- Réinitialisation au changement de passage / de carte active -------------
 
   useEffect(() => {
@@ -259,6 +275,7 @@ export function useAudioReader(
     isPlaying,
     isActive: currentIndex != null,
     currentVerse,
+    progress: currentIndex != null && playlist.length > 0 ? (currentIndex + 1) / playlist.length : 0,
     hasAudio,
     playChapter,
     playVerse,
