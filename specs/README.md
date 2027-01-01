@@ -67,6 +67,7 @@ la doctrine gagne.
 | 56 | [Études : modèle et reprise des données](56-mobile-reprise-donnees-etudes.md) | 🔴 Haute | M | En cours | lot 0 ; specs 22 et 39 (synchronisation) |
 | 57 | [Choix de la version au style du dock](57-mobile-choix-version.md) | 🟠 Moyenne | S | ✅ Implémenté | specs 43 et 44 |
 | 58 | [Choix du livre et du chapitre au style du dock](58-mobile-choix-livre-chapitre.md) | 🟠 Moyenne | S | ✅ Implémenté | specs 43 et 57 |
+| 59 | [Le lecteur audio dans le dock](59-mobile-lecteur-dans-le-dock.md) | 🟠 Moyenne | M | ✅ Implémenté | specs 37, 44 et 57 |
 
 **Légende effort** : S = quelques heures · M = 1–2 jours · L = 3 jours et +.
 

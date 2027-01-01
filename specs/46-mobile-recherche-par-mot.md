@@ -59,6 +59,7 @@ On retrouve un verset dont on ne connaît qu’un mot.
 ## 7. Décisions
 
 - **Panneau** : d'après la maquette du prototype envoyée par l'utilisateur, au style du dock. Titre « Rechercher » en serif et X ; champ arrondi, cerné d'orange quand il a le focus, « Marc 2:5, paralytique… » ; champ vide : « Lus récemment » (sans doublon, avec « Effacer ») et « À essayer » (Jean 3:16, berger, lumière, pardon). Sur téléphone, il s'ouvre en haut de l'écran, au-dessus du clavier, et le dock s'efface ; sur ordinateur, fenêtre centrée (⌘K), même surface sombre que la barre du verset.
+- **Clavier ouvert d'emblée (2027-01-01)** : à la demande de l'utilisateur, toucher « Rechercher » dans le dock donne le focus au champ pendant le toucher lui-même, pour que le clavier du téléphone s'ouvre directement (iOS refuse un focus donné plus tard).
 - **Référence ou mot** : une référence complète (livre et chapitre) se résout sur l'appareil, sans réseau. Sinon le texte part vers `GET /search` au bout de 300 ms sans frappe. Un nom de livre seul (« marc ») propose « Aller à Marc 1 » et cherche aussi le mot.
 - **50 versets** : l'API en rend 10 par défaut ; on demande `limit=50`. À 50, le compte dit « Les 50 versets les plus proches de … ».
 - **Tri** : l'API rapproche « foi » de « fois ». Les versets qui contiennent le plus de mots de la requête, sous leur forme ou de leur famille (« péché » pour « péchés », « pardonnés » pour « pardonner »), passent devant ; à égalité, l'ordre de l'API. Les petits mots (« les », « de »…) ne comptent pas.

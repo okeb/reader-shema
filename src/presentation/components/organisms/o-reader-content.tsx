@@ -358,7 +358,13 @@ export function ReaderContent({
   );
 
   return (
-    <article className={cn('mt-24 px-4 pt-6', findQuestion?.hunting || activeVoice ? 'pb-72' : 'pb-28')}>
+    <article
+      className={cn(
+        'mt-24 px-4 pt-6',
+        // Pendant l'écoute, le dock du téléphone porte aussi le lecteur (spec 59) : plus de marge en bas.
+        findQuestion?.hunting || activeVoice ? 'pb-72' : currentAudioVerse != null ? 'pb-44' : 'pb-28',
+      )}
+    >
       <div className={cn('mx-auto', maxWCls)}>
         <BookInfoPanel
           bookName={bookName}

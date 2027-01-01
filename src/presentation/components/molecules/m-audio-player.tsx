@@ -19,6 +19,8 @@ interface AudioPlayerProps {
   nextLabel: string | null;
   continueNext: boolean;
   onToggleContinue: () => void;
+  /** Téléphone : le lecteur vit dans le dock (spec 59) ; il ne flotte que si une autre barre le remplace. */
+  inDock?: boolean;
 }
 
 /**
@@ -35,6 +37,7 @@ export function AudioPlayer({
   nextLabel,
   continueNext,
   onToggleContinue,
+  inDock = false,
 }: AudioPlayerProps) {
   if (!open) return null;
   return (
@@ -43,6 +46,7 @@ export function AudioPlayer({
       aria-label="Lecture audio"
       className={cn(
         SELECTION_SURFACE,
+        inDock && 'max-md:hidden',
         'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] left-1/2 z-30 flex w-[min(calc(100vw-24px),440px)] -translate-x-1/2 items-center gap-1.5 rounded-[22px] p-1.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 md:bottom-[84px]',
       )}
     >
