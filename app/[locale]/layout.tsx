@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import {
   Inter,
   Noto_Serif,
@@ -59,6 +59,17 @@ type Props = {
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+/**
+ * La page part du bord de l'écran, sous la barre d'état et l'encoche du téléphone (`viewport-fit=cover`).
+ * Sans cela, Safari sur iPhone laisse défiler le texte au-dessus de la barre du haut. Les éléments
+ * gardent leur place grâce aux marges intérieures `env(safe-area-inset-*)` déjà posées partout.
+ */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export async function generateMetadata({
   params,
