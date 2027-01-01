@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.22.1] : 2027-01-01
+
+### Modifié
+
+- **Barre du haut** : le logo, le livre et la version ne sont plus collés au bord de l'écran, une petite marge les en sépare.
+
 ## [0.22.0] : 2027-01-01
 
 ### Ajouté

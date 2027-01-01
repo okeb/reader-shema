@@ -75,3 +75,4 @@ La version lue est visible et modifiable en un toucher, sans chercher dans un me
 - Le contenu de la roue passe dans « Texte et affichage » ([spec 51](51-mobile-reglages.md)), et les flèches dans le dock ([spec 44](44-mobile-dock-trois-zones.md)).
 
 - **Collée en haut (2026-12-31)** : à la demande de l'utilisateur, la barre n'a plus de marge au-dessus (`top-0`, seule la zone sûre du téléphone). Logo, livre et version s'alignent en haut ; un doodle plus haut déborde vers le bas. Voile ramené à 72 px.
+- **Petite marge en haut (2027-01-01)** : à la demande de l'utilisateur, les éléments ne sont plus collés au bord : 12 px de marge au-dessus, en plus de la zone sûre du téléphone. Voile porté à 84 px (92 px sur ordinateur).
