@@ -9,6 +9,15 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Écoute dans le dock** : au téléphone, le lecteur audio fait désormais partie du dock, au-dessus des boutons. Quand tu descends dans le texte, le dock se transforme en une petite pilule (pause et « Genèse 2:9 »), puis reprend sa forme quand tu remontes.
+- **Feuille « Écoute »** : touche la référence du verset lu pour passer au verset précédent ou suivant, choisir la vitesse (de 0,75 × à 1,5 ×), enchaîner le chapitre suivant, revenir au verset lu ou arrêter.
+
+### Modifié
+
+- **Rechercher** : au téléphone, toucher « Rechercher » dans le dock ouvre directement le clavier.
+
 ## [0.22.1] : 2027-01-01
 
 ### Modifié

@@ -1,6 +1,6 @@
 # Spec 59 — Le lecteur audio dans le dock
 
-> **Statut** : En cours · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : [spec 37](37-lecture-audio-versets.md) (lecture audio), [spec 44](44-mobile-dock-trois-zones.md) (dock), [spec 57](57-mobile-choix-version.md) (feuilles au style du dock)
+> **Statut** : Livré (2027-01-01) · **Priorité** : 🟠 Moyenne · **Effort** : M · **Dépendances** : [spec 37](37-lecture-audio-versets.md) (lecture audio), [spec 44](44-mobile-dock-trois-zones.md) (dock), [spec 57](57-mobile-choix-version.md) (feuilles au style du dock)
 >
 > Suite de la [refonte mobile](42-refonte-mobile.md). Choix de l'utilisateur du 2027-01-01 : l'option 1 de la [maquette](https://claude.ai/artifact/EQYWDUG2W4uiPVsgjKD7tC) (lecteur soudé au dock), avec une ligne repliée au défilement.
 
@@ -64,7 +64,7 @@ FEUILLE « ÉCOUTE »
   - « À la fin, enchaîner … » (le réglage de la spec 37), s'il y a un chapitre suivant ;
   - « Aller au verset lu » : ferme la feuille et amène le verset au milieu de l'écran (mode lecture) ;
   - « Arrêter l'écoute » : arrête et ferme la feuille ; l'étage lecteur disparaît.
-- **Animations** : le bloc glisse vers le bas et la pilule apparaît en fondu montant ; coupées si les animations sont réduites.
+- **Animations** (demande de l'utilisateur : « smooth, presque un effet de morphisme ») : le bloc et la pilule sont un seul élément qui se transforme. Largeur, coins, hauteur des deux étages, taille du bouton et marges s'animent ensemble (500 ms, courbe de détente à la iOS) ; la référence complète laisse place en fondu à la courte, ce qui part s'efface vite, ce qui arrive attend que la forme se pose. Quand l'écoute commence ou s'arrête, l'étage lecteur s'ouvre ou se referme de la même façon. Tout est coupé si les animations sont réduites.
 
 ## 5. Accessibilité
 
@@ -76,7 +76,7 @@ FEUILLE « ÉCOUTE »
 
 | Fichier | Changement |
 | --- | --- |
-| `src/presentation/components/molecules/m-dock-player.tsx` | Nouveau : étage lecteur et pilule repliée |
+| `src/presentation/components/molecules/m-dock-player.tsx` | Nouveau : étage lecteur, qui se transforme en pilule |
 | `src/presentation/components/molecules/m-listen-sheet.tsx` | Nouveau : feuille « Écoute » |
 | `src/presentation/components/molecules/m-reader-dock.tsx` | Étage lecteur dans le dock et dans la barre de sélection ; pilule repliée au lieu de l'effacement |
 | `src/presentation/components/molecules/m-audio-player.tsx` | Masqué au téléphone, sauf quand une autre barre remplace le dock |
@@ -86,10 +86,10 @@ FEUILLE « ÉCOUTE »
 
 ## 7. Critères d'acceptation
 
-- [ ] Au téléphone, lancer l'écoute ajoute l'étage lecteur au-dessus du dock, dans la même surface
-- [ ] En descendant, la pilule « ⏸ Genèse 2:9 » remplace le bloc ; en remontant, le bloc revient
-- [ ] Sans écoute, le dock s'efface en descendant comme avant
+- [x] Au téléphone, lancer l'écoute ajoute l'étage lecteur au-dessus du dock, dans la même surface
+- [x] En descendant, la pilule « ⏸ Genèse 2:9 » remplace le bloc ; en remontant, le bloc revient
+- [x] Sans écoute, le dock s'efface en descendant comme avant
 - [ ] Toucher un verset : la barre de sélection s'affiche sous l'étage lecteur
-- [ ] La feuille « Écoute » change de verset, de vitesse, d'enchaînement, mène au verset lu et arrête l'écoute
-- [ ] La vitesse choisie est gardée après un rechargement
-- [ ] À l'ordinateur, le lecteur flottant ne change pas
+- [x] La feuille « Écoute » change de verset, de vitesse, d'enchaînement, mène au verset lu et arrête l'écoute
+- [x] La vitesse choisie est gardée après un rechargement
+- [x] À l'ordinateur, le lecteur flottant ne change pas

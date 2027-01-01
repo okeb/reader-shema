@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import {
@@ -15,6 +15,7 @@ import { ReadingSettings } from './m-reading-settings';
 import { VersionPicker } from './m-version-picker';
 import { DockCarnet } from './m-dock-carnet';
 import { VerseActions, type VerseActionsBundle } from './m-verse-actions';
+import { DOCK_MORPH, DockPlayerRow, MINI_CHROME_W, type DockPlayer } from './m-dock-player';
 import { useHideOnScroll } from '@/src/presentation/hooks/use-hide-on-scroll';
 import type { ReaderMode } from '@/src/presentation/lib/reader-helpers';
 
@@ -47,7 +48,14 @@ interface ReaderDockProps {
   canNext: boolean;
   goPrev: () => void;
   goNext: () => void;
+  /** Écoute en cours (spec 59) : le lecteur devient l'étage du haut du dock. */
+  player?: DockPlayer | null;
 }
+
+/** Hauteur du dock seul (56 px + 2 × 6 px) : ses coins en font une pilule. */
+const DOCK_RADIUS = 34;
+/** Coins du bloc lecteur + dock, et de la pilule repliée (44 px de haut). */
+const PLAYER_RADIUS = 22;
 
 /**
  * Dock d'outils façon dock macOS : barre horizontale centrée en bas, relief porté par le conteneur
@@ -75,6 +83,7 @@ export function ReaderDock({
   canNext,
   goPrev,
   goNext,
+  player = null,
 }: ReaderDockProps) {
   // En mode cluster (tactile + sélection), le dock héberge les actions de verset dont les popovers
   // (couleur de surlignage, sélecteur de signet) s'ouvrent vers le haut : on désactive le clipping
@@ -90,6 +99,29 @@ export function ReaderDock({
     return () => window.removeEventListener('bym:dock-away', onPicker);
   }, []);
   const arrows = mode === 'read';
+
+  // Lecteur dans le dock (spec 59). En descendant, le bloc ne s'efface plus : il se replie en une
+  // pilule (bouton et « Genèse 2:9 »). Largeur et coins passent par des valeurs en pixels pour que
+  // le navigateur les anime : c'est ce qui donne l'effet de morphose.
+  const collapsed = player != null && hidden;
+  const [fullW, setFullW] = useState(0);
+  useEffect(() => {
+    const measure = () => setFullW(Math.min(window.innerWidth - 24, 448));
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  const shortRef = useRef<HTMLSpanElement>(null);
+  const [shortW, setShortW] = useState(0);
+  useLayoutEffect(() => {
+    if (shortRef.current) setShortW(shortRef.current.offsetWidth);
+  }, [player?.title, player?.verse]);
+  // Quand l'écoute s'arrête, l'étage lecteur garde son contenu le temps de se refermer.
+  const lastPlayer = useRef(player);
+  if (player) lastPlayer.current = player;
+  const shownPlayer = player ?? lastPlayer.current;
+  const width = player && fullW > 0 ? (collapsed ? Math.min(fullW, shortW + MINI_CHROME_W) : fullW) : undefined;
+
   if (away) return null;
 
   return (
@@ -102,18 +134,52 @@ export function ReaderDock({
           aria-label="Lecture"
           aria-hidden={pickerOpen || undefined}
           inert={pickerOpen}
+          style={{ width, borderRadius: player ? PLAYER_RADIUS : DOCK_RADIUS }}
           className={cn(
-            'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 md:hidden',
+            'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+20px)] left-1/2 z-30 flex -translate-x-1/2 flex-col md:hidden',
             GLASS_PILL,
             DOCK_BAR,
-            // Pilule : ses bouts suivent les ronds de Carnet et Texte (56 px + 6 px de marge).
-            'rounded-full',
-            'transition-[transform,opacity] duration-300 ease-out focus-within:translate-y-0 focus-within:opacity-100',
-            hidden && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
+            'overflow-hidden transition-[transform,opacity,width,border-radius]',
+            DOCK_MORPH,
+            // Sans écoute : s'efface en descendant, revient quand le focus y entre.
+            !player && 'focus-within:translate-y-0 focus-within:opacity-100',
+            hidden && !player && 'pointer-events-none translate-y-[calc(100%+28px)] opacity-0',
             pickerOpen && 'pointer-events-none !translate-y-[calc(100%+28px)] !opacity-0',
           )}
         >
-          <span className="animate-fade-in-up flex w-full items-center px-1.5 py-1.5">
+          {/* Étage lecteur (spec 59) : s'ouvre quand l'écoute commence, se referme quand elle s'arrête. */}
+          <div
+            inert={!player}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity]',
+              DOCK_MORPH,
+              player ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              {shownPlayer && <DockPlayerRow player={shownPlayer} collapsed={collapsed} shortRef={shortRef} />}
+            </div>
+          </div>
+          {/* Étage dock : se referme dans la pilule quand on descend pendant l'écoute. */}
+          <div
+            inert={collapsed}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity]',
+              DOCK_MORPH,
+              collapsed ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+            )}
+          >
+          <div className="min-h-0 overflow-hidden">
+          {shownPlayer && (
+            <div
+              aria-hidden
+              className={cn('mx-3 h-px bg-white/[8%] transition-opacity', DOCK_MORPH, player ? 'opacity-100' : 'opacity-0')}
+            />
+          )}
+          <span
+            style={{ minWidth: player && fullW > 0 ? fullW : undefined }}
+            className="animate-fade-in-up flex w-full items-center px-1.5 py-1.5"
+          >
             <DockCarnet active={carnetOpen || historyPanelOpen} onOpen={onOpenCarnet} />
             {/* Zone centrale (spec 44) : ‹ Rechercher › réunis dans une même pastille, un ton plus
                 clair que le dock. Flèches de 44 px, icône seule avec un nom accessible. */}
@@ -166,6 +232,8 @@ export function ReaderDock({
               <span className={DOCK_ACTION_LABEL}>Texte</span>
             </button>
           </span>
+          </div>
+          </div>
         </nav>
       )}
 
@@ -187,8 +255,17 @@ export function ReaderDock({
         )}
       >
         {clusterMode ? (
-          <div data-verse-panel className="animate-fade-in-up flex w-full items-center">
-            <VerseActions bare {...verseActions} />
+          <div className="flex w-full flex-col">
+            {/* Téléphone (spec 59) : l'étage lecteur reste au-dessus de la barre de sélection. */}
+            {player && (
+              <div className="md:hidden">
+                <DockPlayerRow player={player} />
+                <div aria-hidden className="mx-3 h-px bg-white/[8%]" />
+              </div>
+            )}
+            <div data-verse-panel className="animate-fade-in-up flex w-full items-center">
+              <VerseActions bare {...verseActions} />
+            </div>
           </div>
         ) : (
           <>

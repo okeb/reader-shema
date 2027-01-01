@@ -27,6 +27,8 @@ import { useReaderData } from '@/src/presentation/hooks/use-reader-data';
 import { useAudioReader } from '@/src/presentation/hooks/use-audio-reader';
 import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
+import { ListenSheet } from '@/src/presentation/components/molecules/m-listen-sheet';
+import type { DockPlayer } from '@/src/presentation/components/molecules/m-dock-player';
 import { useReaderShortcuts } from '@/src/presentation/hooks/use-reader-shortcuts';
 import { useVerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
@@ -135,6 +137,8 @@ export function TReader({
 
   const [infoOpen, setInfoOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // Feuille « Écoute » du téléphone (spec 59), ouverte depuis l'étage lecteur du dock.
+  const [listenOpen, setListenOpen] = useState(false);
   // Feuille « Texte et affichage » du téléphone (spec 51).
   const [textSettingsOpen, setTextSettingsOpen] = useState(false);
   const [strongsOpen, setStrongsOpen] = useState(false);
@@ -254,6 +258,31 @@ export function TReader({
       },
     },
   );
+
+  // Lecteur dans le dock du téléphone (spec 59).
+  const audioTitle =
+    mode === 'read'
+      ? `${book?.name ?? ''} ${chapter}`
+      : activeCard
+        ? `${getBookById(activeCard.bookId ?? '')?.name ?? ''} ${activeCard.chapter ?? ''}`
+        : '';
+  const nextAudioLabel =
+    mode === 'read' && nextChapter ? `${getBookById(nextChapter.bookId)?.name ?? ''} ${nextChapter.chapter}` : null;
+  const dockPlayer: DockPlayer | null = audio.isActive
+    ? {
+        title: audioTitle,
+        verse: audio.currentVerse,
+        isPlaying: audio.isPlaying,
+        progress: audio.progress,
+        after: nextAudioLabel ? (continueNext ? `Puis ${nextAudioLabel}` : 'Fin du chapitre') : null,
+        onToggle: audio.toggle,
+        onOpen: () => openAfterDock(() => setListenOpen(true)),
+      }
+    : null;
+  // L'écoute s'arrête (fin, arrêt, changement de passage) : la feuille se ferme.
+  useEffect(() => {
+    if (!audio.isActive) setListenOpen(false);
+  }, [audio.isActive]);
 
   // Renvois bibliques du livre courant (mode read seulement — chargement à la demande, cache 1h).
   const crossRefs = useBookCrossRefs(bookId, chapter, mode === 'read');
@@ -1163,6 +1192,33 @@ export function TReader({
         canNext={canNext}
         goPrev={goPrev}
         goNext={goNext}
+        player={dockPlayer}
+      />
+
+      <ListenSheet
+        open={listenOpen}
+        onClose={() => setListenOpen(false)}
+        player={dockPlayer}
+        onPrev={audio.prev}
+        onNext={audio.next}
+        onStop={() => {
+          setListenOpen(false);
+          audio.stop();
+        }}
+        nextLabel={nextAudioLabel}
+        onGoToVerse={
+          mode === 'read' && audio.currentVerse != null
+            ? () => {
+                setListenOpen(false);
+                const n = audio.currentVerse;
+                window.setTimeout(() => {
+                  document
+                    .querySelector(`[data-verse="${n}"]`)
+                    ?.scrollIntoView({ block: 'center', behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
+                }, 260);
+              }
+            : undefined
+        }
       />
 
       {/* Fiche d'un mot d'origine (spec 55), à la place du dock. */}
@@ -1373,21 +1429,14 @@ export function TReader({
       <AudioPlayer
         open={audio.isActive}
         isPlaying={audio.isPlaying}
-        title={
-          mode === 'read'
-            ? `${book?.name ?? ''} ${chapter}`
-            : activeCard
-              ? `${getBookById(activeCard.bookId ?? "")?.name ?? ''} ${activeCard.chapter ?? ''}`
-              : ''
-        }
+        title={audioTitle}
         currentVerse={audio.currentVerse}
         onToggle={audio.toggle}
         onStop={audio.stop}
-        nextLabel={
-          mode === 'read' && nextChapter ? `${getBookById(nextChapter.bookId)?.name ?? ''} ${nextChapter.chapter}` : null
-        }
+        nextLabel={nextAudioLabel}
         continueNext={continueNext}
         onToggleContinue={toggleContinue}
+        inDock={!hunting && !voiceOn}
       />
 
       {/* Lecteur audio unique (spec 37) — piloté par useAudioReader via ref. */}

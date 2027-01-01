@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
@@ -15,11 +16,18 @@ import { dockAway } from '@/src/presentation/lib/dock-away';
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [openKey, setOpenKey] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // « Rechercher » du dock : sur téléphone, le clavier ne s'ouvre que si le champ prend le focus
+    // pendant le toucher lui-même (iOS). Le panneau est donc rendu tout de suite (il n'est plus
+    // `inert`), puis le champ reçoit le focus dans le même geste.
     const show = () => {
-      setOpenKey((k) => k + 1);
-      setOpen(true);
+      flushSync(() => {
+        setOpenKey((k) => k + 1);
+        setOpen(true);
+      });
+      dialogRef.current?.querySelector('input')?.focus({ preventScroll: true });
     };
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -61,6 +69,7 @@ export function CommandPalette() {
       inert={!open}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Rechercher"
