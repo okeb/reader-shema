@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.24.0] : 2027-01-01
+
 ### Ajouté
 
 - **Écouter la sélection** : un bouton « Écouter », à côté de « Copier », lit seulement les versets que tu as choisis. Pendant la lecture, il s'anime ; touche-le pour arrêter.
