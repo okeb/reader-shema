@@ -9,6 +9,13 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.27.0] : 2027-01-02
+
+### Ajouté
+
+- **« Comparer » : la définition du mot original** — toucher un mot, original ou traduit, ouvre sous le verset une carte repliable avec la translittération, la morphologie et la définition du mot source.
+- **Luc complet au panneau « i »** : les 24 chapitres sont désormais renseignés, de la Nativité à l'ascension — qui parle, les lieux, les scènes et les sources (l'ajout précédent n'en couvrait que 10).
+
 ## [0.26.0] : 2027-01-02
 
 ### Ajouté

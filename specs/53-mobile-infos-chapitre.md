@@ -1,6 +1,6 @@
 # Spec 53 — Bouton « i » : le livre, les personnages et les scènes
 
-> **Statut** : En cours (Marc, Aggée, Ruth, Jonas prêts ; **Luc en cours**, ch. 1-10 reliés ; vérification automatique en place) · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
+> **Statut** : En cours (Marc, Aggée, Ruth, Jonas **et Luc** prêts, textes à relire ; vérification automatique en place — évangiles restants : Matthieu, Jean) · **Priorité** : 🟠 Moyenne · **Effort** : M (technique) + éditorial · **Dépendances** : fiche de livre existante ; doctrine 00
 >
 > Modification **M11** de la [refonte mobile](42-refonte-mobile.md) · [prototype](https://claude.ai/artifact/AUCSAXXGMFKDTCA7USqoV9) (accès privé)
 
@@ -187,7 +187,7 @@ Le pipeline, testé avec Aggée (2 chapitres, pilote du déploiement) :
 | Aggée | prêt (pilote) | ✓ | à relire |
 | Ruth | prêt | ✓ | à relire |
 | Jonas | prêt (psaume ch. 2, versifications différentes entre LSG et les autres) | ✓ | à relire |
-| Luc | en cours (ch. 1-10 reliés ; 11-24 à venir) | ✓ | à relire (1-10) |
+| Luc | prêt (24/24 : de la Nativité à l'ascension) | ✓ | à relire |
 
 Règle des cartes de lieu : les **lieux nommés par le texte** d'abord. Le décor certain mais non nommé passe sinon par les scènes du panneau et les moments de la page du lieu. **Exception documentée** : une carte peut être ajoutée quand le lieu de l'action est certain (tout le livre ou tout le chapitre s'y passe) ; la justification se met dans l'en-tête du fichier du livre. Premier cas : Aggée — tout le livre est prononcé au temple, à Yeroushalaim (520 av. J.-C., deuxième année de Darius Iᵉʳ), cartes liées à 1:4 et 2:3.
 
