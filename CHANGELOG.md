@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.22.0] : 2027-01-01
+
 ### Ajouté
 
 - **Choisir un livre** : au téléphone, « Genèse 2 ▾ » ouvre une feuille sombre, comme le dock. Elle montre d'abord les chapitres du livre lu, en grandes tuiles ; « Livres » mène à tous les livres, rangés par partie, avec un filtre.
