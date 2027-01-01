@@ -11,7 +11,7 @@ import type { OriginVerse } from '@/src/presentation/hooks/use-origin-words';
  * les mots sans Strong et les numéros de verset restent sur la même ligne de base.
  *
  * Toucher un mot qui porte un Strong ouvre sa fiche (sans sélectionner le verset). Le mot de la fiche
- * est souligné et ses lignes d'origine passent en gras.
+ * est souligné sur un fond léger, et ses lignes d'origine passent en gras.
  */
 export function OriginVerseText({
   verse,
@@ -63,8 +63,16 @@ export function OriginVerseText({
                 !active && 'hover:bg-foreground/[0.06]',
               )}
             >
-              {/* Mot de la fiche : souligné, ses lignes d'origine en gras ; pas de fond ni de cadre. */}
-              <span className={cn(active && 'underline decoration-primary decoration-2 underline-offset-4')}>{word}</span>
+              {/* Mot de la fiche : le mot français seul porte un fond léger et un soulignement ; ses
+                  lignes d'origine passent en gras. Pas de cadre. */}
+              <span
+                className={cn(
+                  active &&
+                    '-mx-0.5 rounded-[4px] bg-primary/15 px-0.5 underline decoration-primary decoration-2 underline-offset-4',
+                )}
+              >
+                {word}
+              </span>
               {layers.word && (
                 <span
                   lang={hebrew ? 'he' : 'grc'}
