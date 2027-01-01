@@ -94,13 +94,14 @@ export function ReaderTopbar({
       <div
         aria-hidden
         className={cn(
-          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[72px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[80px]',
+          'reader-topbar-veil pointer-events-none fixed inset-x-0 top-0 z-[39] h-[84px] bg-background/85 backdrop-blur-md transition-opacity duration-300 [mask-image:linear-gradient(to_bottom,black_70%,transparent)] md:h-[92px]',
           scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
         )}
       />
-      {/* Collée tout en haut de l'écran, sans marge (seule la zone sûre du téléphone, s'il en a une).
-          Les éléments s'alignent en haut : un doodle plus haut que la barre déborde vers le bas. */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-[env(safe-area-inset-top,0px)]">
+      {/* En haut de l'écran, avec une petite marge (12 px) au-dessus de la zone sûre du téléphone, pour
+          que les éléments ne soient pas collés au bord. Ils s'alignent en haut : un doodle plus haut que
+          la barre déborde vers le bas. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
         <div className="relative mx-auto flex max-w-[1600px] items-start justify-between">
           {/* Logo du projet — mène à `/accueil`. En mode focus, persiste sans dim et bascule sur le
               mark discret. */}
