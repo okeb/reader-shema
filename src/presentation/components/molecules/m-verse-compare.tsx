@@ -51,17 +51,9 @@ function pairIndex(tokens: StrongToken[]): Map<string, Pairing> {
   return map;
 }
 
-/** Le mot n d'une forme, dans la liste des mots source : son rang côté source. */
-function rankIn(tokens: StrongToken[], w: string, n: number): number {
-  let seen = -1;
-  for (let i = 0; i < tokens.length; i++) {
-    if (norm(tokens[i].text) !== w || !tokens[i].strong) continue;
-    seen++;
-    if (seen === n) return sourceRankOf(tokens, i);
-  }
-  return -1;
-}
-
+/** Le mot n d'une forme, dans la liste des mots source : son rang côté source.
+ *  (Appariement direct : la convention du panneau Strong — le kᵉ occurrence du même code
+ *  Strong de chaque côté — sans détour par les formes de l'autre ligne.) */
 interface VerseCompareProps {
   open: boolean;
   onClose: () => void;
@@ -77,10 +69,10 @@ interface VerseCompareProps {
 /**
  * « Comparer » (spec 47) : le texte original en tête (toggle persisté, spec 35), puis le verset
  * dans chaque version, une ligne par version avec sa pastille. Les mots qui diffèrent de la version
- * lue sont surlignés dans les autres (`<mark>`) et soulignés dans la version lue. Toucher un mot
- * source ou traduit l'apparie au mot original correspondant, par code Strong et rang, et ouvre
- * sous le verset une carte définition (translittération, morphologie, définition) — re-tap ou ×
- * la referme. La comparaison ignore les majuscules, les accents et la ponctuation (`compareTexts`).
+ * lue sont surlignés dans les autres (`<mark>`) et soulignés dans la version lue. Toucher un mot —
+ * source ou traduit, dans n'importe quelle ligne — l'apparie symétriquement dans toutes les
+ * lignes : partout, le kᵉ occurrence du même code Strong s'allume, et la définition s'ouvre sous
+ * le verset (re-tap ou × la referme). La comparaison ignore majuscules, accents et ponctuation.
  */
 export function VerseCompare({ open, onClose, onExited, reference, items, primaryId }: VerseCompareProps) {
   const versions = useMemo(
@@ -145,16 +137,10 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                   .filter((t): t is StrongToken => t != null)
                   .find((t) => t.definition) ?? pairs.flatMap((p) => p.tokens ?? []).find((tk) => tk.strong === selected.strong);
           const isSel = (p: Pairing | null) => p != null && selected != null && p.strong === selected.strong && p.rank === selected.rank;
-          const pairsKey = (map: Map<string, Pairing>, w: string, n: number): Pairing | null => {
-            const p = map.get(`${w}:${n}`);
-            if (p == null) return null;
-            // Le rang stocké est un rang de ligne ; ramené au rang source via le texte original.
-            if (origTokens && origTokens.length > 0) {
-              const r = rankIn(origTokens, w, n);
-              return r >= 0 ? { strong: p.strong, rank: r } : null;
-            }
-            return p;
-          };
+          // Appariement symétrique dans toutes les lignes : le kᵉ occurrence du même code Strong
+          // s'allume de chaque côté (source et traductions), sans autre détour.
+          const pairsKey = (map: Map<string, Pairing>, w: string, n: number): Pairing | null =>
+            map.get(`${w}:${n}`) ?? null;
 
           return (
             <section key={item.id}>
