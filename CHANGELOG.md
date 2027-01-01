@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.23.0] : 2027-01-01
+
 ### Ajouté
 
 - **Écoute dans le dock** : au téléphone, le lecteur audio fait désormais partie du dock, au-dessus des boutons. Quand tu descends dans le texte, le dock se transforme en une petite pilule (pause et « Genèse 2:9 »), puis reprend sa forme quand tu remontes.
