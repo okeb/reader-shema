@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.35.1] : 2027-01-02
+
 ### Modifié
 
 - **Qui parle : la lumière remplace le trait** — les paroles en cours restent en pleine lumière, les autres paroles du même personnage passent en demi-teinte et le reste du texte s'estompe.
