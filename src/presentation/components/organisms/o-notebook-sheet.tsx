@@ -218,7 +218,10 @@ export function NotebookSheet({
             {authEnabled && !signedIn && (
               <button
                 type="button"
-                onClick={() => window.dispatchEvent(new Event('bym:open-account'))}
+                onClick={() => {
+                  onClose();
+                  window.dispatchEvent(new Event('bym:open-account'));
+                }}
                 className="flex h-11 items-center gap-2 rounded-full px-3 font-sans text-[14px] text-primary transition-colors hover:bg-primary/10"
               >
                 <Icon icon="hugeicons:cloud-sync" aria-hidden className="h-[18px] w-[18px]" />

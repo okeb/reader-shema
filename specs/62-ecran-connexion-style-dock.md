@@ -1,6 +1,6 @@
 # Spec 62 — Connexion : la fenêtre au style du dock
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 22](22-compte-sync-admin.md) (compte & sync), [spec 25](25-page-compte-donnees.md) (page `/account`), [spec 26](26-self-hosted-better-auth.md) (Better Auth), [spec 27](27-avatar-utilisateur.md) (avatar), [spec 39](39-sync-sans-chiffrement.md) (connecté = synchronisé). Suite directe : [spec 63](63-ecran-compte-style-dock.md) (l'écran Compte).
+> **Statut** : ✅ Implémenté (2027-01-02) · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 22](22-compte-sync-admin.md) (compte & sync), [spec 25](25-page-compte-donnees.md) (page `/account`), [spec 26](26-self-hosted-better-auth.md) (Better Auth), [spec 27](27-avatar-utilisateur.md) (avatar), [spec 39](39-sync-sans-chiffrement.md) (connecté = synchronisé). Suite directe : [spec 63](63-ecran-compte-style-dock.md) (l'écran Compte).
 
 ## 1. Objectif
 

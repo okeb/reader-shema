@@ -40,6 +40,13 @@ export const DOCK_SHEET = `${SELECTION_SURFACE} mx-3 mb-[calc(env(safe-area-inse
 export const DOCK_PILL = 'h-11 rounded-full px-4 text-sm font-medium transition-colors';
 export const DOCK_PILL_IDLE = 'bg-foreground/[0.08] text-foreground hover:bg-primary/10 hover:text-primary';
 export const DOCK_PILL_ACTIVE = 'bg-primary/10 font-semibold text-primary';
+/**
+ * Champ de saisie des fenêtres au style du dock (spec 62), l'idiome des tuiles du choix du livre
+ * (spec 58) : 44 px de haut, coins 14 px, fond un ton plus clair, texte de saisie 16 px (sinon
+ * iOS zoome à la mise au point), placeholder atténué, liseré orange à la mise au point.
+ */
+export const DOCK_FIELD =
+  'h-11 w-full rounded-[14px] border-0 bg-foreground/[0.08] px-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary';
 
 /** Menu ouvert depuis la barre (« Plus », « Partager », « Carnet »). */
 export const DOCK_MENU = `${SELECTION_SURFACE} flex w-44 flex-col gap-0.5 rounded-xl p-1`;
