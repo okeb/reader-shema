@@ -23,6 +23,8 @@ interface BottomSheetProps {
   className?: string;
   /** Appelé quand la sortie est finie (la feuille a glissé hors de l'écran). */
   onExited?: () => void;
+  /** Efface le voile sombre en fondu, pour voir la page derrière (réglages en direct, spec 51). */
+  clearBackdrop?: boolean;
 }
 
 /** Durée de la sortie (ms), alignée sur `duration-[250ms]` des classes de sortie. */
@@ -44,6 +46,7 @@ export function BottomSheet({
   children,
   className,
   onExited,
+  clearBackdrop = false,
 }: BottomSheetProps) {
   const ref = useRef<HTMLDivElement>(null);
   // À la fermeture, la feuille reste montée le temps de glisser vers le bas, puis disparaît.
@@ -102,7 +105,8 @@ export function BottomSheet({
   return createPortal(
     <div
       className={cn(
-        'fixed inset-0 z-[60] flex items-end bg-black/40 animate-in fade-in duration-200',
+        'fixed inset-0 z-[60] flex items-end transition-colors animate-in fade-in duration-200',
+        clearBackdrop ? 'bg-transparent' : 'bg-black/40',
         leaving && 'pointer-events-none animate-out fade-out fill-mode-forwards duration-[250ms]',
       )}
       onClick={onClose}

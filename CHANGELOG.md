@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Texte et affichage : le résultat se voit en direct** — la feuille laisse le chapitre visible au-dessus d'elle, l'assombrissement disparaît dès le premier réglage et le verset en cours garde sa place.
+
 ## [0.35.2] : 2027-01-02
 
 ### Modifié
