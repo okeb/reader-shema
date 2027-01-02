@@ -299,7 +299,7 @@ export function ReaderContent({
           parts.push(
             <span
               key={`w${s.start}t${i}`}
-              className="box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground voice-erase-out"
+              className="box-decoration-clone underline decoration-primary decoration-[2px] underline-offset-4 text-foreground voice-erase-out"
               style={{ animationDelay: `${delay}ms` }}
             >
               {tok}
@@ -313,7 +313,7 @@ export function ReaderContent({
             data-voice={now ? 'now' : ''}
             className={cn(
               now
-                ? 'box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground'
+                ? 'box-decoration-clone underline decoration-primary decoration-[2px] underline-offset-4 text-foreground'
                 : 'text-foreground',
             )}
           >
