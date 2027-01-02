@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.35.0] : 2027-01-04
+
 ### Ajouté
 
 - **Écoute : le texte se colore au fil de la voix** — dans le verset en cours, les mots déjà lus sont surlignés à mesure que la lecture avance.
