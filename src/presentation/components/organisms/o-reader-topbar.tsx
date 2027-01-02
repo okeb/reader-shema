@@ -100,6 +100,16 @@ export function ReaderTopbar({
           scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
         )}
       />
+      {/* Bandeau uni au-dessus des éléments, pour Safari sur iPhone : il y prolonge, derrière l'heure, la
+          couleur de l'élément fixe du haut de l'écran ; sans lui, le texte y défile. Conditions de Safari,
+          à garder toutes : élément `fixed` lui-même (pas un enfant), pleine largeur, plus de 10 px de
+          haut, fond opaque sans flou, toujours affiché (un changement d'opacité n'est pas vu), et SANS
+          `pointer-events-none` — la palette de recherche, calque plein écran invisible, oblige Safari à
+          refaire sa recherche en ignorant les éléments non cliquables. Il ne couvre que la marge du haut. */}
+      <div
+        aria-hidden
+        className="reader-topbar-veil fixed inset-x-0 top-0 z-[41] h-[calc(env(safe-area-inset-top,0px)+12px)] bg-background"
+      />
       {/* En haut de l'écran, avec une petite marge (12 px) au-dessus de la zone sûre du téléphone, pour
           que les éléments ne soient pas collés au bord. Ils s'alignent en haut : un doodle plus haut que
           la barre déborde vers le bas. */}
