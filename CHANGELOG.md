@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.35.2] : 2027-01-02
+
 ### Modifié
 
 - **Thème sombre : boutons du haut plus visibles** — le livre et la version se détachent du fond par un léger gris.
