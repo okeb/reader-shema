@@ -194,7 +194,7 @@ export function BookChapterSelector({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Chercher..."
-                    className="w-full bg-transparent text-[11px] outline-none placeholder:text-muted-foreground/40"
+                    className="w-full bg-transparent text-[11px] caret-primary outline-none placeholder:text-muted-foreground/40"
                   />
                 </div>
               </div>

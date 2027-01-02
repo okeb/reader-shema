@@ -36,7 +36,7 @@ On retrouve un verset dont on ne connaît qu’un mot.
 - Garder la recherche par référence telle qu’elle est (« Mc 1:7 », « genese 3:12-20 »).
 - Si le texte n’est pas une référence, chercher le mot dans la version affichée, sans tenir compte des accents ni des majuscules.
 - Montrer le nombre de résultats et surligner le mot trouvé. Le verset s’affiche dans la police de lecture, pas en petit texte gris.
-- Le curseur d’écriture du champ prend la couleur d’accent choisie ([spec 20](20-accent-color.md)), sur téléphone et ordinateur.
+- Le curseur d’écriture du champ prend la couleur d’accent choisie ([spec 20](20-accent-color.md)), sur téléphone et ordinateur. Les champs de filtre (livres, icônes d’étude) font de même.
 - Champ vide : afficher « Lus récemment », avec « Effacer » comme aujourd’hui.
 - Toucher un résultat ouvre le chapitre, place le verset au milieu de l’écran et le signale deux secondes.
 

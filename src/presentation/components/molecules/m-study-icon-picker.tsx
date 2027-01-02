@@ -77,7 +77,7 @@ export function StudyIconPicker({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Chercher une icône (en anglais : heart, book…)"
           autoComplete="off"
-          className="h-12 w-full rounded-full border-0 bg-foreground/[0.08] pl-11 pr-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
+          className="h-12 w-full rounded-full border-0 caret-primary bg-foreground/[0.08] pl-11 pr-4 font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary"
         />
       </div>
 

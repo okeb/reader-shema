@@ -203,7 +203,7 @@ export function BookChapterSheet({ open, onClose, bookId, chapter, onSelect }: B
                 aria-label="Filtrer les livres"
                 enterKeyHint="go"
                 autoComplete="off"
-                className="min-w-0 flex-1 bg-transparent font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
+                className="min-w-0 flex-1 bg-transparent caret-primary font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground"
               />
             </label>
           </div>
