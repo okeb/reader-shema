@@ -9,6 +9,8 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.34.0] : 2027-01-04
+
 ### Modifié
 
 - **L'historique s'ouvre en feuille, comme le carnet** : des rangées plus lisibles avec la version lue, le chapitre en cours marqué, la croix de retrait toujours visible ; toucher une rangée y mène et referme la feuille.
