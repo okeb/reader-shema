@@ -9,6 +9,10 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Thème sombre : boutons du haut plus visibles** — le livre et la version se détachent du fond par un léger gris.
+
 ### Corrigé
 
 - **iPhone : plus de texte derrière l'heure** — en faisant défiler un chapitre, le haut de l'écran reste uni au-dessus de la barre.

@@ -6,7 +6,7 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
 import { Logo } from '@/src/presentation/components/atoms/a-logo';
-import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import { GLASS_PILL, TOPBAR_PILL_DARK } from '@/src/presentation/components/atoms/a-floating-button';
 import { BookChapterSelector } from '@/src/presentation/components/molecules/m-book-chapter-selector';
 import { ReferenceChips } from '@/src/presentation/components/molecules/m-reference-chips';
 import { AppearanceMenu } from '@/src/presentation/components/molecules/m-appearance-menu';
@@ -154,6 +154,7 @@ export function ReaderTopbar({
             <div
               className={cn(
                 'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',
+                TOPBAR_PILL_DARK,
                 focusMode && '-translate-y-2 opacity-0',
               )}
             >
@@ -199,6 +200,7 @@ export function ReaderTopbar({
               onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
               className={cn(
                 GLASS_PILL,
+                TOPBAR_PILL_DARK,
                 'pointer-events-auto hidden items-center justify-center gap-2 rounded-full text-muted-foreground transition-colors hover:text-foreground md:inline-flex',
                 'md:justify-start md:py-2 md:pl-3 md:pr-2.5 md:text-sm',
               )}
