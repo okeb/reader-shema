@@ -27,6 +27,7 @@ import {
   type ReadingTint,
   type AvatarHarmony,
   type OriginLayers,
+  type VoiceEraseMode,
   hasOriginLayer,
   AVATAR_HARMONY_OPTIONS,
 } from '@/src/shared/constants/reader-preferences';
@@ -113,6 +114,8 @@ interface ReaderPrefsState extends ReaderPreferences {
   setOriginLayers: (layers: OriginLayers) => void;
   setAvatarHarmony: (harmony: AvatarHarmony) => void;
   setFollowAudio: (on: boolean) => void;
+  /** Effacement du trait des paroles à la fermeture du « qui parle » : des deux côtés ou depuis la gauche. */
+  setVoiceErase: (mode: VoiceEraseMode) => void;
 }
 
 /** Extrait l'objet `ReaderPreferences` plat depuis l'état du store (format verbatim persisté). */
@@ -140,6 +143,7 @@ function pickPrefs(s: ReaderPreferences): ReaderPreferences {
     originLastLayers: s.originLastLayers,
     avatarHarmony: s.avatarHarmony,
     followAudio: s.followAudio,
+    voiceErase: s.voiceErase,
   };
 }
 
@@ -182,6 +186,7 @@ export const useReaderPreferences = create<ReaderPrefsState>()(
         }),
       setAvatarHarmony: (avatarHarmony) => set((s) => { s.avatarHarmony = avatarHarmony; }),
       setFollowAudio: (followAudio) => set((s) => { s.followAudio = followAudio; }),
+      setVoiceErase: (voiceErase) => set((s) => { s.voiceErase = voiceErase; }),
     })),
     {
       name: READER_PREFS_STORAGE_KEY,

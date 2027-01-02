@@ -545,6 +545,9 @@ export function TReader({
   const voices = useChapterVoices(bookId, chapter, phone && mode === 'read' && !compare ? verses : undefined, primaryId);
   const { active: activeVoice, start: startVoice } = voices;
   const voiceOn = activeVoice != null;
+  // À la fermeture, la voix arrêtée reste peinte le temps du balayage du trait ; « réduire les
+  // animations » coupe court (aucun état de sortie).
+  const voiceExit = prefs.reduceMotion ? null : voices.exit;
   const stopHunt = findQuestion?.stop;
   // Le passage en cours vient au milieu de l'écran.
   useEffect(() => {
@@ -1085,6 +1088,8 @@ export function TReader({
               phone={phone}
               findQuestion={findQuestion}
               activeVoice={activeVoice}
+              voiceExit={voiceExit}
+              voiceErase={prefs.voiceErase}
               onKeepVerse={(n) => selection.set([`${bookId}:${chapter}:${n}`])}
               reduceMotion={prefs.reduceMotion}
               primary={primary}
@@ -1199,10 +1204,12 @@ export function TReader({
           selection.clear();
           startVoice(id);
         }}
+        voiceErase={prefs.voiceErase}
+        onVoiceErase={(m) => prefs.setVoiceErase(m)}
       />
 
       <ReaderDock
-        away={hunting || voiceOn}
+        away={hunting || voiceOn || voiceExit != null}
         mode={mode}
         coarse={coarse}
         selectionCount={selection.count}

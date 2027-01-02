@@ -10,6 +10,7 @@ import type {
   CrossRefsMode,
   AudioVerseButtonMode,
   RevisionMarksMode,
+  VoiceEraseMode,
 } from '@/src/shared/constants/reader-preferences';
 import type { VerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import type { HoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
@@ -102,6 +103,10 @@ interface ReaderContentProps {
   findQuestion?: FindQuestion | null;
   /** Personnage dont les paroles sont colorées (spec 53) ; le reste du texte s'efface. */
   activeVoice?: ActiveVoice | null;
+  /** Photo de la voix arrêtée pendant que son trait s'efface (démontage différé, hook). */
+  voiceExit?: ActiveVoice | null;
+  /** Le trait des paroles s'efface des deux côtés ou depuis la gauche, à la fermeture. */
+  voiceErase?: VoiceEraseMode;
   /** Ouvre le panneau du verset depuis l'explication. */
   onKeepVerse?: (verse: number) => void;
   /** Présentation de téléphone (écran tactile ou fenêtre étroite). */
@@ -204,6 +209,8 @@ export function ReaderContent({
   onQuizSeen,
   findQuestion = null,
   activeVoice = null,
+  voiceExit = null,
+  voiceErase = 'both',
   onKeepVerse,
   phone = false,
   reduceMotion = false,
@@ -242,32 +249,78 @@ export function ReaderContent({
   origin,
 }: ReaderContentProps) {
   // Texte d'un verset, découpé quand les paroles d'un personnage sont colorées.
-  // Les mots d'origine s'effacent le temps des paroles, puis reviennent.
+  // Les mots d'origine s'effacent le temps des paroles, puis reviennent. À la fermeture, la voix
+  // arrêtée (`voiceExit`) reste montée le temps du balayage : chaque mot du passage courant porte
+  // sa propre ligne, effacée après un délai selon son rang — les deux extrémités convergent vers
+  // le milieu (« des deux côtés ») ou une vague régulière part de la gauche. Le pas s'adapte à
+  // l'ampleur du passage pour plafonner la durée totale.
   const voiceText = (v: ChapterVerse) => {
-    if (!activeVoice) return v.text;
-    const { voice, passage } = activeVoice;
+    const ev = activeVoice ?? voiceExit;
+    if (!ev) return v.text;
+    const erasing = !activeVoice;
+    const { voice, passage } = ev;
     const now = v.number >= passage.from && v.number <= passage.to;
     const parts: ReactNode[] = [];
     let at = 0;
     const rest = (to: number) => {
       if (to > at) parts.push(<span key={`r${at}`} className="text-foreground/30">{v.text.slice(at, to)}</span>);
     };
+    let wipe: {
+      tokensByStart: Map<number, { tokens: string[]; base: number }>;
+      words: number;
+      step: number;
+    } | null = null;
+    if (erasing && now) {
+      const tokensByStart = new Map<number, { tokens: string[]; base: number }>();
+      let words = 0;
+      for (const s of voice.spans) {
+        if (s.verse !== v.number) continue;
+        // `split` avec groupe capture : les mots tombent aux rangs pairs, les espaces aux impairs.
+        const tokens = v.text.slice(s.start, s.end).split(/(\s+)/);
+        tokensByStart.set(s.start, { tokens, base: words });
+        words += Math.ceil(tokens.length / 2);
+      }
+      if (words > 0) wipe = { tokensByStart, words, step: Math.min(24, 650 / words) };
+    }
     for (const s of voice.spans) {
       if (s.verse !== v.number) continue;
       rest(s.start);
-      parts.push(
-        <span
-          key={s.start}
-          data-voice={now ? 'now' : ''}
-          className={cn(
-            now
-              ? 'box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground'
-              : 'text-foreground',
-          )}
-        >
-          {v.text.slice(s.start, s.end)}
-        </span>,
-      );
+      const spoken = v.text.slice(s.start, s.end);
+      const w = wipe?.tokensByStart.get(s.start) ?? null;
+      if (wipe && w) {
+        const { words, step } = wipe;
+        w.tokens.forEach((tok, i) => {
+          if (i % 2 === 1) {
+            parts.push(tok);
+            return;
+          }
+          const r = w.base + i / 2;
+          const delay = Math.round((voiceErase === 'single' ? r : Math.min(r, words - 1 - r)) * step);
+          parts.push(
+            <span
+              key={`w${s.start}t${i}`}
+              className="box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground voice-erase-out"
+              style={{ animationDelay: `${delay}ms` }}
+            >
+              {tok}
+            </span>,
+          );
+        });
+      } else {
+        parts.push(
+          <span
+            key={s.start}
+            data-voice={now ? 'now' : ''}
+            className={cn(
+              now
+                ? 'box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground'
+                : 'text-foreground',
+            )}
+          >
+            {spoken}
+          </span>,
+        );
+      }
       at = s.end;
     }
     rest(v.text.length);
@@ -277,7 +330,7 @@ export function ReaderContent({
   // strong → normal (et chaque couche choisie) se fait en fondu, ancre de défilement sur
   // l'élément `[data-verse]` (l'ancre du navigateur garde le verset devant les yeux).
   const verseText = (v: ChapterVerse) => {
-    if (activeVoice) return voiceText(v);
+    if (activeVoice || voiceExit) return voiceText(v);
     const layers = origin?.layersFor(v.number);
     const data = origin?.byVerse[v.number];
     const originOn = origin != null && layers != null && data != null;
@@ -377,7 +430,7 @@ export function ReaderContent({
       className={cn(
         'mt-24 px-4 pt-6',
         // Pendant l'écoute, le dock du téléphone porte aussi le lecteur (spec 59) : plus de marge en bas.
-        findQuestion?.hunting || activeVoice ? 'pb-72' : currentAudioVerse != null ? 'pb-44' : 'pb-28',
+        findQuestion?.hunting || activeVoice || voiceExit ? 'pb-72' : currentAudioVerse != null ? 'pb-44' : 'pb-28',
       )}
     >
       <div className={cn('mx-auto', maxWCls)}>
