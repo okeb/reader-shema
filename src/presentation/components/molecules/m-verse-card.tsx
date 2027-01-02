@@ -23,9 +23,7 @@ interface VerseCardProps {
   onToggleSelect?: () => void;
   /** Verset audio en cours de lecture (partagé avec le mode read, spec 37). */
   currentAudioVerse?: number | null;
-  isAudioPlaying?: boolean;
   onPlayAudioVerse?: (n: number) => void;
-  onToggleAudio?: () => void;
   /** Affichage du bouton audio par verset : toujours / au survol / jamais (spec 37). */
   audioVerseMode?: AudioVerseButtonMode;
 }
@@ -38,7 +36,7 @@ interface VerseCardProps {
  * Porté de l'ancien `components/molecules/m-verse-card.tsx`.
  */
 export const VerseCard = forwardRef<HTMLDivElement, VerseCardProps>(
-  ({ verse, isActive, index = 0, fontSize = DEFAULT_FONT_SIZE, selectable = false, isSelected = false, onToggleSelect, currentAudioVerse = null, isAudioPlaying = false, onPlayAudioVerse, onToggleAudio, audioVerseMode = 'always' }, ref) => {
+  ({ verse, isActive, index = 0, fontSize = DEFAULT_FONT_SIZE, selectable = false, isSelected = false, onToggleSelect, currentAudioVerse = null, onPlayAudioVerse, audioVerseMode = 'always' }, ref) => {
     const [cardCopied, setCardCopied] = useState(false);
 
     const copyCard = (e: MouseEvent) => {
@@ -112,7 +110,7 @@ export const VerseCard = forwardRef<HTMLDivElement, VerseCardProps>(
             className="select-text font-reader leading-loose text-black antialiased dark:text-white"
           >
             {verse.verses.map((v) => {
-              const isAudioCurrent = currentAudioVerse === v.number;
+              const isAudioCurrent = isActive === true && currentAudioVerse === v.number;
               return (
                 <span key={v.number}>
                   <VerseNumber value={v.number} />
@@ -120,13 +118,12 @@ export const VerseCard = forwardRef<HTMLDivElement, VerseCardProps>(
                     <AAudioVerseButton
                       verseNumber={v.number}
                       isCurrent={isAudioCurrent}
-                      isPlaying={isAudioCurrent && isAudioPlaying}
-                      onToggle={isAudioCurrent ? () => onToggleAudio?.() : () => onPlayAudioVerse(v.number)}
+                      onPlay={() => onPlayAudioVerse(v.number)}
                       visibility={audioVerseMode === 'selection' ? 'selection' : 'always'}
                       isSelected={isSelected}
                     />
                   )}{' '}
-                  {v.text}{' '}
+                  <span data-verse-text={v.number}>{v.text}</span>{' '}
                 </span>
               );
             })}

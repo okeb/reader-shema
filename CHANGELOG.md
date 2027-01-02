@@ -9,6 +9,23 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.35.0] : 2027-01-04
+
+### Ajouté
+
+- **Écoute : le texte se colore au fil de la voix** — dans le verset en cours, les mots déjà lus sont surlignés à mesure que la lecture avance.
+- **Écoute : la page suit le verset lu** — l'écran défile tout seul ; il vous laisse la main si vous faites défiler, et toucher la référence dans le lecteur ramène au verset lu et relance le suivi. Réglage « Suivre la lecture » pour l'arrêter.
+
+### Modifié
+
+- **Feuille « Écoute » plus compacte** — « Arrêter » passe en haut, à côté de la croix, et les vitesses tiennent sur une ligne sous les boutons de lecture.
+- **Arrêter l'écoute se voit** — le bouton de lecture devient un carré « stop » un instant, puis le lecteur se referme.
+- **Écoute : plus d'icône animée après le verset lu** — le texte coloré suffit à le repérer, et la pause se trouve dans le lecteur.
+
+### Corrigé
+
+- **Écoute : le verset terminé ne clignote plus** au passage au verset suivant.
+
 ## [0.34.0] : 2027-01-04
 
 ### Modifié

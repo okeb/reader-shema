@@ -2,6 +2,7 @@
 
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
+import { PlayerGlyph } from '@/src/presentation/components/atoms/a-player-glyph';
 import { SELECTION_SURFACE } from '@/src/presentation/components/atoms/a-floating-button';
 
 interface AudioPlayerProps {
@@ -21,6 +22,11 @@ interface AudioPlayerProps {
   onToggleContinue: () => void;
   /** Téléphone : le lecteur vit dans le dock (spec 59) ; il ne flotte que si une autre barre le remplace. */
   inDock?: boolean;
+  /** Le verset lu est hors de l'écran : toucher la référence y ramène. */
+  away: boolean;
+  onResume: () => void;
+  /** L'écoute vient d'être arrêtée : le bouton devient un carré, puis le lecteur s'efface. */
+  stopping: boolean;
 }
 
 /**
@@ -38,6 +44,9 @@ export function AudioPlayer({
   continueNext,
   onToggleContinue,
   inDock = false,
+  away,
+  onResume,
+  stopping,
 }: AudioPlayerProps) {
   if (!open) return null;
   return (
@@ -47,23 +56,34 @@ export function AudioPlayer({
       className={cn(
         SELECTION_SURFACE,
         inDock && 'max-md:hidden',
-        'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] left-1/2 z-30 flex w-[min(calc(100vw-24px),440px)] -translate-x-1/2 items-center gap-1.5 rounded-[22px] p-1.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200 md:bottom-[84px]',
+        'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] left-1/2 z-30 flex w-[min(calc(100vw-24px),440px)] -translate-x-1/2 items-center gap-1.5 rounded-[22px] p-1.5 shadow-2xl md:bottom-[84px]',
+        stopping
+          ? 'pointer-events-none animate-out fade-out slide-out-to-bottom-2 fill-mode-forwards delay-500 duration-200'
+          : 'animate-in fade-in slide-in-from-bottom-2 duration-200',
       )}
     >
       <button
         type="button"
         onClick={onToggle}
-        aria-label={isPlaying ? 'Mettre en pause' : 'Reprendre la lecture'}
+        aria-label={stopping ? 'Écoute arrêtée' : isPlaying ? 'Mettre en pause' : 'Reprendre la lecture'}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
       >
-        <Icon icon={isPlaying ? 'hugeicons:pause' : 'hugeicons:play'} aria-hidden className="h-5 w-5" />
+        <PlayerGlyph isPlaying={isPlaying} stopping={stopping} className="h-5 w-5" />
       </button>
-      <div className="min-w-0 flex-1 px-1">
-        <p className="truncate font-sans text-[14px] font-semibold leading-tight">{title}</p>
-        <p className="truncate font-sans text-[13px] leading-tight text-muted-foreground">
-          {currentVerse != null ? `Verset ${currentVerse}` : 'Titre'}
-        </p>
-      </div>
+      <button
+        type="button"
+        onClick={onResume}
+        disabled={!away}
+        className={cn(
+          'flex h-11 min-w-0 flex-1 flex-col justify-center rounded-[14px] px-1 text-left transition-colors [-webkit-tap-highlight-color:transparent]',
+          away && 'text-primary',
+        )}
+      >
+        <span className="w-full truncate font-sans text-[14px] font-semibold leading-tight">{title}</span>
+        <span className="w-full truncate font-sans text-[13px] leading-tight text-muted-foreground">
+          {stopping ? 'Écoute arrêtée' : currentVerse == null ? 'Titre' : away ? `Revenir au verset ${currentVerse}` : `Verset ${currentVerse}`}
+        </span>
+      </button>
       {nextLabel && (
         <button
           type="button"
