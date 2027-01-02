@@ -6,7 +6,7 @@
 
 ## 1. Objectif
 
-La roue et « Aa » fusionnent dans une feuille qui monte du bas. Trois réglages sont visibles, le reste est replié. Le texte derrière la feuille n’est pas assombri : on voit l’effet en direct.
+La roue et « Aa » fusionnent dans une feuille qui monte du bas. Trois réglages sont visibles, le reste est replié. Un voile sombre couvre le texte derrière la feuille, comme pour le carnet ; l’effet d’un réglage reste visible au travers.
 
 ## 2. Valeur utilisateur
 
@@ -61,6 +61,7 @@ Aucun réglage actuel n’est supprimé. Le prototype n’en montre qu’une par
 - Colonnes reste visible à partir de 640 px, comme dans le panneau d'ordinateur. La variante du logo et les raccourcis clavier restaient déjà réservés à l'ordinateur.
 - Sous « Plus de réglages », à la fin : couleur d'accent, icône, réduire les animations, questions, puis l'avatar si l'on est connecté.
 
+- **Voile sombre (2027-01-02)** : à la demande de l'utilisateur, la feuille s'ouvre sur le même voile que le carnet (`bg-black/40`). Avant, le texte derrière n'était pas assombri.
 - **Style du dock (2026-12-31, demande de l'utilisateur, spec 57)** : la feuille reprend la surface sombre du dock (`DOCK_SHEET`), décollée des bords de 12 px, coins arrondis à 22 px.
   - Les choix sont des pastilles rondes un ton plus clair (`DOCK_PILL`) ; l'active est en orange.
   - Interrupteurs, « Plus de réglages » et ligne du compte prennent le survol orange léger.

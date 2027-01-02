@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
-import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import { GLASS_PILL, TOPBAR_PILL_DARK } from '@/src/presentation/components/atoms/a-floating-button';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { useThemeCycle } from '@/src/presentation/hooks/use-theme-cycle';
 import {
@@ -93,7 +93,7 @@ export function AppearanceMenu({ onOpenHelp, className }: AppearanceMenuProps) {
           'pointer-events-auto relative inline-flex h-9 w-9 items-center justify-center rounded-full transition',
           showAvatar
             ? 'ring-1 ring-transparent hover:scale-105 hover:ring-border'
-            : cn(GLASS_PILL, 'text-muted-foreground hover:text-foreground', open && 'text-foreground'),
+            : cn(GLASS_PILL, TOPBAR_PILL_DARK, 'text-muted-foreground hover:text-foreground', open && 'text-foreground'),
         )}
       >
         {showAvatar ? (

@@ -309,7 +309,7 @@ interface TextSettingsSheetProps {
 /**
  * Feuille « Texte et affichage » du téléphone (spec 51) : la roue de la barre du haut et le panneau
  * « Aa » du dock fusionnent ici. La taille du texte et le thème sont visibles ; le reste est replié
- * sous « Plus de réglages ». Sans voile : on voit l'effet en direct sur le texte.
+ * sous « Plus de réglages ». Voile sombre derrière, comme le carnet.
  *
  * Aucun réglage n'est supprimé. Restent sur ordinateur seulement, comme avant : la variante du logo
  * et l'aide des raccourcis clavier. Lit et écrit `useReaderPreferences` et le thème (`next-themes`).
@@ -341,7 +341,6 @@ export function TextSettingsSheet({
       open={open}
       onClose={onClose}
       title="Texte et affichage"
-      clear
       onExited={() => dockAway(false)}
       className={cn(DOCK_SHEET, 'px-5')}
     >
