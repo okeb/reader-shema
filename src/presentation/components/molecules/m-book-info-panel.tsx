@@ -72,7 +72,7 @@ export function BookInfoPanel({
                 'group flex h-8 shrink-0 items-center overflow-hidden rounded-full pl-2 pr-2 transition-all duration-300 group-hover:pr-3',
                 isAudioPlaying
                   ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground/40 hover:bg-primary/10 hover:text-primary',
+                  : 'text-muted-foreground/70 hover:bg-primary/10 hover:text-primary',
               )}
             >
               <Icon
@@ -93,7 +93,7 @@ export function BookInfoPanel({
               'group flex h-8 shrink-0 items-center overflow-hidden rounded-full pl-2 pr-2 transition-all duration-300 group-hover:pr-3',
               open
                 ? 'bg-primary/10 text-primary'
-                : 'text-muted-foreground/40 hover:bg-primary/10 hover:text-primary',
+                : 'text-muted-foreground/70 hover:bg-primary/10 hover:text-primary',
             )}
           >
             <Icon icon="hugeicons:information-circle" className="h-4 w-4 shrink-0" />
