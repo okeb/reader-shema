@@ -6,7 +6,7 @@ import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
 import { Logo } from '@/src/presentation/components/atoms/a-logo';
-import { GLASS_PILL } from '@/src/presentation/components/atoms/a-floating-button';
+import { GLASS_PILL, TOPBAR_PILL_DARK } from '@/src/presentation/components/atoms/a-floating-button';
 import { BookChapterSelector } from '@/src/presentation/components/molecules/m-book-chapter-selector';
 import { ReferenceChips } from '@/src/presentation/components/molecules/m-reference-chips';
 import { AppearanceMenu } from '@/src/presentation/components/molecules/m-appearance-menu';
@@ -100,6 +100,16 @@ export function ReaderTopbar({
           scrolled && !focusMode ? 'opacity-100' : 'opacity-0',
         )}
       />
+      {/* Bandeau uni au-dessus des éléments, pour Safari sur iPhone : il y prolonge, derrière l'heure, la
+          couleur de l'élément fixe du haut de l'écran ; sans lui, le texte y défile. Conditions de Safari,
+          à garder toutes : élément `fixed` lui-même (pas un enfant), pleine largeur, plus de 10 px de
+          haut, fond opaque sans flou, toujours affiché (un changement d'opacité n'est pas vu), et SANS
+          `pointer-events-none` — la palette de recherche, calque plein écran invisible, oblige Safari à
+          refaire sa recherche en ignorant les éléments non cliquables. Il ne couvre que la marge du haut. */}
+      <div
+        aria-hidden
+        className="reader-topbar-veil fixed inset-x-0 top-0 z-[41] h-[calc(env(safe-area-inset-top,0px)+12px)] bg-background"
+      />
       {/* En haut de l'écran, avec une petite marge (12 px) au-dessus de la zone sûre du téléphone, pour
           que les éléments ne soient pas collés au bord. Ils s'alignent en haut : un doodle plus haut que
           la barre déborde vers le bas. */}
@@ -144,6 +154,7 @@ export function ReaderTopbar({
             <div
               className={cn(
                 'glass flex items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl transition-[opacity,transform] duration-200 ease-out',
+                TOPBAR_PILL_DARK,
                 focusMode && '-translate-y-2 opacity-0',
               )}
             >
@@ -189,6 +200,7 @@ export function ReaderTopbar({
               onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
               className={cn(
                 GLASS_PILL,
+                TOPBAR_PILL_DARK,
                 'pointer-events-auto hidden items-center justify-center gap-2 rounded-full text-muted-foreground transition-colors hover:text-foreground md:inline-flex',
                 'md:justify-start md:py-2 md:pl-3 md:pr-2.5 md:text-sm',
               )}

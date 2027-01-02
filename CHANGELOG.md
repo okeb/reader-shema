@@ -9,6 +9,17 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.35.2] : 2027-01-02
+
+### Modifié
+
+- **Thème sombre : boutons du haut plus visibles** — le livre et la version se détachent du fond par un léger gris.
+- **Texte et affichage : un voile sombre derrière la feuille** — le chapitre s'assombrit à l'ouverture, comme pour le carnet.
+
+### Corrigé
+
+- **iPhone : plus de texte derrière l'heure** — en faisant défiler un chapitre, le haut de l'écran reste uni au-dessus de la barre.
+
 ## [0.35.1] : 2027-01-02
 
 ### Modifié

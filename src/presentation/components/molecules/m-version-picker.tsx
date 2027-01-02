@@ -10,6 +10,7 @@ import {
   DOCK_PILL_IDLE,
   DOCK_SHEET,
   GLASS_PILL,
+  TOPBAR_PILL_DARK,
 } from '@/src/presentation/components/atoms/a-floating-button';
 import { useActiveVersion } from '@/src/presentation/stores/active-version.store';
 import { dockAway, openAfterDock } from '@/src/presentation/lib/dock-away';
@@ -303,7 +304,10 @@ function VersionSheetPicker() {
         aria-expanded={open}
         aria-label={`Version : ${primary.label}${compare ? `, comparée avec ${compare.label}` : ''}`}
         onClick={openSheet}
-        className="glass group flex shrink-0 items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl"
+        className={cn(
+          'glass group flex shrink-0 items-center rounded-full bg-foreground/[0.02] p-1 backdrop-blur-xl',
+          TOPBAR_PILL_DARK,
+        )}
       >
         {/* Mêmes proportions que le sélecteur de livre du centre (hauteur, taille du texte). */}
         <span className="flex items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 transition-colors group-hover:bg-primary/5">

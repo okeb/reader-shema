@@ -19,11 +19,6 @@ interface BottomSheetProps {
   /** Élément avant la croix, dans l'en-tête fixe (ex. « Arrêter », spec 59). */
   trailing?: ReactNode;
   children: ReactNode;
-  /**
-   * Sans voile sombre : le texte derrière reste visible, pour voir l'effet d'un réglage en direct
-   * (spec 51). Un toucher hors de la feuille la ferme quand même.
-   */
-  clear?: boolean;
   /** Classes additionnelles sur la feuille (hauteur, etc.). */
   className?: string;
   /** Appelé quand la sortie est finie (la feuille a glissé hors de l'écran). */
@@ -47,7 +42,6 @@ export function BottomSheet({
   leading,
   trailing,
   children,
-  clear = false,
   className,
   onExited,
 }: BottomSheetProps) {
@@ -99,7 +93,7 @@ export function BottomSheet({
     leaving
       ? 'animate-out slide-out-to-bottom fill-mode-forwards duration-[250ms] ease-in'
       : 'animate-in slide-in-from-bottom duration-300 ease-out',
-    clear ? 'shadow-[0_-12px_40px_rgba(0,0,0,0.25)]' : 'shadow-2xl',
+    'shadow-2xl',
     className,
   );
   const pxMatch = [...sheetClass.matchAll(/(?:^|\s)px-(\d+(?:\.\d+)?)(?=\s|$)/g)].pop();
@@ -108,8 +102,7 @@ export function BottomSheet({
   return createPortal(
     <div
       className={cn(
-        'fixed inset-0 z-[60] flex items-end',
-        !clear && 'bg-black/40 animate-in fade-in duration-200',
+        'fixed inset-0 z-[60] flex items-end bg-black/40 animate-in fade-in duration-200',
         leaving && 'pointer-events-none animate-out fade-out fill-mode-forwards duration-[250ms]',
       )}
       onClick={onClose}

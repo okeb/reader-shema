@@ -11,6 +11,12 @@ import { cn } from '@/lib/utils';
 export const GLASS_PILL = 'glass bg-foreground/[0.02] backdrop-blur-2xl';
 
 /**
+ * Boutons de la barre du haut (spec 43) : en thème sombre, léger gris (le ton des pastilles du dock)
+ * pour qu'ils se détachent du fond. Thème clair inchangé. À combiner après le style « glass ».
+ */
+export const TOPBAR_PILL_DARK = 'dark:bg-foreground/[0.08]';
+
+/**
  * Surface de la barre de sélection de verset (et de ses menus) : toujours sombre et opaque, même
  * en mode clair, pour que l'outil se détache nettement du texte. La classe `dark` rebascule les
  * tokens du thème (`--foreground`, `--accent`…) sur leurs valeurs sombres pour ce sous-arbre ; à
