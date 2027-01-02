@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.33.1] : 2027-01-04
+
+### Modifié
+
+- **Qui parle : un trait plus fin** — le soulignement des paroles passe de 3 à 2 px d'épaisseur.
+
 ## [0.33.0] : 2027-01-04
 
 ### Ajouté
