@@ -9,7 +9,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
-## [0.33.0] : 2027-01-02
+## [0.33.0] : 2027-01-04
 
 ### Ajouté
 
