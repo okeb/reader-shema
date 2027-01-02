@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
 import type { DatedTextRevision } from '@/src/domain/entities';
+import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
+import { BottomSheet } from '@/src/presentation/components/molecules/m-bottom-sheet';
 import { RevisionDiff } from '@/src/presentation/components/molecules/m-revision-diff';
 
 export interface VerseRevisionProps {
@@ -14,6 +16,8 @@ export interface VerseRevisionProps {
   /** Révisions récentes du verset, de la plus récente à la plus ancienne. */
   revisions: DatedTextRevision[];
   onClose: () => void;
+  /** Appelé quand la feuille a fini de glisser vers le bas (le dock peut remonter). */
+  onExited?: () => void;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('fr-FR', {
@@ -29,85 +33,53 @@ function formatDate(iso: string): string {
 }
 
 /**
- * Avant/après d'un verset révisé récemment (spec 41) : bottom sheet sur mobile, popover centré
- * sur desktop (même gabarit que les renvois). Lien vers la page « Révisions du texte ».
+ * Avant/après d'un verset révisé récemment (spec 41) : feuille au style du dock, centrée sur
+ * ordinateur, comme les passages liés. Lien vers la page « Révisions du texte ».
  */
-export function VerseRevision({ open, reference, revisions, onClose }: VerseRevisionProps) {
-  // Échap = ferme.
+export function VerseRevision({ open, reference, revisions, onClose, onExited }: VerseRevisionProps) {
+  // Le parent oublie le verset dès la fermeture : la feuille garde son contenu le temps de sortir.
+  const [shown, setShown] = useState({ reference, revisions });
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
+    if (open) setShown({ reference, revisions });
+  }, [open, reference, revisions]);
+  const content = open ? { reference, revisions } : shown;
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/30 px-0 backdrop-blur-sm sm:items-center sm:px-4"
-      onMouseDown={onClose}
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      onExited={onExited}
+      title={content.reference}
+      kicker="Révisé"
+      className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="verse-revision-title"
-        className={cn(
-          'flex max-h-[75vh] w-full max-w-md flex-col overflow-hidden bg-popover shadow-2xl',
-          'rounded-t-2xl sm:rounded-2xl',
-          'animate-fade-in-up',
-        )}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-2.5 border-b border-input/60 px-4 py-3.5">
-          <Icon icon="hugeicons:pencil-edit-02" className="h-5 w-5 shrink-0 text-primary" />
-          <h2 id="verse-revision-title" className="min-w-0 flex-1 truncate text-sm font-semibold">
-            Révisé · {reference}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Fermer"
-            aria-label="Fermer l'avant/après"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent"
-          >
-            <Icon icon="ph:x" className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-5 overflow-y-auto px-4 py-4">
-          {revisions.map(({ date, revision }) => (
-            <section key={date} className="space-y-1.5">
-              <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
-                Mise à jour du {formatDate(date)}
-                {revision.kind === 'ajout' && (
-                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">
-                    Verset ajouté
-                  </span>
-                )}
-              </p>
-              <RevisionDiff verse={revision} />
-            </section>
-          ))}
-        </div>
-
-        <div className="border-t border-input/60 px-4 py-3">
-          <Link
-            href="/revisions"
-            onClick={onClose}
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Toutes les révisions du texte
-            <Icon icon="hugeicons:arrow-right-01" className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="space-y-5">
+        {content.revisions.map(({ date, revision }) => (
+          <section key={date} className="space-y-1.5">
+            <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
+              Mise à jour du {formatDate(date)}
+              {revision.kind === 'ajout' && (
+                <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">
+                  Verset ajouté
+                </span>
+              )}
+            </p>
+            <RevisionDiff verse={revision} />
+          </section>
+        ))}
       </div>
-    </div>
+
+      <div className="mt-5 border-t border-white/[8%] pt-1">
+        <Link
+          href="/revisions"
+          onClick={onClose}
+          className="inline-flex h-11 items-center gap-1 text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+        >
+          Toutes les révisions du texte
+          <Icon icon="hugeicons:arrow-right-01" className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </BottomSheet>
   );
 }
 

@@ -591,7 +591,7 @@ export function TReader({
     follow: prefs.followAudio && !hunting && !voiceOn,
     reduceMotion: prefs.reduceMotion,
   });
-  // À la fermeture, la voix arrêtée reste peinte le temps du balayage du trait ; « réduire les
+  // À la fermeture, la voix arrêtée reste montée le temps que la lumière revienne ; « réduire les
   // animations » coupe court (aucun état de sortie).
   const voiceExit = prefs.reduceMotion ? null : voices.exit;
   const stopHunt = findQuestion?.stop;
@@ -666,7 +666,7 @@ export function TReader({
         tryVerse?.(Number(id.split(':').pop()));
         return;
       }
-      // Paroles colorées : le texte se lit, il ne se sélectionne pas.
+      // Paroles éclairées : le texte se lit, il ne se sélectionne pas.
       if (voiceOn) return;
       const willSelect = !selection.isSelected(id);
       selection.toggle(id);
@@ -707,7 +707,7 @@ export function TReader({
     (verseNumber: number) => {
       const revisions = chapterRevisions.forVerse(verseNumber);
       if (revisions.length === 0) return;
-      setRevisionTarget({ verse: verseNumber, revisions });
+      openAfterDock(() => setRevisionTarget({ verse: verseNumber, revisions }));
     },
     [chapterRevisions],
   );
@@ -1500,6 +1500,7 @@ export function TReader({
         reference={`${book?.name ?? bookId} ${chapter}:${revisionTarget?.verse ?? ''}`}
         revisions={revisionTarget?.revisions ?? []}
         onClose={() => setRevisionTarget(null)}
+        onExited={() => dockAway(false)}
       />
 
       <AudioPlayer

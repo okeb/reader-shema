@@ -31,7 +31,7 @@ export function RevisionDiff({ verse, className }: { verse: TextRevisionVerse; c
           return (
             <del
               key={i}
-              className="rounded-sm bg-destructive/10 px-0.5 text-destructive/80 decoration-destructive/60"
+              className="rounded-sm bg-destructive/10 px-0.5 text-destructive/80 decoration-destructive/60 dark:bg-red-400/15 dark:text-red-400 dark:decoration-red-400/70"
             >
               <span className="sr-only">retiré : </span>
               {text}

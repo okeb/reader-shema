@@ -67,7 +67,13 @@ ONGLET PERSONNAGES ET SCÈNES
 - Texte de 16 px environ, cibles de 44 px au moins.
 - **Sources** : en bas de l'onglet « Personnages et scènes », la liste « Pour vérifier, et aller plus loin ». Chaque ligne est un renvoi interne (elle ouvre le verset) ou un lien externe (nouvel onglet). Le livre renseigné fournit son champ `sources`, commun à tous ses chapitres ; `scenes:check` exige https et vérifie chaque renvoi dans les trois textes.
 
-Toucher un nom ferme le panneau et colore ses paroles dans le texte. Le reste passe en gris.
+Toucher un nom ferme le panneau et éclaire ses paroles dans le texte, sans trait ni fond :
+
+- le passage en cours est en pleine lumière (couleur normale du texte) ;
+- les autres paroles du même personnage sont en demi-teinte ;
+- le reste du texte est très estompé.
+
+La lumière glisse d'un passage à l'autre. À la fermeture, elle revient sur tout le texte en 0,3 s, sans que le texte disparaisse.
 
 ```text
 +------------------------------------+
@@ -159,7 +165,8 @@ Une parole est bornée par ses premiers et derniers mots, version par version, e
 
 ## 6. Critères d'acceptation
 
-- [ ] En Marc 2, toucher « Jésus » colore ses paroles ; seule la flèche du bas est orange au premier passage
+- [ ] En Marc 2, toucher « Jésus » éclaire ses paroles, sans trait ni fond ; seule la flèche du bas est orange au premier passage
+- [ ] Fermer les paroles (croix ou Échap) ne fait pas clignoter le texte
 - [ ] « La foule » en Marc 2 n’affiche ni flèches ni numéro
 - [ ] En Marc 2:16, le passage s’allume avec les scribes comme avec les pharisiens
 - [ ] En Marc 2, toucher « Capernaüm » ouvre sa page ; la flèche revient au même onglet
