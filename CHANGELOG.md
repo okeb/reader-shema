@@ -12,6 +12,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Modifié
 
 - **Thème sombre : boutons du haut plus visibles** — le livre et la version se détachent du fond par un léger gris.
+- **Texte et affichage : un voile sombre derrière la feuille** — le chapitre s'assombrit à l'ouverture, comme pour le carnet.
 
 ### Corrigé
 
