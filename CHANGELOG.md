@@ -12,6 +12,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 ### Modifié
 
 - **Texte et affichage : le résultat se voit en direct** — la feuille laisse le chapitre visible au-dessus d'elle, l'assombrissement disparaît dès le premier réglage et le verset en cours garde sa place.
+- **Recherche : le curseur d'écriture suit ta couleur** — il prend la couleur d'accent choisie dans les réglages.
 
 ## [0.35.2] : 2027-01-02
 
