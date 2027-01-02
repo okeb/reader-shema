@@ -27,7 +27,6 @@ import {
   type ReadingTint,
   type AvatarHarmony,
   type OriginLayers,
-  type VoiceEraseMode,
   hasOriginLayer,
   AVATAR_HARMONY_OPTIONS,
 } from '@/src/shared/constants/reader-preferences';
@@ -114,8 +113,6 @@ interface ReaderPrefsState extends ReaderPreferences {
   setOriginLayers: (layers: OriginLayers) => void;
   setAvatarHarmony: (harmony: AvatarHarmony) => void;
   setFollowAudio: (on: boolean) => void;
-  /** Effacement du trait des paroles à la fermeture du « qui parle » : des deux côtés ou depuis la gauche. */
-  setVoiceErase: (mode: VoiceEraseMode) => void;
 }
 
 /** Extrait l'objet `ReaderPreferences` plat depuis l'état du store (format verbatim persisté). */
@@ -143,7 +140,6 @@ function pickPrefs(s: ReaderPreferences): ReaderPreferences {
     originLastLayers: s.originLastLayers,
     avatarHarmony: s.avatarHarmony,
     followAudio: s.followAudio,
-    voiceErase: s.voiceErase,
   };
 }
 
@@ -186,14 +182,13 @@ export const useReaderPreferences = create<ReaderPrefsState>()(
         }),
       setAvatarHarmony: (avatarHarmony) => set((s) => { s.avatarHarmony = avatarHarmony; }),
       setFollowAudio: (followAudio) => set((s) => { s.followAudio = followAudio; }),
-      setVoiceErase: (voiceErase) => set((s) => { s.voiceErase = voiceErase; }),
     })),
     {
       name: READER_PREFS_STORAGE_KEY,
       storage: createJSONStorage(() => jsonStorage),
       // On persiste uniquement les champs de préférences (pas hydrated ni les actions).
       partialize: pickPrefs,
-      version: 4,
+      version: 5,
       // v0 → v1 : remplacement des générateurs d'avatar (minidenticons/playful → app externe
       // profil-generator-one). On retire l'ancien champ `avatarStyle` et on rabat toute variante
       // héritée non valide (beam/marble/pixel/sunset/ring/bauhaus) sur la variante par défaut.
@@ -204,10 +199,15 @@ export const useReaderPreferences = create<ReaderPrefsState>()(
       // `avatarHarmony` (règle d'harmonie de couleurs). Tous les avatars utilisent désormais
       // identicon+grid=8 ; seule l'harmonie change. On mappe chaque ancienne variante vers une
       // harmonie équivalente puis on supprime `avatarVariant`.
+      // v4 → v5 : l'effacement du trait des paroles n'est plus un choix (il s'efface
+      // toujours des deux côtés) — on supprime `voiceErase`.
       migrate: (persisted, version) => {
         const p = { ...(persisted ?? {}) } as Record<string, unknown> & Partial<ReaderPreferences>;
         if (version < 1) {
           delete p.avatarStyle;
+        }
+        if (version < 5) {
+          delete p.voiceErase;
         }
         if (version < 4) {
           // Mappe l'ancienne variante d'avatar vers la nouvelle harmonie de couleurs.

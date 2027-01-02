@@ -1089,7 +1089,6 @@ export function TReader({
               findQuestion={findQuestion}
               activeVoice={activeVoice}
               voiceExit={voiceExit}
-              voiceErase={prefs.voiceErase}
               onKeepVerse={(n) => selection.set([`${bookId}:${chapter}:${n}`])}
               reduceMotion={prefs.reduceMotion}
               primary={primary}
@@ -1204,8 +1203,6 @@ export function TReader({
           selection.clear();
           startVoice(id);
         }}
-        voiceErase={prefs.voiceErase}
-        onVoiceErase={(m) => prefs.setVoiceErase(m)}
       />
 
       <ReaderDock

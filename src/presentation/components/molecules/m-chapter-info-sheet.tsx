@@ -4,12 +4,11 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { BookInfo, ChapterVerse } from '@/src/domain/entities';
-import { DOCK_PILL, DOCK_PILL_ACTIVE, DOCK_PILL_IDLE, DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
+import { DOCK_PILL, DOCK_PILL_IDLE, DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { Skeleton } from '@/src/presentation/components/atoms/a-skeleton';
 import type { ChapterVoices } from '@/src/presentation/hooks/use-chapter-voices';
 import { PLACES, placeName } from '@/src/shared/constants/places';
 import { speakerName } from '@/src/shared/constants/chapter-scenes/speakers';
-import { VOICE_ERASE_OPTIONS, type VoiceEraseMode } from '@/src/shared/constants/reader-preferences';
 import { BottomSheet } from './m-bottom-sheet';
 import { PlacePage, SHEET_LABEL } from './m-place-page';
 
@@ -28,9 +27,6 @@ interface ChapterInfoSheetProps {
   onGoToVerse: (verse: number) => void;
   onOpenPassage: (bookId: string, chapter: number, verse: number) => void;
   onVoice: (speakerId: string) => void;
-  /** Effacement du trait des paroles à la fermeture : des deux côtés ou depuis la gauche. */
-  voiceErase: VoiceEraseMode;
-  onVoiceErase: (mode: VoiceEraseMode) => void;
 }
 
 /** Ligne « numéro de verset, titre » du plan et des autres scènes. */
@@ -68,8 +64,6 @@ export function ChapterInfoSheet({
   onGoToVerse,
   onOpenPassage,
   onVoice,
-  voiceErase,
-  onVoiceErase,
 }: ChapterInfoSheetProps) {
   const [tab, setTab] = useState<Tab>('livre');
   const [place, setPlace] = useState<{ id: string; verse: number } | null>(null);
@@ -197,20 +191,6 @@ export function ChapterInfoSheet({
                       {voices.map((v) => (
                         <button key={v.id} type="button" onClick={() => onVoice(v.id)} className={cn(DOCK_PILL, DOCK_PILL_IDLE)}>
                           {speakerName(v.id, versionId)}
-                        </button>
-                      ))}
-                    </div>
-                    <h3 className={SHEET_LABEL}>Fermeture du trait</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {VOICE_ERASE_OPTIONS.map((o) => (
-                        <button
-                          key={o.key}
-                          type="button"
-                          onClick={() => onVoiceErase(o.key)}
-                          aria-pressed={voiceErase === o.key}
-                          className={cn(DOCK_PILL, voiceErase === o.key ? DOCK_PILL_ACTIVE : DOCK_PILL_IDLE)}
-                        >
-                          {o.label}
                         </button>
                       ))}
                     </div>

@@ -10,7 +10,6 @@ import type {
   CrossRefsMode,
   AudioVerseButtonMode,
   RevisionMarksMode,
-  VoiceEraseMode,
 } from '@/src/shared/constants/reader-preferences';
 import type { VerseSelection } from '@/src/presentation/hooks/use-verse-selection';
 import type { HoverCluster } from '@/src/presentation/hooks/use-hover-cluster';
@@ -105,8 +104,6 @@ interface ReaderContentProps {
   activeVoice?: ActiveVoice | null;
   /** Photo de la voix arrêtée pendant que son trait s'efface (démontage différé, hook). */
   voiceExit?: ActiveVoice | null;
-  /** Le trait des paroles s'efface des deux côtés ou depuis la gauche, à la fermeture. */
-  voiceErase?: VoiceEraseMode;
   /** Ouvre le panneau du verset depuis l'explication. */
   onKeepVerse?: (verse: number) => void;
   /** Présentation de téléphone (écran tactile ou fenêtre étroite). */
@@ -210,7 +207,6 @@ export function ReaderContent({
   findQuestion = null,
   activeVoice = null,
   voiceExit = null,
-  voiceErase = 'both',
   onKeepVerse,
   phone = false,
   reduceMotion = false,
@@ -251,9 +247,9 @@ export function ReaderContent({
   // Texte d'un verset, découpé quand les paroles d'un personnage sont colorées.
   // Les mots d'origine s'effacent le temps des paroles, puis reviennent. À la fermeture, la voix
   // arrêtée (`voiceExit`) reste montée le temps du balayage : chaque mot du passage courant porte
-  // sa propre ligne, effacée après un délai selon son rang — les deux extrémités convergent vers
-  // le milieu (« des deux côtés ») ou une vague régulière part de la gauche. Le pas s'adapte à
-  // l'ampleur du passage pour plafonner la durée totale.
+  // sa propre ligne, effacée après un délai selon son rang — les deux extrémités du passage
+  // convergent vers le milieu. Le pas s'adapte à l'ampleur du passage pour plafonner la durée
+  // totale.
   const voiceText = (v: ChapterVerse) => {
     const ev = activeVoice ?? voiceExit;
     if (!ev) return v.text;
@@ -295,7 +291,7 @@ export function ReaderContent({
             return;
           }
           const r = w.base + i / 2;
-          const delay = Math.round((voiceErase === 'single' ? r : Math.min(r, words - 1 - r)) * step);
+          const delay = Math.round(Math.min(r, words - 1 - r) * step);
           parts.push(
             <span
               key={`w${s.start}t${i}`}

@@ -113,16 +113,6 @@ export const REVISION_MARKS_OPTIONS: { key: RevisionMarksMode; label: string }[]
   { key: 'never', label: 'Jamais' },
 ];
 
-/**
- * Effacement du trait des paroles à la fermeture du « qui parle » (spec 53) : `both` = les deux
- * extrémités du passage convergent vers le milieu, `single` = vague régulière depuis la gauche.
- */
-export type VoiceEraseMode = 'both' | 'single';
-export const VOICE_ERASE_OPTIONS: { key: VoiceEraseMode; label: string }[] = [
-  { key: 'both', label: 'Des deux côtés' },
-  { key: 'single', label: 'Depuis la gauche' },
-];
-
 export type LineHeightKey = 'tight' | 'normal' | 'relaxed' | 'loose';
 export const LINE_HEIGHT_OPTIONS: { key: LineHeightKey; label: string; value: number }[] = [
   { key: 'tight', label: 'Serré', value: 1.5 },
@@ -264,8 +254,6 @@ export interface ReaderPreferences {
   audioVerseButton: AudioVerseButtonMode;
   /** Repère des versets révisés récemment : toujours / sélection / jamais (spec 41). */
   revisionMarks: RevisionMarksMode;
-  /** Effacement du trait des paroles à la fermeture du « qui parle » : des deux côtés ou depuis la gauche. */
-  voiceErase: VoiceEraseMode;
 }
 
 /** Lignes sous chaque mot du texte (spec 55) : le mot grec ou hébreu, sa prononciation, son numéro Strong. */
@@ -304,6 +292,4 @@ export const READER_PREFS_DEFAULTS: ReaderPreferences = {
   // « Sélection » par défaut (spec 47) : l'audio d'un verset ne s'affiche que sur le verset touché.
   audioVerseButton: 'selection',
   revisionMarks: 'always',
-  // Le trait des paroles s'efface des deux côtés à la fermeture du « qui parle ».
-  voiceErase: 'both',
 };
