@@ -6,7 +6,7 @@
 
 ## 1. Objectif
 
-La roue et « Aa » fusionnent dans une feuille qui monte du bas. Trois réglages sont visibles, le reste est replié. Un voile sombre couvre le texte derrière la feuille, comme pour le carnet ; l’effet d’un réglage reste visible au travers.
+La roue et « Aa » fusionnent dans une feuille qui monte du bas. Trois réglages sont visibles, le reste est replié. Un voile sombre couvre le texte à l’ouverture, comme pour le carnet ; il s’efface au premier réglage, et la page reste visible au-dessus de la feuille.
 
 ## 2. Valeur utilisateur
 
@@ -53,6 +53,8 @@ Aucun réglage actuel n’est supprimé. Le prototype n’en montre qu’une par
 ## 6. Critères d'acceptation
 
 - [ ] Aucun réglage actuel n’a disparu
+- [ ] Dans le lecteur, la page reste visible au-dessus de la feuille, sans voile dès le premier réglage
+- [ ] Le verset en haut de l’écran reste à sa place quand le texte change de hauteur
 
 ## 7. Décisions
 
@@ -62,6 +64,11 @@ Aucun réglage actuel n’est supprimé. Le prototype n’en montre qu’une par
 - Sous « Plus de réglages », à la fin : couleur d'accent, icône, réduire les animations, questions, puis l'avatar si l'on est connecté.
 
 - **Voile sombre (2027-01-02)** : à la demande de l'utilisateur, la feuille s'ouvre sur le même voile que le carnet (`bg-black/40`). Avant, le texte derrière n'était pas assombri.
+- **Rendu en direct (2027-01-02, demande de l'utilisateur)** : dans le lecteur, on voit l'effet des réglages sur la vraie page, plutôt que sur un verset d'exemple.
+  - La feuille occupe au plus 52 % de l'écran (340 px au moins, pour le paysage) ; ses réglages défilent sous l'en-tête fixe.
+  - Le voile s'efface en fondu au premier réglage modifié, et revient à l'ouverture suivante.
+  - Le premier verset visible garde sa place quand le texte change de hauteur : même ancrage que les mots d'origine (`use-origin-display.ts`).
+  - Sur l'accueil, sans chapitre derrière, la feuille garde sa hauteur et son voile.
 - **Style du dock (2026-12-31, demande de l'utilisateur, spec 57)** : la feuille reprend la surface sombre du dock (`DOCK_SHEET`), décollée des bords de 12 px, coins arrondis à 22 px.
   - Les choix sont des pastilles rondes un ton plus clair (`DOCK_PILL`) ; l'active est en orange.
   - Interrupteurs, « Plus de réglages » et ligne du compte prennent le survol orange léger.

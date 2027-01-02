@@ -278,7 +278,7 @@ export function PassageSearch({ initialQuery = '', openKey, onDone, header, body
           autoCorrect="off"
           spellCheck={false}
           placeholder="Marc 2:5, paralytique…"
-          className="min-w-0 flex-1 bg-transparent font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground/70"
+          className="caret-primary min-w-0 flex-1 bg-transparent font-sans text-[16px] text-foreground outline-none placeholder:text-muted-foreground/70"
         />
         {hasInput && (
           <button

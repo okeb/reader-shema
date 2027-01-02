@@ -304,12 +304,18 @@ interface TextSettingsSheetProps {
   originLanguage?: 'Grec' | 'Hébreu';
   /** Mots d'origine disponibles (lecture continue, version avec ses Strong). */
   originAvailable?: boolean;
+  /**
+   * Un chapitre est affiché derrière : la feuille reste à mi-hauteur et le voile s'efface au premier
+   * réglage, pour voir le rendu en direct (spec 51).
+   */
+  livePreview?: boolean;
 }
 
 /**
  * Feuille « Texte et affichage » du téléphone (spec 51) : la roue de la barre du haut et le panneau
  * « Aa » du dock fusionnent ici. La taille du texte et le thème sont visibles ; le reste est replié
- * sous « Plus de réglages ». Voile sombre derrière, comme le carnet.
+ * sous « Plus de réglages ». Voile sombre derrière, comme le carnet ; dans le lecteur, il s'efface au
+ * premier réglage (`livePreview`).
  *
  * Aucun réglage n'est supprimé. Restent sur ordinateur seulement, comme avant : la variante du logo
  * et l'aide des raccourcis clavier. Lit et écrit `useReaderPreferences` et le thème (`next-themes`).
@@ -320,6 +326,7 @@ export function TextSettingsSheet({
   showLayout = true,
   originLanguage = 'Grec',
   originAvailable = true,
+  livePreview = false,
 }: TextSettingsSheetProps) {
   const prefs = useReaderPreferences();
   const { theme, setTheme, mounted } = useThemeCycle();
@@ -329,6 +336,14 @@ export function TextSettingsSheet({
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     if (!open) setMoreOpen(false);
+  }, [open]);
+  // Premier réglage modifié depuis l'ouverture : le voile s'efface. Il n'est remis qu'à l'ouverture
+  // suivante ou une fois la feuille sortie, sinon il clignoterait pendant la fermeture.
+  const [adjusted, setAdjusted] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setAdjusted(false);
+    return useReaderPreferences.subscribe(() => setAdjusted(true));
   }, [open]);
   const sizePct = ((prefs.fontSize - MIN_FONT_SIZE) / (MAX_FONT_SIZE - MIN_FONT_SIZE)) * 100;
   const openAccount = () => {
@@ -341,8 +356,12 @@ export function TextSettingsSheet({
       open={open}
       onClose={onClose}
       title="Texte et affichage"
-      onExited={() => dockAway(false)}
-      className={cn(DOCK_SHEET, 'px-5')}
+      onExited={() => {
+        setAdjusted(false);
+        dockAway(false);
+      }}
+      clearBackdrop={livePreview && adjusted}
+      className={cn(DOCK_SHEET, 'px-5', livePreview && 'max-h-[min(calc(88dvh-12px),max(52dvh,340px))]')}
     >
       <label htmlFor="text-size" className="mb-2 mt-1 block text-[15px] font-semibold">
         Taille du texte
@@ -402,7 +421,10 @@ export function TextSettingsSheet({
         label="Thème"
         value={mounted ? ((theme as Theme | undefined) ?? 'system') : undefined}
         options={THEME_OPTIONS}
-        onChange={setTheme}
+        onChange={(t) => {
+          setTheme(t);
+          setAdjusted(true); // le thème n'est pas dans le store des réglages
+        }}
         schema="theme"
       />
 

@@ -182,11 +182,12 @@ export function ReaderDock({
           >
             <DockCarnet active={carnetOpen || historyPanelOpen} onOpen={onOpenCarnet} />
             {/* Zone centrale (spec 44) : ‹ Rechercher › réunis dans une même pastille, un ton plus
-                clair que le dock. Flèches de 44 px, icône seule avec un nom accessible. */}
+                clair que le dock. Au survol de « Rechercher », c'est toute la pastille qui se teinte,
+                chevrons compris : pas de pilule dans la pilule. Flèches de 44 px, icône seule avec un nom accessible. */}
             <span
               role="group"
               aria-label="Chapitre et recherche"
-              className="mx-1 flex h-14 min-w-0 flex-1 items-center rounded-full bg-foreground/[0.08] px-1.5"
+              className="mx-1 flex h-14 min-w-0 flex-1 items-center rounded-full bg-foreground/[0.08] px-1.5 transition-colors has-[[data-dock-search]:hover]:bg-primary/10"
             >
               {arrows && (
                 <button
@@ -201,8 +202,9 @@ export function ReaderDock({
               )}
               <button
                 type="button"
+                data-dock-search
                 onClick={() => window.dispatchEvent(new Event('bym:open-search'))}
-                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                className="flex h-14 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full text-foreground transition-colors hover:text-primary"
               >
                 <Icon icon="hugeicons:search-01" aria-hidden className="h-[18px] w-[18px] shrink-0" />
                 <span className="truncate font-sans text-sm font-semibold">Rechercher</span>

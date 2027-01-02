@@ -1304,6 +1304,7 @@ export function TReader({
         originLanguage={testamentLang}
         originAvailable={originAvailable}
         showLayout={mode === 'read'}
+        livePreview
       />
 
       <FocusControl

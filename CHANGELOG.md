@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Texte et affichage : le résultat se voit en direct** — la feuille laisse le chapitre visible au-dessus d'elle, l'assombrissement disparaît dès le premier réglage et le verset en cours garde sa place.
+- **Recherche : le curseur d'écriture suit ta couleur** — il prend la couleur d'accent choisie dans les réglages, comme dans les champs qui filtrent les livres et les icônes.
+- **Bouton Rechercher sur téléphone** — au toucher, la couleur remplit toute la pastille, flèches de chapitre comprises.
+
 ## [0.35.2] : 2027-01-02
 
 ### Modifié
