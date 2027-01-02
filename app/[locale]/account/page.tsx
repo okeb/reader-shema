@@ -9,7 +9,6 @@ import { useAccount } from '@/src/presentation/stores/account.store';
 import { useAccountAvailability } from '@/src/presentation/components/organisms/o-account-provider';
 import { deleteAccount, setSyncUser } from '@/src/presentation/lib/sync/sync-engine';
 import { clearDeviceDek } from '@/src/presentation/lib/sync/device-key-store';
-import { SyncStatus } from '@/src/presentation/components/molecules/m-sync-status';
 import { LegacyRecoveryCard } from '@/src/presentation/components/molecules/m-legacy-recovery-card';
 import { downloadBackup } from '@/src/presentation/lib/data-transfer';
 import { AccountIdentityCard } from '@/src/presentation/components/molecules/m-account-summary';
@@ -121,7 +120,6 @@ export default function AccountPage() {
             checked={!syncPaused}
             onChange={() => setSyncPaused(!syncPaused)}
           />
-          <SyncStatus className="flex items-center gap-1.5 px-5 font-sans text-[12px] text-muted-foreground" />
           {!syncPaused && (
             <ToggleRow
               label="Synchroniser mes réglages"
@@ -282,7 +280,6 @@ function ActionRow({
       className={cn(
         'flex min-h-12 w-full items-center gap-3 rounded-[14px] bg-foreground/[0.08] px-4 py-3 text-left transition-colors',
         destructive ? 'hover:bg-destructive/10' : 'hover:bg-primary/10',
-        destructive ? 'text-foreground' : 'text-foreground',
       )}
     >
       <Icon icon={icon} className={cn('h-5 w-5 shrink-0', destructive && 'text-destructive')} />

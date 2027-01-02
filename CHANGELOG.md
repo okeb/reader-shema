@@ -9,6 +9,14 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **L'historique s'ouvre en feuille, comme le carnet** : des rangées plus lisibles avec la version lue, le chapitre en cours marqué, la croix de retrait toujours visible ; toucher une rangée y mène et referme la feuille.
+- **Connexion : une fenêtre au style du dock** — champs plus grands, un sélecteur « Se connecter / Créer un compte », le bouton de l'étape toujours en bas.
+- **Compte : un écran de passage** — une feuille au téléphone, une fenêtre à l'ordinateur, avec l'avatar, le courriel, l'état de la synchronisation, « Gérer mes données » et « Se déconnecter » ; la page Compte & données adopte le même style.
+- **Boutons « Écouter » et « Infos » du titre plus visibles** et un peu plus grands.
+- **Qui parle : le trait s'efface toujours des deux côtés vers le milieu** — le choix de l'effacement disparaît des infos du chapitre.
+
 ## [0.33.1] : 2027-01-04
 
 ### Modifié
@@ -25,33 +33,14 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ### Ajouté
 
-- **Jean s'ouvre au panneau « i »** : les chapitres 1 à 5 — l'appel des premiers disciples, la noce de Qanah, Nicodème de nuit, la Samaritaine à la source de Yaacov, l'officier du roi et la piscine Béthesda ; qui parle, les lieux, les scènes et les sources (la suite, 6 à 21, arrive).
-- **« Comparer » : la définition du mot original** — toucher un mot, original ou traduit, ouvre sous le verset une carte repliable avec la translittération, la morphologie et la définition du mot source.
 - **Comparateur : des squelettes** remplacent les textes « Chargement… » pendant le chargement de l'original et des versions.
 - **Fiche d'un mot d'origine (lecture)** : squelettes de mots et de puces pendant la recherche.
-- **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (12/01/2027, « hier », « 2 h »…).
 
 ### Modifié
 
 - **Personnage choisi : un gros trait souligné** remplace le fond coloré — le texte reste en couleur normale, la couleur passe dans le trait.
 - **Strong → normal : le texte bascule en fondu** (0,3 s), l'ancre du navigateur garde le verset lu devant les yeux, plus de perte de place.
 - **Le verset en cours d'écoute brille discrètement** (léger balayage de la couleur d'accent) et s'éteint à la pause.
-
-### Corrigé
-
-- **« Comparer » : l'appariement devient symétrique** — toucher un mot dans n'importe quelle ligne (texte original ou une version) allume son équivalent dans les autres lignes et le texte original.
-- **« Comparer » : le mot apparié s'affiche en couleur vive** — accent plein, texte inversé, visible sur les deux thèmes.
-
-### Ajouté
-
-- **Comparateur : des squelettes** remplacent les textes « Chargement… » pendant le chargement de l'original et des versions.
-- **Fiche d'un mot d'origine (lecture)** : squelettes de mots et de puces pendant la recherche.
-- **Le verset en cours d'écoute brille discrètement** (léger balayage de la couleur d'accent) et s'éteint à la pause.
-
-### Modifié
-
-- **Personnage choisi : un gros trait souligné** remplace le fond coloré — le texte reste en couleur normale, la couleur passe dans le trait.
-- **Strong → normal : le texte bascule en fondu** (0,3 s), l'ancre du navigateur garde le verset lu devant les yeux, plus de perte de place.
 
 ## [0.31.1] : 2027-01-04
 
