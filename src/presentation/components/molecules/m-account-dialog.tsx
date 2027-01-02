@@ -5,13 +5,17 @@ import { Icon } from '@iconify/react';
 import { useLocale } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { authClient } from '@/lib/auth/client';
-import { Link } from '@/i18n/routing';
 import {
   DOCK_FIELD,
   DOCK_PILL,
   DOCK_PILL_IDLE,
+  DOCK_SHEET,
 } from '@/src/presentation/components/atoms/a-floating-button';
 import { DockPanel } from './m-dock-panel';
+import { BottomSheet } from './m-bottom-sheet';
+import { AccountSummary } from './m-account-summary';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
+import { dockAway } from '@/src/presentation/lib/dock-away';
 import { convertLegacy, migrate, setSyncUser } from '@/src/presentation/lib/sync/sync-engine';
 
 type Step =
@@ -47,6 +51,7 @@ const EMAIL_PLACEHOLDER = 'vous@exemple.com';
 export function AccountDialog({ open, onClose }: AccountDialogProps) {
   const session = authClient.useSession();
   const locale = useLocale();
+  const phone = usePhoneLayout();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,6 +63,21 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
   const loginPasswordRef = useRef('');
   // Garde contre un double déclenchement de `finishSignIn` (la session peut se rafraîchir).
   const finishingRef = useRef(false);
+
+  // L'écran Compte (spec 63) : session ouverte — feuille du bas au téléphone, fenêtre à
+  // l'ordinateur. Sans session, c'est la fenêtre de connexion (spec 62).
+  const user = session.data?.user ?? null;
+  const accountOpen = open && step === 'done' && user != null;
+
+  // Rituel du dock (specs 57–63) : la feuille Compte fait descendre le dock en montant —
+  // asserté à 300 ms pour survivre au « dock remonte » (`onExited`) de la feuille appelante
+  // qui se referme — et le dock remonte quand la feuille a fini de sortir.
+  useEffect(() => {
+    if (!accountOpen || !phone) return;
+    dockAway(true);
+    const t = window.setTimeout(() => dockAway(true), 300);
+    return () => window.clearTimeout(t);
+  }, [accountOpen, phone]);
 
   // Callbacks localisés pour les flux e-mail (Better Auth appends le token à l'URL). (spec 26)
   const resetCallbackURL = `/${locale}/reinitialiser`;
@@ -172,15 +192,6 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
     }
   }
 
-  async function signOut() {
-    await authClient.signOut();
-    setSyncUser(null);
-    setStep('email');
-    setPassword('');
-    loginPasswordRef.current = '';
-    onClose();
-  }
-
   // L'étape qui affiche un bouton ‹ de retour dans l'en-tête.
   const canGoBack = step === 'password' || step === 'forgot-password';
   const goBack = () => {
@@ -210,48 +221,82 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
   const primary =
     step !== 'done' && step !== 'forgot-password-sent' ? footerLabel : undefined;
 
+  // Déconnexion depuis l'écran Compte (spec 63 §4.1) : session levée (la crypto verrouillée
+  // suit dans sync-engine), écran refermé — le dock remonte à la sortie de la feuille.
+  async function signOutFromAccount() {
+    await authClient.signOut();
+    setSyncUser(null);
+    setStep('email');
+    setPassword('');
+    loginPasswordRef.current = '';
+    onClose();
+  }
+
   return (
-    <DockPanel
-      open={open}
-      title="Connexion"
-      onClose={onClose}
-      maxWidth="max-w-[28rem]"
-      onBack={canGoBack ? goBack : undefined}
-      subtitle={
-        step === 'email'
-          ? 'Retrouvez vos notes, signets et votre position de lecture sur tous vos appareils.'
-          : undefined
-      }
-      footer={
-        primary && (
-          <button
-            type="button"
-            disabled={
-              busy ||
-              !email.trim() ||
-              (step === 'password' && !password)
-            }
-            onClick={() => {
-              if (step === 'email') {
-                setError('');
-                setPwMode('in');
-                setStep('password');
-              } else if (step === 'password') {
-                void submitPassword();
-              } else if (step === 'forgot-password') {
-                void submitForgotPassword();
+    <>
+      {/* Écran Compte (spec 63) : feuille du bas au téléphone — rituel du dock —, fenêtre
+          centrée à l'ordinateur. Le même contenu commun (`AccountSummary`) est rendu. */}
+      {phone ? (
+        <BottomSheet
+          open={accountOpen}
+          onClose={onClose}
+          onExited={() => dockAway(false)}
+          title="Compte"
+          className={cn(DOCK_SHEET, 'px-5')}
+        >
+          {user && accountOpen && (
+            <AccountSummary userId={user.id} email={user.email} onClose={onClose} onSignOut={signOutFromAccount} />
+          )}
+        </BottomSheet>
+      ) : (
+        <DockPanel open={accountOpen} title="Compte" maxWidth="max-w-[24rem]" onClose={onClose}>
+          {user && accountOpen && (
+            <AccountSummary userId={user.id} email={user.email} onClose={onClose} onSignOut={signOutFromAccount} />
+          )}
+        </DockPanel>
+      )}
+
+      <DockPanel
+        open={open && !accountOpen}
+        title="Connexion"
+        onClose={onClose}
+        maxWidth="max-w-[28rem]"
+        onBack={canGoBack ? goBack : undefined}
+        subtitle={
+          step === 'email'
+            ? 'Retrouvez vos notes, signets et votre position de lecture sur tous vos appareils.'
+            : undefined
+        }
+        footer={
+          primary && (
+            <button
+              type="button"
+              disabled={
+                busy ||
+                !email.trim() ||
+                (step === 'password' && !password)
               }
-            }}
-            className={cn(
-              DOCK_PILL,
-              'w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40',
-            )}
-          >
-            {primary}
-          </button>
-        )
-      }
-    >
+              onClick={() => {
+                if (step === 'email') {
+                  setError('');
+                  setPwMode('in');
+                  setStep('password');
+                } else if (step === 'password') {
+                  void submitPassword();
+                } else if (step === 'forgot-password') {
+                  void submitForgotPassword();
+                }
+              }}
+              className={cn(
+                DOCK_PILL,
+                'w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40',
+              )}
+            >
+              {primary}
+            </button>
+          )
+        }
+      >
       {/* Étape : saisie email → mot de passe. */}
       {step === 'email' && (
         <div className="flex flex-col gap-4 pt-2">
@@ -410,41 +455,10 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
         </div>
       )}
 
-      {/* Étape : compte ouvert. La gestion des données (bascules de sync, export, suppression)
-          vit sur la page /account (spec 25) — la fenêtre n'est que le point d'entrée. */}
-      {step === 'done' && session.data?.user && (
-        <div className="flex flex-col gap-3 pt-1">
-          <div className="flex h-11 items-center gap-2 rounded-full bg-foreground/[0.08] px-4">
-            <Icon icon="hugeicons:user-circle" aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <span className="min-w-0 flex-1 truncate font-sans text-[14px] text-foreground">
-              {session.data.user.email}
-            </span>
-          </div>
-          <p className="font-sans text-[13px] leading-snug text-muted-foreground">
-            Votre historique, votre position de lecture, vos favoris, signets et notes se
-            synchronisent sur vos appareils. Pas de score, pas de statistique.
-          </p>
-          <Link
-            href="/account"
-            onClick={onClose}
-            className={cn(
-              DOCK_PILL,
-              'flex w-full items-center justify-center gap-1.5 bg-primary font-semibold text-primary-foreground hover:bg-primary/90',
-            )}
-          >
-            <Icon icon="hugeicons:settings" aria-hidden className="h-[18px] w-[18px]" />
-            Gérer mes données
-          </Link>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className={cn(DOCK_PILL, DOCK_PILL_IDLE, 'text-muted-foreground')}
-          >
-            Se déconnecter
-          </button>
-        </div>
-      )}
+      {/* Étape : compte ouvert → l'écran Compte (spec 63) est rendu au-dessus ; ce corps
+          n'est jamais montré (session perdue → retour immédiat à l'e-mail). */}
     </DockPanel>
+    </>
   );
 }
 

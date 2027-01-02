@@ -1,6 +1,6 @@
 # Spec 63 — Compte : l'écran au style du dock
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : S–M · **Dépendances** : [spec 62](62-ecran-connexion-style-dock.md) (connexion au style du dock), [spec 25](25-page-compte-donnees.md) (page `/account`), [spec 22](22-compte-sync-admin.md) (sync), [spec 27](27-avatar-utilisateur.md) (avatar), [spec 39](39-sync-sans-chiffrement.md) (connecté = synchronisé).
+> **Statut** : ✅ Implémenté (2027-01-02) · **Priorité** : 🟠 Moyenne · **Effort** : S–M · **Dépendances** : [spec 62](62-ecran-connexion-style-dock.md) (connexion au style du dock), [spec 25](25-page-compte-donnees.md) (page `/account`), [spec 22](22-compte-sync-admin.md) (sync), [spec 27](27-avatar-utilisateur.md) (avatar), [spec 39](39-sync-sans-chiffrement.md) (connecté = synchronisé).
 
 ## 1. Objectif
 
