@@ -158,6 +158,13 @@
     animation: eq 0.9s ease-in-out infinite;
   }
 
+  /* Effacement du trait des paroles à la fermeture du « qui parle » : chaque mot porte sa ligne,
+     qui devient transparente après un délai croissant selon son rang (depuis les bords du
+     passage ou depuis la gauche). `forwards` fige le trait invisible jusqu'au démontage. */
+  .voice-erase-out {
+    animation: voice-erase-out 0.26s ease-out forwards;
+  }
+
   /* Surlignage « scintillant » du verset audio en cours (spec 37, phase 2). Dégradé
      primaire à faible opacité qui se déplace de gauche à droite. `.reduce-motion`
      désactive le déplacement (fond statique léger). Priorité visuelle : la
@@ -525,5 +532,11 @@
   .dd-art * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@keyframes voice-erase-out {
+  to {
+    text-decoration-color: transparent;
   }
 }

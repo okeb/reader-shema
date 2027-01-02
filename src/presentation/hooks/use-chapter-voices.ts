@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ChapterVerse } from '@/src/domain/entities';
 import { hasScenes, loadScenes, type ChapterScenes, type Source } from '@/src/shared/constants/chapter-scenes';
@@ -12,12 +12,18 @@ export interface ActiveVoice {
   passage: VoicePassage;
 }
 
+/** La voix arrêtée reste montée pendant le balayage, puis le texte simple revient en fondu (ms).
+ * Doit couvrir le délai du dernier mot plus le fondu par mot (0,26 s, cf. CSS `voice-erase-out`). */
+export const VOICE_ERASE_TOTAL_MS = 1000;
+
 export interface ChapterVoices {
   scenes: ChapterScenes | undefined;
   /** Les sources du livre (spec 53) : à afficher en bas de l'onglet. */
   sources?: readonly Source[];
   voices: Voice[];
   active: ActiveVoice | null;
+  /** Photo de la voix arrêtée : le trait des paroles s'efface encore, le texte simple n'est pas revenu. */
+  exit: ActiveVoice | null;
   start: (id: string) => void;
   /** Passage suivant (1) ou précédent (-1), sans boucle. */
   move: (step: 1 | -1) => void;
@@ -40,17 +46,33 @@ export function useChapterVoices(
   const scenes = data?.chapters[chapter];
   const voices = useMemo(() => chapterVoices(scenes, verses ?? [], versionId), [scenes, verses, versionId]);
   const [pick, setPick] = useState<{ id: string; index: number } | null>(null);
+  const [exit, setExit] = useState<ActiveVoice | null>(null);
 
-  useEffect(() => setPick(null), [bookId, chapter, versionId]);
+  useEffect(() => { setPick(null); setExit(null); }, [bookId, chapter, versionId]);
 
   const active = useMemo(() => {
     const voice = pick && voices.find((v) => v.id === pick.id);
     const passage = voice && voice.passages[pick.index];
     return voice && passage ? { voice, index: pick.index, passage } : null;
   }, [pick, voices]);
+  // Dernière voix active (référence tenue à jour) : `stop` en prend une photo avant de couper.
+  const activeRef = useRef<ActiveVoice | null>(null);
+  useEffect(() => { activeRef.current = active; }, [active]);
+
+  // Pendant l'effacement, la voix arrêtée reste montée (le texte simple ne revient qu'après), même
+  // patron que la feuille d'infos qui poursuit sa sortie avant démontage.
+  useEffect(() => {
+    if (!exit) return;
+    const t = window.setTimeout(() => setExit(null), VOICE_ERASE_TOTAL_MS);
+    return () => window.clearTimeout(t);
+  }, [exit]);
 
   const start = useCallback((id: string) => setPick({ id, index: 0 }), []);
-  const stop = useCallback(() => setPick(null), []);
+  const stop = useCallback(() => {
+    const last = activeRef.current;
+    setPick(null);
+    if (last) setExit(last);
+  }, []);
   const move = useCallback(
     (step: 1 | -1) =>
       setPick((p) => {
@@ -60,5 +82,5 @@ export function useChapterVoices(
       }),
     [voices],
   );
-  return { scenes, sources: data?.sources, voices, active, start, move, stop };
+  return { scenes, sources: data?.sources, voices, active, exit, start, move, stop };
 }

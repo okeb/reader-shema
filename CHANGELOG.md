@@ -9,6 +9,12 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+## [0.33.0] : 2027-01-02
+
+### Ajouté
+
+- **Qui parle : le trait s'efface à la fermeture** — les paroles soulignées partent en un balayage continu, des deux côtés vers le milieu ou depuis la gauche selon le réglage choisi dans les infos du chapitre (onglet « Personnages et scènes »).
+
 ## [0.32.0] : 2027-01-04
 
 ### Ajouté
