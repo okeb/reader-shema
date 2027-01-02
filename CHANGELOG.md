@@ -9,7 +9,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
-## [0.35.0] : 2027-01-04
+## [0.35.0] : 2027-01-02
 
 ### Ajouté
 
@@ -26,7 +26,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 - **Écoute : le verset terminé ne clignote plus** au passage au verset suivant.
 
-## [0.34.0] : 2027-01-04
+## [0.34.0] : 2027-01-02
 
 ### Modifié
 
@@ -36,19 +36,19 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **Boutons « Écouter » et « Infos » du titre plus visibles** et un peu plus grands.
 - **Qui parle : le trait s'efface toujours des deux côtés vers le milieu** — le choix de l'effacement disparaît des infos du chapitre.
 
-## [0.33.1] : 2027-01-04
+## [0.33.1] : 2027-01-02
 
 ### Modifié
 
 - **Qui parle : un trait plus fin** — le soulignement des paroles passe de 3 à 2 px d'épaisseur.
 
-## [0.33.0] : 2027-01-04
+## [0.33.0] : 2027-01-02
 
 ### Ajouté
 
 - **Qui parle : le trait s'efface à la fermeture** — les paroles soulignées partent en un balayage continu, des deux côtés vers le milieu ou depuis la gauche selon le réglage choisi dans les infos du chapitre (onglet « Personnages et scènes »).
 
-## [0.32.0] : 2027-01-04
+## [0.32.0] : 2027-01-02
 
 ### Ajouté
 
@@ -61,26 +61,26 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **Strong → normal : le texte bascule en fondu** (0,3 s), l'ancre du navigateur garde le verset lu devant les yeux, plus de perte de place.
 - **Le verset en cours d'écoute brille discrètement** (léger balayage de la couleur d'accent) et s'éteint à la pause.
 
-## [0.31.1] : 2027-01-04
+## [0.31.1] : 2027-01-01
 
 ### Corrigé
 
 - **Panneau « i » de Luc, Jean, Ruth et Aggée relu** : les paroles s'allument sans déborder sur le récit ni sur la réplique suivante, les paroles qui manquaient sont ajoutées (la parabole des vignerons, l'économe et ses débiteurs, Nicodème…), plusieurs locuteurs sont rectifiés (les disciples de Jean, la Samaritaine, les deux hommes au tombeau…), et les noms suivent le texte lu (Boaz, Zachée, Sychar).
 - **Lieux** : des cartes ajoutées là où l'action se passe (Nazareth, Jérusalem, le mont des Oliviers, Bethsaïda, Jéricho…) et retirées là où le texte ne nomme pas le lieu ; la page de Moab et celle de Bethléhem sont précisées.
 
-## [0.31.0] : 2027-01-04
+## [0.31.0] : 2027-01-01
 
 ### Ajouté
 
 - **Jean s'ouvre au panneau « i »** : les chapitres 1 à 5 — l'appel des premiers disciples, la noce de Qanah, Nicodème de nuit, la Samaritaine à la source de Yaacov, l'officier du roi et la piscine Béthesda ; qui parle, les lieux, les scènes et les sources.
 
-## [0.30.0] : 2027-01-03
+## [0.30.0] : 2027-01-01
 
 ### Ajouté
 
 - **Carnet : la date de la dernière modification de la note** s'affiche au-dessus d'elle dans la liste, en tout petit et discret (12/01/2027, « hier », « 2 h »…).
 
-## [0.29.0] : 2027-01-03
+## [0.29.0] : 2027-01-01
 
 ### Ajouté
 
@@ -92,7 +92,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **« Comparer » : l'appariement devient symétrique** — toucher un mot dans n'importe quelle ligne (texte original ou une version) allume son équivalent dans les autres lignes et le texte original.
 - **« Comparer » : le mot apparié s'affiche en couleur vive** — accent plein, texte inversé, visible sur les deux thèmes.
 
-## [0.28.0] : 2027-01-02
+## [0.28.0] : 2027-01-01
 
 ### Ajouté
 
@@ -103,7 +103,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 - **« Comparer » : l'appariement devient symétrique** — toucher un mot dans n'importe quelle ligne (texte original ou une version) allume son équivalent dans les autres lignes et le texte original.
 
-## [0.27.0] : 2027-01-02
+## [0.27.0] : 2027-01-01
 
 ### Ajouté
 
@@ -111,7 +111,7 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 - **« Comparer » : l'appariement devient symétrique** — toucher un mot dans n'importe quelle ligne (texte original ou une version) allume son équivalent dans les autres lignes et le texte original.
 - **Luc complet au panneau « i »** : les 24 chapitres sont désormais renseignés, de la Nativité à l'ascension — qui parle, les lieux, les scènes et les sources (l'ajout précédent n'en couvrait que 10).
 
-## [0.26.0] : 2027-01-02
+## [0.26.0] : 2027-01-01
 
 ### Ajouté
 
