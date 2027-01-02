@@ -24,6 +24,8 @@ interface DockPanelProps {
   footer?: ReactNode;
   /** Échap ferme la fenêtre (faux si le contenu gère Échap lui-même). */
   closeOnEscape?: boolean;
+  /** Largeur maximale de la fenêtre (ordinateur) ; par défaut `max-w-xl`. */
+  maxWidth?: string;
 }
 
 /**
@@ -43,6 +45,7 @@ export function DockPanel({
   children,
   footer,
   closeOnEscape = true,
+  maxWidth = 'max-w-xl',
 }: DockPanelProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -73,7 +76,8 @@ export function DockPanel({
         onMouseDown={(e) => e.stopPropagation()}
         className={cn(
           SELECTION_SURFACE,
-          'flex max-h-[calc(100dvh-24px-env(safe-area-inset-top,0px))] w-full max-w-xl flex-col rounded-[22px] border-0 px-5 pb-4 pt-3 shadow-2xl animate-in slide-in-from-top-2 duration-200 md:max-h-[80vh]',
+          `flex max-h-[calc(100dvh-24px-env(safe-area-inset-top,0px))] w-full flex-col rounded-[22px] border-0 px-5 pb-4 pt-3 shadow-2xl animate-in slide-in-from-top-2 duration-200 md:max-h-[80vh]`,
+          maxWidth,
         )}
       >
         <div className="mb-2 flex items-center gap-2">

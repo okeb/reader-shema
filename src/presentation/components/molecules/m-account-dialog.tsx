@@ -1,14 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Icon } from '@iconify/react';
 import { useLocale } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { authClient } from '@/lib/auth/client';
-import { useScrollLock } from '@/src/presentation/hooks/use-scroll-lock';
-import { useFocusTrap } from '@/src/presentation/hooks/use-focus-trap';
-import { Link } from '@/i18n/routing';
+import {
+  DOCK_FIELD,
+  DOCK_PILL,
+  DOCK_PILL_IDLE,
+  DOCK_SHEET,
+} from '@/src/presentation/components/atoms/a-floating-button';
+import { DockPanel } from './m-dock-panel';
+import { BottomSheet } from './m-bottom-sheet';
+import { AccountSummary } from './m-account-summary';
+import { usePhoneLayout } from '@/src/presentation/hooks/use-phone-layout';
+import { dockAway } from '@/src/presentation/lib/dock-away';
 import { convertLegacy, migrate, setSyncUser } from '@/src/presentation/lib/sync/sync-engine';
 
 type Step =
@@ -23,42 +30,61 @@ interface AccountDialogProps {
   onClose: () => void;
 }
 
+const EMAIL_PLACEHOLDER = 'vous@exemple.com';
+
 /**
+ * Fenêtre de connexion au style du dock (spec 62), sur `DockPanel` comme la fenêtre de note
+ * (spec 60) : surface toujours sombre et opaque, titre serif, croix de 44 px, champs de 44 px en
+ * texte 16 px, pied fixe sous filet pour le bouton de l'étape. Téléphone : ancrée en haut (le
+ * clavier la cache à peine) ; ordinateur : centrée à 10 vh, 28 rem de large au plus.
+ *
  * Modale de compte custom (pas de composants AuthView pré-construits) — spec 22 §7, spec 39.
  *
  * Connecté = synchronisé (spec 39) : e-mail → mot de passe → terminé. Après la connexion, le mot
- * de passe (en mémoire le temps de la modale) sert une seule fois, en silence, à convertir
+ * de passe (en mémoire le temps de la fenêtre) sert une seule fois, en silence, à convertir
  * l'archive chiffrée d'avant la spec 39 si elle existe ; puis le local est rapproché du cloud.
+ * Les bascules de sync restent sur la page `/account` (spec 25) — l'étape « done » n'est que le
+ * point d'entrée (elle devient l'écran Compte dans la spec 63).
  *
- * UI maison sous `createPortal`, `useScrollLock`, `role="dialog"`, piège à focus maison
- * (`use-focus-trap`), Échap pour fermer, bottom-sheet mobile / centré desktop.
- *
- * @see specs/39-sync-sans-chiffrement.md
+ * @see specs/62-ecran-connexion-style-dock.md
  */
 export function AccountDialog({ open, onClose }: AccountDialogProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  useScrollLock(open);
-  useFocusTrap(open, ref);
-
   const session = authClient.useSession();
   const locale = useLocale();
+  const phone = usePhoneLayout();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pwMode, setPwMode] = useState<'in' | 'up'>('in');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  // Mot de passe validé par le serveur à la connexion (mémoire, le temps de la modale) : ouvre
+  // Mot de passe validé par le serveur à la connexion (mémoire, le temps de la fenêtre) : ouvre
   // l'archive chiffrée d'avant la spec 39 pour la convertir.
   const loginPasswordRef = useRef('');
   // Garde contre un double déclenchement de `finishSignIn` (la session peut se rafraîchir).
   const finishingRef = useRef(false);
 
+  // L'écran Compte (spec 63) : session ouverte — feuille du bas au téléphone, fenêtre à
+  // l'ordinateur. Sans session, c'est la fenêtre de connexion (spec 62).
+  const user = session.data?.user ?? null;
+  const accountOpen = open && step === 'done' && user != null;
+
+  // Rituel du dock (specs 57–63) : la feuille Compte fait descendre le dock en montant —
+  // asserté à 300 ms pour survivre au « dock remonte » (`onExited`) de la feuille appelante
+  // qui se referme — et le dock remonte quand la feuille a fini de sortir.
+  useEffect(() => {
+    if (!accountOpen || !phone) return;
+    dockAway(true);
+    const t = window.setTimeout(() => dockAway(true), 300);
+    return () => window.clearTimeout(t);
+  }, [accountOpen, phone]);
+
   // Callbacks localisés pour les flux e-mail (Better Auth appends le token à l'URL). (spec 26)
   const resetCallbackURL = `/${locale}/reinitialiser`;
   const accountCallbackURL = `/${locale}/account`;
 
-  // Initialisation à l'ouverture de la modale selon la session courante.
+  // Initialisation à l'ouverture de la fenêtre selon la session courante : chaque ouverture
+  // repart de l'étape e-mail (« done » si une session est déjà ouverte).
   useEffect(() => {
     if (!open) return;
     setError('');
@@ -166,7 +192,38 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
     }
   }
 
-  async function signOut() {
+  // L'étape qui affiche un bouton ‹ de retour dans l'en-tête.
+  const canGoBack = step === 'password' || step === 'forgot-password';
+  const goBack = () => {
+    setError('');
+    setStep(step === 'forgot-password' ? 'password' : 'email');
+  };
+
+  // Libellé du bouton du pied : « Connexion réussie · récupération de vos notes… » le temps du
+  // rapprochement (doctrine 00 : décrit, ne célèbre pas), « Envoi… » à l'envoi du lien.
+  const footerLabel =
+    step === 'email'
+      ? 'Continuer'
+      : step === 'password'
+        ? busy
+          ? session.data?.user
+            ? 'Connexion réussie · récupération de vos notes…'
+            : pwMode === 'up'
+              ? 'Création…'
+              : 'Connexion…'
+          : pwMode === 'up'
+            ? 'Créer mon compte'
+            : 'Se connecter'
+        : busy
+          ? 'Envoi…'
+          : 'Envoyer le lien de connexion';
+
+  const primary =
+    step !== 'done' && step !== 'forgot-password-sent' ? footerLabel : undefined;
+
+  // Déconnexion depuis l'écran Compte (spec 63 §4.1) : session levée (la crypto verrouillée
+  // suit dans sync-engine), écran refermé — le dock remonte à la sortie de la feuille.
+  async function signOutFromAccount() {
     await authClient.signOut();
     setSyncUser(null);
     setStep('email');
@@ -175,215 +232,233 @@ export function AccountDialog({ open, onClose }: AccountDialogProps) {
     onClose();
   }
 
-  if (!open) return null;
+  return (
+    <>
+      {/* Écran Compte (spec 63) : feuille du bas au téléphone — rituel du dock —, fenêtre
+          centrée à l'ordinateur. Le même contenu commun (`AccountSummary`) est rendu. */}
+      {phone ? (
+        <BottomSheet
+          open={accountOpen}
+          onClose={onClose}
+          onExited={() => dockAway(false)}
+          title="Compte"
+          className={cn(DOCK_SHEET, 'px-5')}
+        >
+          {user && accountOpen && (
+            <AccountSummary userId={user.id} email={user.email} onClose={onClose} onSignOut={signOutFromAccount} />
+          )}
+        </BottomSheet>
+      ) : (
+        <DockPanel open={accountOpen} title="Compte" maxWidth="max-w-[24rem]" onClose={onClose}>
+          {user && accountOpen && (
+            <AccountSummary userId={user.id} email={user.email} onClose={onClose} onSignOut={signOutFromAccount} />
+          )}
+        </DockPanel>
+      )}
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-4"
-      onClick={onClose}
-    >
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Compte et synchronisation"
-        className="w-full max-w-md overflow-hidden rounded-t-2xl border border-border bg-popover shadow-2xl animate-fade-in-up sm:rounded-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold">Compte &amp; synchronisation</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
-          >
-            <Icon icon="hugeicons:cancel-01" className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="max-h-[72vh] overflow-y-auto px-4 py-4">
-          {/* Étape : saisie email → mot de passe. */}
-          {step === 'email' && (
-            <div className="space-y-3">
-              <p className="text-[13px] leading-snug text-muted-foreground">
-                Retrouvez vos favoris, signets, notes et votre position de lecture sur tous vos
-                appareils. Aucun score, aucune statistique.
-              </p>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.com"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <button
-                type="button"
-                disabled={busy || !email.trim()}
-                onClick={() => {
+      <DockPanel
+        open={open && !accountOpen}
+        title="Connexion"
+        onClose={onClose}
+        maxWidth="max-w-[28rem]"
+        onBack={canGoBack ? goBack : undefined}
+        subtitle={
+          step === 'email'
+            ? 'Retrouvez vos notes, signets et votre position de lecture sur tous vos appareils.'
+            : undefined
+        }
+        footer={
+          primary && (
+            <button
+              type="button"
+              disabled={
+                busy ||
+                !email.trim() ||
+                (step === 'password' && !password)
+              }
+              onClick={() => {
+                if (step === 'email') {
+                  setError('');
                   setPwMode('in');
                   setStep('password');
-                }}
-                className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
-              >
-                Continuer
-              </button>
-              {error && <p className="text-[12px] text-destructive">{error}</p>}
-            </div>
-          )}
-
-          {/* Étape : mot de passe (sign in / sign up). */}
-          {step === 'password' && (
-            <div className="space-y-3">
-              <div className="flex gap-0.5 rounded-lg bg-input p-0.5">
-                {(['in', 'up'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setPwMode(m)}
-                    className={cn(
-                      'flex-1 rounded-md px-1.5 py-1 text-[12px] font-medium transition-colors',
-                      pwMode === m ? 'bg-background text-foreground shadow-sm' : 'text-foreground/70',
-                    )}
-                  >
-                    {m === 'in' ? 'Se connecter' : 'Créer un compte'}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.com"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mot de passe"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <button
-                type="button"
-                disabled={busy || !email.trim() || !password}
-                onClick={submitPassword}
-                className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
-              >
-                {busy ? '…' : pwMode === 'up' ? 'Créer mon compte' : 'Se connecter'}
-              </button>
-              {pwMode === 'in' && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setError('');
-                    setStep('forgot-password');
-                  }}
-                  className="text-right text-[12px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground disabled:opacity-50"
-                >
-                  Mot de passe oublié&nbsp;?
-                </button>
+                } else if (step === 'password') {
+                  void submitPassword();
+                } else if (step === 'forgot-password') {
+                  void submitForgotPassword();
+                }
+              }}
+              className={cn(
+                DOCK_PILL,
+                'w-full bg-primary font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40',
               )}
-              {error && <p className="text-[12px] text-destructive">{error}</p>}
-            </div>
+            >
+              {primary}
+            </button>
+          )
+        }
+      >
+      {/* Étape : saisie email → mot de passe. */}
+      {step === 'email' && (
+        <div className="flex flex-col gap-4 pt-2">
+          <label htmlFor="account-email" className="sr-only">
+            Adresse e-mail
+          </label>
+          <input
+            id="account-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && email.trim() && !busy) {
+                setError('');
+                setPwMode('in');
+                setStep('password');
+              }
+            }}
+            placeholder={EMAIL_PLACEHOLDER}
+            className={DOCK_FIELD}
+          />
+          {error && (
+            <p role="alert" className="font-sans text-[13px] text-destructive">
+              {error}
+            </p>
           )}
+          <p className="font-sans text-[13px] text-muted-foreground">Aucun score, aucune statistique.</p>
+        </div>
+      )}
 
-          {/* Étape : mot de passe oublié — saisie email → envoi reset (spec 26). */}
-          {step === 'forgot-password' && (
-            <div className="space-y-3">
-              <p className="text-[13px] leading-snug text-muted-foreground">
-                Saisissez votre e-mail : si un compte existe, vous recevrez un lien pour
-                réinitialiser votre mot de passe.
-              </p>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.com"
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-primary"
-              />
+      {/* Étape : mot de passe (sign in / sign up), segmenté « Se connecter / Créer un compte ». */}
+      {step === 'password' && (
+        <div className="flex flex-col gap-3 pt-1">
+          <div role="tablist" aria-label="Connexion ou création de compte" className="flex gap-1 rounded-[14px] bg-black/40 p-1">
+            {(['in', 'up'] as const).map((m) => (
               <button
+                key={m}
                 type="button"
-                disabled={busy || !email.trim()}
-                onClick={submitForgotPassword}
-                className="w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
-              >
-                {busy ? 'Envoi…' : 'Envoyer le lien de réinitialisation'}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
+                role="tab"
+                aria-selected={pwMode === m}
                 onClick={() => {
+                  setPwMode(m);
                   setError('');
-                  setStep('password');
                 }}
-                className="w-full text-center text-[12px] text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground disabled:opacity-50"
+                className={cn(
+                  'flex h-10 flex-1 items-center justify-center rounded-[10px] px-2 font-sans text-[14px] transition-colors duration-200',
+                  pwMode === m
+                    ? 'bg-white/[0.12] font-semibold text-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
               >
-                Retour
+                {m === 'in' ? 'Se connecter' : 'Créer un compte'}
               </button>
-              {error && <p className="text-[12px] text-destructive">{error}</p>}
-            </div>
+            ))}
+          </div>
+          <label htmlFor="account-email-pw" className="sr-only">
+            Adresse e-mail
+          </label>
+          <input
+            id="account-email-pw"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder={EMAIL_PLACEHOLDER}
+            className={DOCK_FIELD}
+          />
+          <label htmlFor="account-password" className="sr-only">
+            Mot de passe
+          </label>
+          <input
+            id="account-password"
+            type="password"
+            autoComplete={pwMode === 'up' ? 'new-password' : 'current-password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && email.trim() && password && !busy) void submitPassword();
+            }}
+            placeholder="Mot de passe"
+            className={DOCK_FIELD}
+          />
+          {pwMode === 'in' && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError('');
+                setStep('forgot-password');
+              }}
+              className="self-end font-sans text-[13px] text-muted-foreground transition-colors hover:text-primary disabled:opacity-50"
+            >
+              Mot de passe oublié&nbsp;?
+            </button>
           )}
-
-          {/* Étape : confirmation envoi reset (spec 26). */}
-          {step === 'forgot-password-sent' && (
-            <div className="space-y-3 py-2 text-center">
-              <Icon icon="hugeicons:mail-send-02" className="mx-auto h-8 w-8 text-primary" />
-              <p className="text-[13px] leading-snug text-muted-foreground">
-                Si un compte existe pour <strong className="text-foreground">{email || 'cette adresse'}</strong>,
-                un e-mail de réinitialisation a été envoyé. Vérifiez votre boîte de réception
-                (et les spams). Le lien expire rapidement.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setError('');
-                  setStep('email');
-                }}
-                className="w-full rounded-lg border border-input px-3 py-2 text-sm transition-colors hover:bg-foreground/5"
-              >
-                Retour à la connexion
-              </button>
-            </div>
-          )}
-
-          {/* Étape : compte ouvert. La gestion des données (bascules de sync, export,
-              suppression) vit sur la page /account (spec 25) — la modale n'est que le point
-              d'entrée pour se connecter. */}
-          {step === 'done' && session.data?.user && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 rounded-lg bg-foreground/[3%] px-3 py-2">
-                <Icon icon="hugeicons:user-circle" className="h-5 w-5 text-muted-foreground" />
-                <span className="truncate text-[13px] text-foreground">
-                  {session.data.user.email}
-                </span>
-              </div>
-              <p className="text-[12px] leading-snug text-muted-foreground">
-                Votre historique, votre position de lecture, vos favoris, signets et notes se
-                synchronisent sur vos appareils. Pas de score, pas de statistique.
-              </p>
-              <Link
-                href="/account"
-                onClick={onClose}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                <Icon icon="hugeicons:settings" className="h-4 w-4" />
-                Gérer mes données
-              </Link>
-              <button
-                type="button"
-                onClick={signOut}
-                className="w-full rounded-lg border border-input px-3 py-2 text-sm text-foreground transition-colors hover:bg-foreground/5"
-              >
-                Se déconnecter
-              </button>
-            </div>
+          {error && (
+            <p role="alert" className="font-sans text-[13px] text-destructive">
+              {error}
+            </p>
           )}
         </div>
-      </div>
-    </div>,
-    document.body,
+      )}
+
+      {/* Étape : mot de passe oublié — saisie email → envoi du reset (spec 26). */}
+      {step === 'forgot-password' && (
+        <div className="flex flex-col gap-3 pt-1">
+          <h3 className="font-sans text-[15px] font-semibold text-foreground">Mot de passe oublié ?</h3>
+          <p className="font-sans text-[13px] leading-snug text-muted-foreground">
+            Si un compte existe, un lien arrive par e-mail.
+          </p>
+          <label htmlFor="account-forgot-email" className="sr-only">
+            Adresse e-mail
+          </label>
+          <input
+            id="account-forgot-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && email.trim() && !busy) void submitForgotPassword();
+            }}
+            placeholder={EMAIL_PLACEHOLDER}
+            className={DOCK_FIELD}
+          />
+          {error && (
+            <p role="alert" className="font-sans text-[13px] text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Étape : confirmation envoi reset — message identique, le compte existe ou non. */}
+      {step === 'forgot-password-sent' && (
+        <div className="flex flex-col items-center gap-4 py-6 text-center">
+          <span aria-hidden className="grid h-14 w-14 place-items-center rounded-full bg-primary/10 text-primary">
+            <Icon icon="hugeicons:mail-send-02" className="h-7 w-7" />
+          </span>
+          <p className="max-w-[32ch] font-sans text-[14px] leading-relaxed text-muted-foreground">
+            Si un compte existe pour{' '}
+            <span className="font-semibold text-foreground">{email || 'cette adresse'}</span>, un
+            lien arrive. Lisez votre boîte (et les spams). Le lien expire vite.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setError('');
+              setStep('email');
+            }}
+            className={cn(DOCK_PILL, DOCK_PILL_IDLE)}
+          >
+            Retour à la connexion
+          </button>
+        </div>
+      )}
+
+      {/* Étape : compte ouvert → l'écran Compte (spec 63) est rendu au-dessus ; ce corps
+          n'est jamais montré (session perdue → retour immédiat à l'e-mail). */}
+    </DockPanel>
+    </>
   );
 }
 

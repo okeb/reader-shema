@@ -1,124 +1,152 @@
 'use client';
 
-import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
 import { useState } from 'react';
 import { Icon } from '@iconify/react';
+import { cn } from '@/lib/utils';
 import type { NavHistoryEntry } from '@/src/domain/entities';
 import { groupByDay } from '@/src/presentation/lib/date-grouping';
+import { getVersion } from '@/src/shared/constants/bible-versions';
+import { EmptyState } from '@/src/presentation/components/atoms/a-empty-state';
+import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
+import { BottomSheet } from './m-bottom-sheet';
 import { ConfirmDialog } from './m-confirm-dialog';
 
 interface HistoryPanelProps {
   open: boolean;
   history: NavHistoryEntry[];
+  /** Clé `livre:chapitre` du chapitre en cours de lecture : sa rangée est marquée en permanence. */
+  currentKey?: string | null;
   onSelect: (id: string) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
   onClose: () => void;
+  /** Appelé quand la sortie est finie (la feuille a glissé hors de l'écran). */
+  onExited?: () => void;
 }
 
 /**
- * Historique de navigation : la liste des derniers chapitres consultés. Même coque que les signets
- * (tiroir gauche opaque sur mobile, flottant à gauche sur desktop). Les entrées sont regroupées par
- * jour ; cliquer une entrée fait basculer la lecture centrale sur la référence (cf. onSelect).
- * L'effacement global est irréversible → confirmation via `ConfirmDialog`.
+ * Historique de lecture (spec 64) : la feuille au style du dock, comme le carnet qu'elle voisinne.
+ * Les entrées, regroupées par jour (`groupByDay`, partagé avec l'accueil), sont des rangées de
+ * 44 px — texte plein, survol orange léger, chapitre en cours marqué en permanence — avec un ✕ de
+ * retrait visible en permanence (accessible au doigt) et le chevron d'ouverture. « Effacer
+ * l'historique » vit au pied sous filet ; l'effacement global est irréversible → confirmation via
+ * `ConfirmDialog` (inchangée), puis la feuille se referme sur un état vide (pas de fanfare).
  *
- * Porté de l'ancien `components/molecules/m-history-panel.tsx`.
+ * Les données restent celles de `bym:nav-history` : local-only, dédupliqué, plafonné (spec 13).
  */
-export function HistoryPanel({ open, history, onSelect, onRemove, onClear, onClose }: HistoryPanelProps) {
+export function HistoryPanel({
+  open,
+  history,
+  currentKey = null,
+  onSelect,
+  onRemove,
+  onClear,
+  onClose,
+  onExited,
+}: HistoryPanelProps) {
   const [confirmClear, setConfirmClear] = useState(false);
-  if (!open) return null;
-
   const groups = groupByDay(history);
 
   return (
-    <>
-      {/* Voile — mobile uniquement : ferme au clic et empêche le tiroir de recouvrir le texte. */}
-      <div className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm md:hidden" onClick={onClose} />
-      {/* Mobile : prend tout l'écran (pleine largeur) au-dessus du texte. Desktop : flotte dans
-          l'espace libre à gauche de la lecture (sans cadre). Même positionnement que les signets. */}
-      <div className="fixed bottom-0 left-0 top-0 z-50 w-full overflow-y-auto bg-background px-5 py-5 shadow-2xl md:bottom-24 md:top-24 md:z-30 md:w-[210px] md:max-w-[46vw] md:bg-transparent md:px-6 md:py-0 md:shadow-none">
-        {/* En-tête : titre + fermeture. L'effacement global vit au pied du panneau (cf. spec 13
-            §5.2) — pas ici, trop proche de la croix (risque de tap accidentel). */}
-        <div className="mb-12 flex items-center justify-between gap-2 pr-1">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <Icon icon="hugeicons:clock-01" className="h-3.5 w-3.5 text-primary" />
-            Historique
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            title="Fermer (H)"
-            className="flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-primary/10 hover:text-primary"
-          >
-            <Icon icon="hugeicons:cancel-01" className="h-3.5 w-3.5" />
-          </button>
-        </div>
+    <BottomSheet
+      open={open}
+      onClose={onClose}
+      onExited={onExited}
+      title="Historique"
+      className={cn(DOCK_SHEET, 'px-5 md:mx-auto md:w-full md:max-w-lg')}
+    >
+      {history.length === 0 ? (
+        <EmptyState icon="hugeicons:clock-01" title="Aucune lecture récente" className="py-10">
+          Les chapitres que tu lis apparaîtront ici.
+        </EmptyState>
+      ) : (
+        <>
+          <p className="mb-5 font-sans text-[13px] text-muted-foreground">Les chapitres lus récemment.</p>
 
-        {history.length === 0 ? (
-          <EmptyState icon="hugeicons:clock-01" title="Aucune lecture récente" className="py-6">
-            Les chapitres que tu lis apparaîtront ici.
-          </EmptyState>
-        ) : (
-          <div className="space-y-5">
+          {/* Un groupe par jour : un titre discret (h3, sans surcharge visuelle), une seule `ul`. */}
+          <div className="flex flex-col gap-5">
             {groups.map((group) => (
-              <div key={group.label}>
-                {/* Entête de jour. */}
-                <div className="mb-2 mt-7 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  {group.label}
-                </div>
-
-                {/* Entrées (opacité 40 %, pleine au survol). */}
-                <ul className="space-y-0.5">
-                  {group.items.map((entry) => (
-                    <li key={entry.id} className="group/item flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => onSelect(entry.id)}
-                        className="flex-1 truncate rounded px-1 py-0.5 text-left text-[13px] text-foreground/90 opacity-40 transition-opacity hover:opacity-100"
+              <section key={group.label} className="flex flex-col gap-2">
+                <h3 className="font-sans text-[13px] text-muted-foreground">{group.label}</h3>
+                <ul className="flex flex-col gap-1">
+                  {group.items.map((entry) => {
+                    const isCurrent = `${entry.bookId}:${entry.chapter}` === currentKey;
+                    return (
+                      <li
+                        key={entry.id}
+                        className={cn(
+                          'group/row flex items-center rounded-full pr-1 transition-colors',
+                          isCurrent ? 'bg-primary/10' : 'hover:bg-primary/10',
+                        )}
                       >
-                        {entry.reference}
-                      </button>
-                      <button
-                        type="button"
-                        title="Retirer de l'historique"
-                        onClick={() => onRemove(entry.id)}
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground/50 opacity-0 transition-opacity hover:text-destructive group-hover/item:opacity-100"
-                      >
-                        <Icon icon="hugeicons:cancel-01" className="h-3 w-3" />
-                      </button>
-                    </li>
-                  ))}
+                        {/* Toucher la rangée y mène (référence, version et sélection restaurées). */}
+                        <button
+                          type="button"
+                          onClick={() => onSelect(entry.id)}
+                          className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full pl-3 text-left"
+                        >
+                          <span
+                            className={cn(
+                              'min-w-0 flex-1 truncate font-sans text-[14px]',
+                              isCurrent
+                                ? 'font-semibold text-primary'
+                                : 'font-medium text-foreground group-hover/row:text-primary',
+                            )}
+                          >
+                            {entry.reference}
+                          </span>
+                          <span className="shrink-0 font-sans text-[12px] text-muted-foreground">
+                            {getVersion(entry.version).shortLabel}
+                          </span>
+                        </button>
+                        {/* ✕ de retrait, visible en permanence (accessible au doigt), rouge à l'appui. */}
+                        <button
+                          type="button"
+                          onClick={() => onRemove(entry.id)}
+                          aria-label={`Retirer ${entry.reference} de l'historique`}
+                          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive active:text-destructive"
+                        >
+                          <Icon icon="hugeicons:cancel-01" aria-hidden className="h-4 w-4" />
+                        </button>
+                        <Icon
+                          icon="hugeicons:arrow-right-01"
+                          aria-hidden
+                          className="mr-1.5 h-4 w-4 shrink-0 text-muted-foreground group-hover/row:text-primary"
+                        />
+                      </li>
+                    );
+                  })}
                 </ul>
-              </div>
+              </section>
             ))}
           </div>
-        )}
 
-        {/* Pied de panneau : effacement global, séparé de la croix de fermeture (spec 13 §5.2). */}
-        {history.length > 0 && (
-          <div className="mt-10 border-t border-border/60 pt-3">
+          {/* Pied sous filet : effacement global, irréversible (confirmation). */}
+          <div className="mt-5 border-t border-white/[8%] pt-3">
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              title="Effacer tout l'historique"
-              className="flex min-h-[44px] w-full items-center gap-1.5 rounded px-1 text-[12px] text-muted-foreground/60 transition-colors hover:text-destructive"
+              className="flex h-11 w-full items-center gap-2 rounded-full px-3 font-sans text-[14px] text-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
             >
-              <Icon icon="hugeicons:delete-02" className="h-3.5 w-3.5" />
+              <Icon icon="hugeicons:delete-02" aria-hidden className="h-[18px] w-[18px]" />
               Effacer l'historique
             </button>
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmClear}
         onOpenChange={setConfirmClear}
         title="Effacer l'historique ?"
-        description="Toutes les entrées de navigation récente seront supprimées définitivement. Cette action est irréversible."
+        description="Les chapitres récents seront retirés de cet appareil. Cette action est irréversible."
         confirmLabel="Effacer"
-        onConfirm={onClear}
+        onConfirm={() => {
+          onClear();
+          onClose();
+        }}
       />
-    </>
+    </BottomSheet>
   );
 }
 
