@@ -14,6 +14,8 @@ import { useOriginWords, type OriginVerse } from './use-origin-words';
 const PHONE_QUERY = '(max-width: 767px)';
 /** Hauteur cachée par la barre du haut : un verset plus haut n'est pas « à l'écran ». */
 const TOP_BAR = 80;
+/** Temps pendant lequel le verset lu est tenu en place après un réglage du texte (ms). */
+const SETTLE_MS = 400;
 const NO_LAYERS: OriginLayers = { word: false, pron: false, num: false };
 
 function useIsPhone(): boolean {
@@ -141,13 +143,26 @@ export function useOriginDisplay({
 
   // --- Garder le verset lu à l'écran ----------------------------------------------------------- //
   // On retient en continu le premier verset visible sous la barre du haut et sa position ; quand
-  // l'affichage change de hauteur (lignes cochées, verset annoté, données arrivées), on le remet là.
+  // l'affichage change de hauteur (lignes cochées, verset annoté, données arrivées, réglage du texte
+  // modifié, spec 51), on le remet là.
+  // Le repère ne change que si la page a vraiment défilé : sinon, régler le texte plusieurs fois de
+  // suite passerait d'un verset à l'autre et la page dériverait.
   const anchor = useRef<{ n: string; top: number } | null>(null);
+  const settling = useRef(0);
+  const anchorShift = useCallback(() => {
+    const a = anchor.current;
+    const el = a && document.querySelector<HTMLElement>(`main [data-verse="${a.n}"]`);
+    return a && el ? el.getBoundingClientRect().top - a.top : null;
+  }, []);
   useEffect(() => {
     if (!phone) return;
     let frame = 0;
+    anchor.current = null;
     const measure = () => {
       frame = 0;
+      if (settling.current) return;
+      const shift = anchorShift();
+      if (shift !== null && Math.abs(shift) <= 2) return;
       const els = document.querySelectorAll<HTMLElement>('main [data-verse]');
       for (const el of els) {
         const r = el.getBoundingClientRect();
@@ -166,20 +181,54 @@ export function useOriginDisplay({
       window.removeEventListener('scroll', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [phone, bookId, chapter]);
+  }, [phone, bookId, chapter, anchorShift]);
 
-  const shownKey = `${globalOn ? `${layers.word}${layers.pron}${layers.num}` : 'off'}|${single ?? ''}|${Object.keys(byVerse).length}`;
-  const lastShown = useRef(shownKey);
+  const textKey = useReaderPreferences((s) =>
+    [
+      s.fontSize,
+      s.font,
+      s.lineHeight,
+      s.measure,
+      s.layout,
+      s.columns,
+      s.crossRefsMode,
+      s.audioVerseButton,
+      s.revisionMarks,
+    ].join(','),
+  );
+  const shownKey = `${globalOn ? `${layers.word}${layers.pron}${layers.num}` : 'off'}|${single ?? ''}|${Object.keys(byVerse).length}|${textKey}`;
+  const lastShown = useRef({ shownKey, textKey });
+  const stopSettling = useCallback(() => {
+    cancelAnimationFrame(settling.current);
+    settling.current = 0;
+    document.documentElement.style.removeProperty('overflow-anchor');
+  }, []);
   useLayoutEffect(() => {
-    if (lastShown.current === shownKey) return;
-    lastShown.current = shownKey;
-    const a = anchor.current;
-    if (!a) return;
-    const el = document.querySelector<HTMLElement>(`main [data-verse="${a.n}"]`);
-    if (!el) return;
-    const delta = el.getBoundingClientRect().top - a.top;
-    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' as ScrollBehavior });
-  }, [shownKey]);
+    const last = lastShown.current;
+    if (last.shownKey === shownKey) return;
+    lastShown.current = { shownKey, textKey };
+    if (!anchor.current) return;
+    // Le navigateur a son propre ancrage, qui déplacerait la page après le nôtre : coupé entre-temps.
+    stopSettling();
+    document.documentElement.style.setProperty('overflow-anchor', 'none');
+    const restore = () => {
+      const shift = anchorShift();
+      if (shift !== null && Math.abs(shift) > 1) {
+        window.scrollBy({ top: shift, behavior: 'instant' as ScrollBehavior });
+      }
+    };
+    restore();
+    // Un réglage du texte peut finir de se poser un peu après (numéros animés, police chargée) : on
+    // tient le verset en place ce temps-là. Sinon une image suffit, pour laisser défiler vers un mot.
+    const until = last.textKey === textKey ? 0 : performance.now() + SETTLE_MS;
+    const hold = () => {
+      restore();
+      if (performance.now() < until) settling.current = requestAnimationFrame(hold);
+      else stopSettling();
+    };
+    settling.current = requestAnimationFrame(hold);
+  }, [shownKey, textKey, anchorShift, stopSettling]);
+  useEffect(() => stopSettling, [stopSettling]);
 
   // Le mot de la fiche reste visible au-dessus d'elle.
   useEffect(() => {
