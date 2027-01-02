@@ -11,6 +11,7 @@ import { createGetVersesTextQuery, createGetStrongsForVersesQuery } from '@/src/
 import { SELECTABLE_VERSIONS } from '@/src/shared/constants/bible-versions';
 import { runQuery } from '@/src/presentation/hooks/use-cqrs';
 import { useStrongsForVerses } from '@/src/presentation/hooks/use-strongs-for-verses';
+import { Skeleton } from '@/src/presentation/components/atoms/a-skeleton';
 import { useReaderPreferences } from '@/src/presentation/stores/reader-preferences.store';
 import { DOCK_SHEET } from '@/src/presentation/components/atoms/a-floating-button';
 import { BottomSheet } from './m-bottom-sheet';
@@ -166,7 +167,13 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                   >
                     {lang === 'hebrew' ? 'Heb' : 'Gre'}
                   </span>
-                  {!origTokens && <span className="font-sans text-[13px] text-muted-foreground animate-pulse">Chargement…</span>}
+                  {!origTokens && (
+                    <div className="flex w-full flex-wrap gap-1.5">
+                      {[64, 48, 72, 56, 40, 64, 32, 56, 48, 64, 40, 56].map((w, i) => (
+                        <Skeleton key={i} className="h-5 rounded-[4px]" style={{ width: `${w}px` }} />
+                      ))}
+                    </div>
+                  )}
                   {origTokens && !hasOriginal && (
                     <span className="font-sans text-[13px] text-muted-foreground">Texte original indisponible pour ce verset.</span>
                   )}
@@ -320,9 +327,15 @@ export function VerseCompare({ open, onClose, onExited, reference, items, primar
                             );
                           })}
                         </p>
+                      ) : loading ? (
+                        <p className="min-w-0 flex-1 space-y-2" aria-hidden>
+                          <Skeleton className="h-4 w-full" />
+                          <Skeleton className="h-4 w-4/5" />
+                          <Skeleton className="h-4 w-3/5" />
+                        </p>
                       ) : (
                         <p className="font-sans text-[13px] text-muted-foreground">
-                          {loading ? 'Chargement…' : 'Ce verset manque dans cette version.'}
+                          Ce verset manque dans cette version.
                         </p>
                       )}
                     </li>

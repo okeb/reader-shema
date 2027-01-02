@@ -259,7 +259,11 @@ export function ReaderContent({
         <span
           key={s.start}
           data-voice={now ? 'now' : ''}
-          className={cn(now ? 'rounded bg-primary/10 box-decoration-clone text-primary' : 'text-foreground')}
+          className={cn(
+            now
+              ? 'box-decoration-clone underline decoration-primary decoration-[3px] underline-offset-4 text-foreground'
+              : 'text-foreground',
+          )}
         >
           {v.text.slice(s.start, s.end)}
         </span>,
@@ -269,22 +273,33 @@ export function ReaderContent({
     rest(v.text.length);
     return parts;
   };
-  // Texte d'un verset : simple, ou avec le mot d'origine sous chaque mot (spec 55).
+  // Texte d'un verset : simple, ou avec le mot d'origine sous chaque mot (spec 55). La bascule
+  // strong → normal (et chaque couche choisie) se fait en fondu, ancre de défilement sur
+  // l'élément `[data-verse]` (l'ancre du navigateur garde le verset devant les yeux).
   const verseText = (v: ChapterVerse) => {
     if (activeVoice) return voiceText(v);
     const layers = origin?.layersFor(v.number);
     const data = origin?.byVerse[v.number];
-    if (!origin || !layers || !data) return v.text;
+    const originOn = origin != null && layers != null && data != null;
+    const layerKey = layers ? `${layers.word ? 'w' : ''}${layers.pron ? 'p' : ''}${layers.num ? 'n' : ''}` : '';
     return (
-      <OriginVerseText
-        verse={data}
-        layers={layers}
-        activeWord={origin.activeWord?.verse === v.number ? origin.activeWord.index : null}
-        // Question à repérer en cours : toucher un mot répond, comme toucher son verset.
-        onWord={(wi) =>
-          findQuestion?.hunting ? handleVerseClick(verseId(bookId, chapter, v.number)) : origin.onWord(v.number, wi)
-        }
-      />
+      <span key={originOn ? `org-${layerKey}` : 'plain'} className="animate-in fade-in duration-300">
+        {originOn && data ? (
+          <OriginVerseText
+            verse={data}
+            layers={layers}
+            activeWord={origin.activeWord?.verse === v.number ? origin.activeWord.index : null}
+            // Question à repérer en cours : toucher un mot répond, comme toucher son verset.
+            onWord={(wi) =>
+              findQuestion?.hunting
+                ? handleVerseClick(verseId(bookId, chapter, v.number))
+                : origin.onWord(v.number, wi)
+            }
+          />
+        ) : (
+          v.text
+        )}
+      </span>
     );
   };
   // Explication ouverte sous le verset qui répond (spec 54).
@@ -420,7 +435,6 @@ export function ReaderContent({
                   'animate-fade-in-up break-after-avoid text-[12px] font-semibold uppercase tracking-widest text-black/50 transition-opacity duration-300 dark:text-white/50',
                   bi === 0 ? 'mb-3 mt-0' : 'mb-3 mt-8',
                   focusActive && 'opacity-10',
-                  activeVoice && 'opacity-40',
                 )}
               >
                 {block.text}
@@ -454,6 +468,7 @@ export function ReaderContent({
                       className={cn(
                         'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
                         (isSel || isHl) && !focusMode && 'border-l-2 border-primary bg-primary/5',
+                        isAudioCurrent && isAudioPlaying && 'verse-playing',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
                       style={verseEntrance(vi)}
@@ -583,6 +598,7 @@ export function ReaderContent({
                         (isSel || isHl) && !focusMode && 'box-decoration-clone rounded bg-primary/10 px-0.5 text-primary',
                         showHl && 'verse-highlight box-decoration-clone px-0.5',
                         bmColor && 'underline decoration-wavy underline-offset-4',
+                        isAudioCurrent && isAudioPlaying && 'verse-playing box-decoration-clone',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
                     >
