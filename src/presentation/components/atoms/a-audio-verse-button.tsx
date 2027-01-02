@@ -6,12 +6,10 @@ import { cn } from '@/lib/utils';
 interface AAudioVerseButtonProps {
   /** Numéro du verset (pour l'aria-label). */
   verseNumber: number;
-  /** Vrai si ce verset est la piste en cours (idle = false). */
+  /** Vrai si ce verset est la piste en cours : le bouton s'efface en gardant sa place. */
   isCurrent: boolean;
-  /** Vrai si la lecture est active (anime l'égaliseur ; figé si false et isCurrent). */
-  isPlaying: boolean;
-  onToggle: () => void;
-  /** Visibilité du bouton au repos (le verset courant garde toujours son égaliseur). */
+  onPlay: () => void;
+  /** Visibilité du bouton au repos. */
   visibility?: 'always' | 'selection';
   /** Vrai si le verset (ou sa carte parente) est sélectionné — utilisé en mode `visibility="selection"`. */
   isSelected?: boolean;
@@ -19,67 +17,47 @@ interface AAudioVerseButtonProps {
 }
 
 /**
- * Bouton audio d'un verset (spec 37 §5.1). Au repos → icône haut-parleur discrète
- * (gris muted, devient primaire au survol du verset via `group-hover`). Verset
- * courant → égaliseur 3 barres animé (`animate-eq`) ; en pause l'égaliseur se fige
- * (cf. `.reduce-motion` et l'absence d'animation quand `isPlaying` est faux).
- * `visibility="selection"` masque le bouton au repos (n'apparaît que quand le verset
- * est sélectionné) ; le verset courant reste toujours visible (repère de lecture).
- * Le mode `never` est géré par l'appelant (pas de rendu du tout).
- * Réutilisé en mode « read » et sur les `VerseCard` du mode « références ».
+ * Bouton « Écouter » d'un verset (spec 37 §5.1) : haut-parleur discret, qui devient primaire au survol
+ * du verset (`group-hover`). Sur le verset en cours de lecture il est invisible mais garde sa place
+ * (le texte ne se décale pas) : le repère est le texte peint au fil de la voix, la pause est dans le
+ * lecteur. `visibility="selection"` ne le montre que si le verset est sélectionné. Le mode `never`
+ * est géré par l'appelant. Réutilisé en mode « read » et sur les `VerseCard` du mode « références ».
  */
 export function AAudioVerseButton({
   verseNumber,
   isCurrent,
-  isPlaying,
-  onToggle,
+  onPlay,
   visibility = 'always',
   isSelected = false,
   className,
 }: AAudioVerseButtonProps) {
-  const label = isCurrent
-    ? isPlaying
-      ? `Mettre en pause le verset ${verseNumber}`
-      : `Reprendre le verset ${verseNumber}`
-    : `Écouter le verset ${verseNumber}`;
-
-  // Le verset courant (égaliseur) reste toujours visible — c'est le repère de lecture.
-  // En mode « selection », le bouton est replié (largeur + hauteur nulles) au repos afin
-  // de ne réserver aucun espace après le verset ; il se déploie quand le verset est sélectionné.
-  const hiddenUnlessSelected = visibility === 'selection' && !isCurrent && !isSelected;
+  const label = `Écouter le verset ${verseNumber}`;
+  const hiddenUnlessSelected = visibility === 'selection' && !isSelected;
 
   return (
     <button
       type="button"
       onClick={(e) => {
         e.stopPropagation();
-        onToggle();
+        onPlay();
       }}
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md transition-all duration-200',
-        isCurrent
-          ? 'h-5 w-auto px-0.5 text-primary'
-          : hiddenUnlessSelected
-            ? 'hidden h-0 w-0 overflow-hidden text-muted-foreground/60 opacity-0'
-            : 'h-5 w-auto px-0.5 text-muted-foreground/60 group-hover:text-primary',
+        'h-5 w-auto shrink-0 items-center justify-center rounded-md px-0.5 text-muted-foreground/60 transition-colors duration-200 group-hover:text-primary',
+        hiddenUnlessSelected ? 'hidden' : 'inline-flex',
+        isCurrent && 'invisible',
         className,
       )}
     >
-      {isCurrent ? (
-        // Égaliseur 3 barres : animé pendant la lecture, figé en pause.
-        <AudioEq playing={isPlaying} />
-      ) : (
-        <Icon icon="hugeicons:volume-high" className="h-3 w-3" aria-hidden />
-      )}
+      <Icon icon="hugeicons:volume-high" className="h-3 w-3" aria-hidden />
     </button>
   );
 }
 
 /**
- * Égaliseur 3 barres de la lecture audio (spec 37) : animé pendant la lecture, figé en pause. Repère
- * du verset lu, repris par le bouton « Écouter » de la sélection (spec 59).
+ * Égaliseur 3 barres de la lecture audio (spec 37) : animé pendant la lecture, figé en pause, sur le
+ * bouton « Écouter » de la sélection (spec 59).
  */
 export function AudioEq({ playing, className }: { playing: boolean; className?: string }) {
   return (

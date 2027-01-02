@@ -25,6 +25,7 @@ import { useQuizSeen } from '@/src/presentation/stores/quiz-seen.store';
 
 import { useReaderData } from '@/src/presentation/hooks/use-reader-data';
 import { useAudioReader } from '@/src/presentation/hooks/use-audio-reader';
+import { useAudioFollow } from '@/src/presentation/hooks/use-audio-follow';
 import { useAudioPlayer } from '@/src/presentation/stores/audio-player.store';
 import { AudioPlayer } from '@/src/presentation/components/molecules/m-audio-player';
 import { ListenSheet } from '@/src/presentation/components/molecules/m-listen-sheet';
@@ -111,6 +112,9 @@ export interface TReaderProps {
  * Signets et Notes (coin gauche), l'éditeur/lecteur de note plein écran, et le verrouillage du
  * défilement sous un overlay (tactile) sont câblés.
  */
+/** Temps (ms) pendant lequel le lecteur montre « Écoute arrêtée » avant de se refermer. */
+const STOP_SHOWN_MS = 700;
+
 export function TReader({
   mode,
   bookId,
@@ -289,9 +293,22 @@ export function TReader({
         onOpen: () => openAfterDock(() => setListenOpen(true)),
       }
     : null;
+  // « Arrêter » : le son coupe tout de suite, le lecteur montre l'arrêt un instant, puis se referme.
+  const [stopping, setStopping] = useState(false);
+  const stopTimer = useRef<number | undefined>(undefined);
+  const stopListening = () => {
+    if (stopping) return;
+    audio.audioRef.current?.pause();
+    setStopping(true);
+    stopTimer.current = window.setTimeout(audio.stop, STOP_SHOWN_MS);
+  };
   // L'écoute s'arrête (fin, arrêt, changement de passage) : la feuille se ferme.
   useEffect(() => {
-    if (!audio.isActive) setListenOpen(false);
+    if (!audio.isActive) {
+      setListenOpen(false);
+      setStopping(false);
+    }
+    return () => window.clearTimeout(stopTimer.current);
   }, [audio.isActive]);
 
   // Renvois bibliques du livre courant (mode read seulement — chargement à la demande, cache 1h).
@@ -565,6 +582,15 @@ export function TReader({
   const voices = useChapterVoices(bookId, chapter, phone && mode === 'read' && !compare ? verses : undefined, primaryId);
   const { active: activeVoice, start: startVoice } = voices;
   const voiceOn = activeVoice != null;
+  // Écoute : le texte lu se peint au fil de la voix et la page suit (spec 37, phase 2).
+  const audioFollow = useAudioFollow({
+    audioRef: audio.audioRef,
+    verse: audio.currentVerse,
+    isPlaying: audio.isPlaying,
+    scopeId: mode === 'refs' && activeCardId ? `verse-card-${activeCardId}` : undefined,
+    follow: prefs.followAudio && !hunting && !voiceOn,
+    reduceMotion: prefs.reduceMotion,
+  });
   // À la fermeture, la voix arrêtée reste peinte le temps du balayage du trait ; « réduire les
   // animations » coupe court (aucun état de sortie).
   const voiceExit = prefs.reduceMotion ? null : voices.exit;
@@ -1137,7 +1163,6 @@ export function TReader({
               currentAudioVerse={audio.currentVerse}
               isAudioPlaying={audio.isPlaying}
               onPlayAudioVerse={audio.playVerse}
-              onToggleAudio={audio.toggle}
               onToggleListen={audio.toggle}
               audioVerseMode={prefs.audioVerseButton}
               nextChapter={nextChapter}
@@ -1182,9 +1207,7 @@ export function TReader({
                     onToggleSelect={() => selection.toggle(verse.id)}
                     fontSize={prefs.fontSize}
                     currentAudioVerse={audio.currentVerse}
-                    isAudioPlaying={audio.isPlaying}
                     onPlayAudioVerse={audio.playVerse}
-                    onToggleAudio={audio.toggle}
                     audioVerseMode={prefs.audioVerseButton}
                   />
                 ))
@@ -1241,33 +1264,17 @@ export function TReader({
         canNext={canNext}
         goPrev={goPrev}
         goNext={goNext}
-        player={dockPlayer}
+        player={dockPlayer && { ...dockPlayer, away: audioFollow.away, onResume: audioFollow.resume }}
       />
 
       <ListenSheet
         open={listenOpen}
         onClose={() => setListenOpen(false)}
-        player={dockPlayer}
+        player={dockPlayer && { ...dockPlayer, stopping }}
         onPrev={audio.prev}
         onNext={audio.next}
-        onStop={() => {
-          setListenOpen(false);
-          audio.stop();
-        }}
+        onStop={stopListening}
         nextLabel={nextAudioLabel}
-        onGoToVerse={
-          mode === 'read' && audio.currentVerse != null
-            ? () => {
-                setListenOpen(false);
-                const n = audio.currentVerse;
-                window.setTimeout(() => {
-                  document
-                    .querySelector(`[data-verse="${n}"]`)
-                    ?.scrollIntoView({ block: 'center', behavior: prefs.reduceMotion ? 'auto' : 'smooth' });
-                }, 260);
-              }
-            : undefined
-        }
       />
 
       {/* Fiche d'un mot d'origine (spec 55), à la place du dock. */}
@@ -1501,11 +1508,14 @@ export function TReader({
         title={audioTitle}
         currentVerse={audio.currentVerse}
         onToggle={audio.toggle}
-        onStop={audio.stop}
+        onStop={stopListening}
+        stopping={stopping}
         nextLabel={nextAudioLabel}
         continueNext={continueNext}
         onToggleContinue={toggleContinue}
         inDock={!hunting && !voiceOn}
+        away={audioFollow.away}
+        onResume={audioFollow.resume}
       />
 
       {/* Lecteur audio unique (spec 37) — piloté par useAudioReader via ref. */}

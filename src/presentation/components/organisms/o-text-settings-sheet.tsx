@@ -578,6 +578,12 @@ export function TextSettingsSheet({
                   onChange={prefs.toggleFocus}
                 />
                 <Switch
+                  label="Suivre la lecture"
+                  hint="Pendant l'écoute, la page défile avec le verset lu"
+                  checked={prefs.followAudio}
+                  onChange={() => prefs.setFollowAudio(!prefs.followAudio)}
+                />
+                <Switch
                   label="Questions en lisant"
                   hint="Sur quelques chapitres, une question sur le texte"
                   checked={prefs.quizEnabled}

@@ -263,12 +263,14 @@ Aucune nouvelle dépendance npm (audio natif HTML5, Iconify déjà présent).
 
 ### Phase 2 — Surlignage scintillant + auto-scroll
 
-- [ ] Le verset en cours reçoit le surlignage scintillant (`verse-playing`) en plus de l'icône.
-- [ ] Auto-scroll doux amène le verset courant au centre au changement de verset — **uniquement si `followAudio` est activé**.
-- [ ] Le toggle « Suivre la lecture » dans les réglages désactive/active l'auto-scroll (persisté).
-- [ ] L'auto-scroll cède à un scroll manuel de l'utilisateur (pas de combat de scroll).
-- [ ] Si le verset est aussi sélectionné (`?v=` / clic), le style sélection l'emporte sur le fond ; l'indicateur audio reste l'icône seule.
-- [ ] `prefers-reduced-motion` désactive le scintillement (fond statique léger) et l'auto-scroll (centrage instantané).
+- [x] Le verset en cours n'a pas de fond ni d'icône animée ; un fond léger (`verse-playing`) ne sert que de secours, sans `::highlight`.
+- [x] Le texte déjà lu se peint au fil de la voix (voir « Suivi de la lecture » plus bas).
+- [x] La page défile pour garder le verset lu en vue — uniquement si `followAudio` est activé.
+- [x] Le réglage « Suivre la lecture » active ou désactive ce défilement (persisté).
+- [x] Le défilement cède à un défilement manuel.
+- [x] Si le verset est aussi sélectionné ou surligné (`?v=`), ce style l'emporte sur le fond.
+- [x] Passer au verset suivant ne fait pas clignoter le précédent.
+- [x] Réduction des animations : défilement instantané.
 
 ## 8. Risques & questions ouvertes
 
@@ -285,3 +287,11 @@ Aucune nouvelle dépendance npm (audio natif HTML5, Iconify déjà présent).
 - **Lecteur flottant** (`m-audio-player.tsx`) : il apparaît au-dessus du dock dès qu'une lecture commence et reste affiché en pause. Il porte le style de la barre de sélection : pause et reprise, passage et verset en cours, bouton pour arrêter.
 - **Fin du chapitre** : un bouton « Puis Genèse 2 » / « Fin du chapitre » choisit d'enchaîner le chapitre suivant ou de s'arrêter. Le choix est gardé dans `bym:audio` (`audio-player.store.ts`) ; par défaut, on enchaîne. Le choix est masqué en mode références et au dernier chapitre de la Bible.
 - **Enchaînement** : `useAudioReader` reçoit `onEnd`, appelé quand la dernière piste se termine d'elle-même, et `playWhenReady()`, qui lance le chapitre suivant (titre compris) dès que ses versets et son manifest sont chargés. Si ce chapitre n'a pas d'audio, la lecture s'arrête.
+
+## Suivi de la lecture (2027-01-02)
+
+À la demande de l'utilisateur. Cette section remplace le « scintillement » et l'égaliseur du verset décrits plus haut.
+- **Texte lu** (`use-audio-follow.ts`, `audio-words.ts`) : les mots déjà prononcés sont peints avec l'API CSS Custom Highlight (`::highlight(verse-read)`), sans modifier le DOM. L'API audio ne donne pas de minutage par mot : la position est **estimée** d'après la part écoulée du mp3, la longueur des mots et la ponctuation. Un navigateur sans cette API garde le fond du verset.
+- **Défilement** : au début d'un verset, il vient au milieu de la zone de lecture (entre la barre du haut et le dock) ; un verset plus haut que l'écran commence en haut, puis la vue avance avec le mot lu. Après un défilement manuel, la vue ne bouge plus. Si le verset lu est hors de l'écran, la référence du lecteur passe en orange (avec « Revenir au verset lu » dessous quand il y a la place) et la toucher y ramène et relance le suivi. C'est aussi vrai quand « Suivre la lecture » est désactivé (retour simple, sans suivi). Si le lecteur revient de lui-même au verset lu, le suivi reprend au verset suivant. Inactif pendant « Qui parle » et les questions à repérer.
+- **Clignotement corrigé** : `verse-playing` portait une `animation` qui remplaçait celle de `animate-fade-in-up` ; la retirer relançait le fondu d'entrée du verset. Ne pas remettre d'`animation` sur l'élément du verset. De plus, le `pause` émis juste avant `ended` ne compte plus comme une pause.
+- **Un seul repère** : le texte peint. Le haut-parleur du verset en cours devient invisible en gardant sa place, pour ne pas décaler le texte ; la pause se fait dans le lecteur.

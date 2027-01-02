@@ -75,6 +75,7 @@ export function OriginVerseText({
               </span>
               {layers.word && (
                 <span
+                  data-audio-skip
                   lang={hebrew ? 'he' : 'grc'}
                   dir={hebrew ? 'rtl' : 'ltr'}
                   className={cn(
@@ -86,10 +87,10 @@ export function OriginVerseText({
                 </span>
               )}
               {layers.pron && w.pron && (
-                <span className={cn('font-sans text-[0.66em] italic leading-tight text-muted-foreground', active && 'font-bold text-foreground/80')}>{w.pron}</span>
+                <span data-audio-skip className={cn('font-sans text-[0.66em] italic leading-tight text-muted-foreground', active && 'font-bold text-foreground/80')}>{w.pron}</span>
               )}
               {layers.num && (
-                <span className={cn('font-sans text-[0.6em] font-semibold tabular-nums leading-tight text-muted-foreground/80', active && 'font-bold text-foreground/80')}>
+                <span data-audio-skip className={cn('font-sans text-[0.6em] font-semibold tabular-nums leading-tight text-muted-foreground/80', active && 'font-bold text-foreground/80')}>
                   {w.code}
                 </span>
               )}

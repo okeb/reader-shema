@@ -149,12 +149,10 @@ interface ReaderContentProps {
   verseActions: VerseActionsBundle;
   /** Numéro du verset audio en cours de lecture (null si idle) — spec 37. */
   currentAudioVerse?: number | null;
-  /** Vrai si la lecture audio est active (anime l'égaliseur du verset courant). */
+  /** Vrai si la lecture audio est active (bouton « Écouter » de l'en-tête). */
   isAudioPlaying?: boolean;
   /** Lit un verset audio précis (interrompt la lecture continue en cours). */
   onPlayAudioVerse?: (n: number) => void;
-  /** Play/pause de la piste audio courante. */
-  onToggleAudio?: () => void;
   /** Bascule la lecture audio du chapitre depuis l'en-tête. */
   onToggleListen?: () => void;
   /** Affichage du bouton audio par verset : toujours / au survol / jamais (spec 37). */
@@ -236,7 +234,6 @@ export function ReaderContent({
   currentAudioVerse = null,
   isAudioPlaying = false,
   onPlayAudioVerse,
-  onToggleAudio,
   onToggleListen,
   audioVerseMode = 'always',
   nextChapter = null,
@@ -515,9 +512,9 @@ export function ReaderContent({
                       onClick={() => handleVerseClick(id)}
                       {...huntProps(id)}
                       className={cn(
-                        'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity] duration-300',
+                        'animate-fade-in-up group relative flex cursor-pointer scroll-mt-24 gap-3 rounded-r px-2 py-0.5 transition-[color,opacity,background-color] duration-300',
                         (isSel || isHl) && !focusMode && 'border-l-2 border-primary bg-primary/5',
-                        isAudioCurrent && isAudioPlaying && 'verse-playing',
+                        isAudioCurrent && !isSel && !isHl && 'verse-playing',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
                       style={verseEntrance(vi)}
@@ -554,7 +551,7 @@ export function ReaderContent({
                           className={cn(showHl && 'verse-highlight box-decoration-clone')}
                           style={hlColor ? ({ '--hl-color': hlColor } as CSSProperties) : undefined}
                         >
-                          {verseText(v)}
+                          <span data-verse-text={v.number}>{verseText(v)}</span>
                         </span>
                         {noted && (
                           <button
@@ -590,8 +587,7 @@ export function ReaderContent({
                           <AAudioVerseButton
                             verseNumber={v.number}
                             isCurrent={isAudioCurrent}
-                            isPlaying={isAudioCurrent && isAudioPlaying}
-                            onToggle={isAudioCurrent ? () => onToggleAudio?.() : () => onPlayAudioVerse(v.number)}
+                            onPlay={() => onPlayAudioVerse(v.number)}
                             visibility={audioVerseMode === 'selection' ? 'selection' : 'always'}
                             isSelected={isSel}
                             className="ml-1.5"
@@ -642,12 +638,12 @@ export function ReaderContent({
                         ...verseEntrance(vi),
                       }}
                       className={cn(
-                        'animate-fade-in-up group cursor-pointer scroll-mt-24 transition-[color,opacity] duration-300',
+                        'animate-fade-in-up group cursor-pointer scroll-mt-24 transition-[color,opacity,background-color] duration-300',
                         canHover && 'relative',
                         (isSel || isHl) && !focusMode && 'box-decoration-clone rounded bg-primary/10 px-0.5 text-primary',
                         showHl && 'verse-highlight box-decoration-clone px-0.5',
                         bmColor && 'underline decoration-wavy underline-offset-4',
-                        isAudioCurrent && isAudioPlaying && 'verse-playing box-decoration-clone',
+                        isAudioCurrent && !isSel && !isHl && !showHl && 'verse-playing box-decoration-clone',
                         dimmed(isSel, isHl) && !isAudioCurrent && 'opacity-10',
                       )}
                     >
@@ -676,7 +672,7 @@ export function ReaderContent({
                           />{' '}
                         </>
                       )}
-                      {verseText(v)}
+                      <span data-verse-text={v.number}>{verseText(v)}</span>
                       {noted && (
                         <button
                           type="button"
@@ -711,8 +707,7 @@ export function ReaderContent({
                         <AAudioVerseButton
                           verseNumber={v.number}
                           isCurrent={isAudioCurrent}
-                          isPlaying={isAudioCurrent && isAudioPlaying}
-                          onToggle={isAudioCurrent ? () => onToggleAudio?.() : () => onPlayAudioVerse(v.number)}
+                          onPlay={() => onPlayAudioVerse(v.number)}
                           visibility={audioVerseMode === 'selection' ? 'selection' : 'always'}
                           isSelected={isSel}
                         />

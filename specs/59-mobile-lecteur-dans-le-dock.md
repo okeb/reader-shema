@@ -38,21 +38,20 @@ EN DESCENDANT DANS LE TEXTE, PENDANT L'ÉCOUTE
 
 FEUILLE « ÉCOUTE »
 +------------------------------------+
-| Écoute                           X |
+| Écoute             (⏹ Arrêter)  X  |
 | Genèse 2 · Verset 9                |
 | ━━━━━━━━━━━━━───────────────────   |
-|        (⏮)   ( ⏸ )   (⏭)          |
-| Vitesse                            |
-| (0,75 ×) (1 ×) (1,25 ×) (1,5 ×)    |
+|        (⏮)   ( ⏸ )   (⏭)           |
+| (0,75 ×)  (1 ×)  (1,25 ×)  (1,5 ×) |
+|------------------------------------|
 | À la fin, enchaîner Genèse 3   [●] |
-| (Aller au verset lu) (Arrêter)     |
 +------------------------------------+
 ```
 
 - **Sans écoute** : rien ne change ; le dock s'efface en descendant, comme aujourd'hui.
 - **Pendant l'écoute** (y compris en pause) : l'étage lecteur s'ajoute au-dessus du dock, dans la même surface. Le bloc prend des coins de 22 px au lieu de la forme de pilule.
   - Le bouton orange met en pause ou reprend.
-  - Le reste de la ligne (référence, suite, chevron) ouvre la feuille « Écoute ».
+  - Le reste de la ligne (référence, suite, chevron) ouvre la feuille « Écoute ». Si le verset lu est hors de l'écran après un défilement manuel, la référence passe en orange et la toucher ramène d'abord au verset lu (spec 37).
   - La progression (piste en cours sur le nombre de pistes) court en fine ligne sur le bord du haut.
   - Pendant le titre narré : « Genèse 2 · Titre ».
 - **En descendant dans le texte** : le bloc s'efface et laisse une pilule centrée, à la largeur de son contenu : bouton lecture/pause de 32 px (zone tactile de 44 px) et « Genèse 2:9 ». Toucher la référence ouvre la feuille. En remontant, en fin de chapitre, ou quand le focus entre dans le dock, le bloc complet revient.
@@ -60,10 +59,10 @@ FEUILLE « ÉCOUTE »
 - **Feuille ouverte** (version, texte, carnet, écoute…) : le bloc descend avec le dock, l'écoute continue.
 - **Feuille « Écoute »**, au style du dock :
   - verset précédent, lecture/pause, verset suivant ;
-  - vitesse : 0,75 ×, 1 ×, 1,25 ×, 1,5 × ; gardée d'une visite à l'autre ;
+  - vitesse, dessous, sans titre : une pastille par choix (0,75 ×, 1 ×, 1,25 ×, 1,5 ×) ; gardée d'une visite à l'autre ;
   - « À la fin, enchaîner … » (le réglage de la spec 37), s'il y a un chapitre suivant ;
-  - « Aller au verset lu » : ferme la feuille et amène le verset au milieu de l'écran (mode lecture) ;
-  - « Arrêter l'écoute » : arrête et ferme la feuille ; l'étage lecteur disparaît.
+  - « Arrêter », dans l'en-tête avant la croix, loin des commandes de lecture. Le son coupe tout de suite ; le grand bouton devient un carré et la référence « Écoute arrêtée » pendant 700 ms, puis la feuille se ferme et l'étage lecteur disparaît. Le lecteur flottant fait de même avec sa croix ;
+  - plus de bouton « Aller au verset lu » : toucher la référence du lecteur y ramène (spec 37).
 - **Animations** (demande de l'utilisateur : « smooth, presque un effet de morphisme ») : le bloc et la pilule sont un seul élément qui se transforme. Largeur, coins, hauteur des deux étages, taille du bouton et marges s'animent ensemble (500 ms, courbe de détente à la iOS) ; la référence complète laisse place en fondu à la courte, ce qui part s'efface vite, ce qui arrive attend que la forme se pose. Quand l'écoute commence ou s'arrête, l'étage lecteur s'ouvre ou se referme de la même façon. Tout est coupé si les animations sont réduites.
 
 ### Écouter la sélection (2027-01-01)

@@ -174,7 +174,8 @@ export function useAudioReader(
     const rate = useAudioPlayer.getState().rate;
     audio.defaultPlaybackRate = rate;
     audio.playbackRate = rate;
-    audio.play().catch(() => {
+    audio.play().catch((err: unknown) => {
+      if (err instanceof DOMException && err.name === 'NotAllowedError') setIsPlaying(false);
       /* Une erreur média (404, décodage) déclenche l'événement `error` qui zappe
          la piste. Un blocage d'autoplay éventuel se résout au prochain clic. */
     });
@@ -262,7 +263,10 @@ export function useAudioReader(
     if (!audio) return;
 
     const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
+    // Le navigateur émet « pause » juste avant « ended » : entre deux versets, la lecture continue.
+    const onPause = () => {
+      if (!audio.ended) setIsPlaying(false);
+    };
     const onEnded = () => advance(1);
     const onError = () => advance(1); // mp3 manquant → on zappe et on avance.
 

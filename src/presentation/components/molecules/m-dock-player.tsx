@@ -18,6 +18,11 @@ export interface DockPlayer {
   onToggle: () => void;
   /** Ouvre la feuille « Écoute ». */
   onOpen: () => void;
+  /** Le verset lu est hors de l'écran : toucher la référence y ramène (spec 37). */
+  away?: boolean;
+  onResume?: () => void;
+  /** L'écoute vient d'être arrêtée : le lecteur le montre avant de se refermer (spec 59). */
+  stopping?: boolean;
 }
 
 /**
@@ -50,6 +55,7 @@ interface DockPlayerRowProps {
  */
 export function DockPlayerRow({ player, collapsed = false, shortRef }: DockPlayerRowProps) {
   const { full, short } = playerLabels(player);
+  const away = player.away === true && player.onResume != null;
   // Ce qui part s'efface vite ; ce qui arrive attend que la forme se soit presque posée.
   const leave = 'opacity-0 duration-150';
   const enter = 'opacity-100 duration-300 delay-150';
@@ -96,24 +102,31 @@ export function DockPlayerRow({ player, collapsed = false, shortRef }: DockPlaye
 
       <button
         type="button"
-        onClick={player.onOpen}
-        aria-haspopup="dialog"
-        aria-label={`Écoute : ${full}`}
-        className="relative flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[14px] px-2 text-left text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+        onClick={away ? player.onResume : player.onOpen}
+        aria-haspopup={away ? undefined : 'dialog'}
+        aria-label={away ? `Revenir au verset lu : ${full}` : `Écoute : ${full}`}
+        className={cn(
+          // Pas de fond au toucher. L'orange au survol est réservé à la souris : au doigt, il resterait
+          // après le toucher et se lirait comme « verset hors de l'écran ».
+          'relative flex h-11 min-w-0 flex-1 items-center gap-2 rounded-[14px] px-2 text-left transition-colors [-webkit-tap-highlight-color:transparent] [@media(hover:hover)]:hover:text-primary',
+          away ? 'text-primary' : 'text-foreground',
+        )}
       >
         <span className={cn('min-w-0 flex-1 transition-opacity', collapsed ? leave : enter)}>
           <span className="block truncate font-sans text-[14px] font-semibold leading-tight">{full}</span>
-          {player.after && (
+          {(away || player.after) && (
             <span className="block truncate font-sans text-[12px] leading-tight text-muted-foreground">
-              {player.after}
+              {away ? 'Revenir au verset lu' : player.after}
             </span>
           )}
         </span>
-        <Icon
-          icon="hugeicons:arrow-up-01"
-          aria-hidden
-          className={cn('h-5 w-5 shrink-0 transition-opacity', collapsed ? leave : enter)}
-        />
+        {!away && (
+          <Icon
+            icon="hugeicons:arrow-up-01"
+            aria-hidden
+            className={cn('h-5 w-5 shrink-0 transition-opacity', collapsed ? leave : enter)}
+          />
+        )}
         <span
           ref={shortRef}
           aria-hidden

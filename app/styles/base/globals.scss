@@ -165,30 +165,20 @@
     animation: voice-erase-out 0.26s ease-out forwards;
   }
 
-  /* Surlignage « scintillant » du verset audio en cours (spec 37, phase 2). Dégradé
-     primaire à faible opacité qui se déplace de gauche à droite. `.reduce-motion`
-     désactive le déplacement (fond statique léger). Priorité visuelle : la
-     sélection (`?v=`) et le feutre l'emportent sur ce fond. */
-  .verse-playing {
-    background-image: linear-gradient(
-      90deg,
-      hsl(var(--primary) / 0) 0%,
-      hsl(var(--primary) / 0.12) 50%,
-      hsl(var(--primary) / 0) 100%
-    );
-    background-size: 200% 100%;
-    background-position: 100% 0;
-    animation: shimmer 2.4s linear infinite;
-    border-radius: 0.25rem;
+  /* Verset audio en cours (spec 37, phase 2) : repère de secours, seulement si le navigateur ne sait
+     pas peindre le texte lu (`::highlight`). Pas d'`animation` ici : elle remplacerait celle de
+     `.animate-fade-in-up`, qui repartirait de zéro (le verset clignote) au retrait de la classe. */
+  @supports not selector(::highlight(verse-read)) {
+    .verse-playing {
+      background-color: hsl(var(--primary) / 0.07);
+      border-radius: 0.25rem;
+    }
   }
-  .dark .verse-playing {
-    background-image: linear-gradient(
-      90deg,
-      hsl(var(--primary) / 0) 0%,
-      hsl(var(--primary) / 0.18) 50%,
-      hsl(var(--primary) / 0) 100%
-    );
-  }
+}
+
+/* Texte déjà lu du verset en cours, peint au fil de la voix (use-audio-follow.ts). */
+::highlight(verse-read) {
+  background-color: hsl(var(--primary) / 0.22);
 }
 
 @keyframes drawing-fall {
@@ -282,16 +272,6 @@
   }
 }
 
-/* Scintillement du verset en lecture : le dégradé glisse de droite à gauche. */
-@keyframes shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
-  }
-}
-
 /* === Glass / backdrop-filter ==============================================
    Safari < 18 (macOS ≤ 14, 2015 → sept 2024) ne reconnaît que -webkit-backdrop-filter, or
    Tailwind n'émet que la forme non préfixée `backdrop-filter` → les éléments glass y apparaissent
@@ -344,12 +324,10 @@
   scroll-behavior: auto !important;
 }
 
-/* Préférence OS « réduire les animations » : fige l'égaliseur audio et désactive
-   le scintillement du verset en lecture (spec 37 §5.5). Les barres restent visibles
+/* Préférence OS « réduire les animations » : fige l'égaliseur audio (spec 37 §5.5). Les barres restent visibles
    à leur hauteur de base (repère conservé sans animation). */
 @media (prefers-reduced-motion: reduce) {
-  .animate-eq,
-  .verse-playing {
+  .animate-eq {
     animation: none !important;
   }
 }

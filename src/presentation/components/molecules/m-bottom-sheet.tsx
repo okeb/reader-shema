@@ -16,6 +16,8 @@ interface BottomSheetProps {
   kicker?: string;
   /** Élément avant le titre, dans l'en-tête fixe (ex. « ‹ Livres », spec 58). */
   leading?: ReactNode;
+  /** Élément avant la croix, dans l'en-tête fixe (ex. « Arrêter », spec 59). */
+  trailing?: ReactNode;
   children: ReactNode;
   /**
    * Sans voile sombre : le texte derrière reste visible, pour voir l'effet d'un réglage en direct
@@ -43,6 +45,7 @@ export function BottomSheet({
   title,
   kicker,
   leading,
+  trailing,
   children,
   clear = false,
   className,
@@ -125,6 +128,7 @@ export function BottomSheet({
             <span className="truncate">{title}</span>
             {kicker && <span className="shrink-0 font-sans text-[13px] font-medium text-muted-foreground">{kicker}</span>}
           </h2>
+          {trailing}
           <button
             type="button"
             onClick={onClose}

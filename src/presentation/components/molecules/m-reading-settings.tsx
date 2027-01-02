@@ -240,6 +240,17 @@ export function ReadingSettings({ showLayout = true }: { showLayout?: boolean })
             />
           </Row>
 
+          <Row label="Suivre la lecture audio">
+            <Seg
+              value={prefs.followAudio ? 'on' : 'off'}
+              options={[
+                { key: 'on', label: 'Oui' },
+                { key: 'off', label: 'Non' },
+              ]}
+              onChange={(v) => prefs.setFollowAudio(v === 'on')}
+            />
+          </Row>
+
           <Row label="Versets révisés">
             <Seg value={prefs.revisionMarks} options={REVISION_MARKS_OPTIONS} onChange={prefs.setRevisionMarks} />
           </Row>
