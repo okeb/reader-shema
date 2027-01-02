@@ -1,6 +1,16 @@
 'use client';
 
-import { Fragment, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, useMemo } from 'react';
+import {
+  Fragment,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Icon } from '@iconify/react';
 import { cn } from '@/lib/utils';
 import type { ChapterVerse, BookInfo } from '@/src/domain/entities';
@@ -102,7 +112,7 @@ interface ReaderContentProps {
   findQuestion?: FindQuestion | null;
   /** Personnage dont les paroles sont colorées (spec 53) ; le reste du texte s'efface. */
   activeVoice?: ActiveVoice | null;
-  /** Photo de la voix arrêtée pendant que son trait s'efface (démontage différé, hook). */
+  /** Photo de la voix arrêtée pendant que la lumière revient sur tout le texte (démontage différé, hook). */
   voiceExit?: ActiveVoice | null;
   /** Ouvre le panneau du verset depuis l'explication. */
   onKeepVerse?: (verse: number) => void;
@@ -187,6 +197,15 @@ function verseEntrance(index: number): CSSProperties {
   };
 }
 
+/**
+ * Enveloppe du texte d'un verset, en fondu au montage. Le choix est figé au montage : poser la classe
+ * plus tard relancerait le fondu.
+ */
+function VerseFade({ still, children }: { still: boolean; children: ReactNode }) {
+  const [fades] = useState(!still);
+  return <span className={fades ? 'animate-in fade-in duration-300' : undefined}>{children}</span>;
+}
+
 export function ReaderContent({
   verses,
   layout,
@@ -241,95 +260,58 @@ export function ReaderContent({
   onGoChapter,
   origin,
 }: ReaderContentProps) {
-  // Texte d'un verset, découpé quand les paroles d'un personnage sont colorées.
-  // Les mots d'origine s'effacent le temps des paroles, puis reviennent. À la fermeture, la voix
-  // arrêtée (`voiceExit`) reste montée le temps du balayage : chaque mot du passage courant porte
-  // sa propre ligne, effacée après un délai selon son rang — les deux extrémités du passage
-  // convergent vers le milieu. Le pas s'adapte à l'ampleur du passage pour plafonner la durée
-  // totale.
+  const voicing = activeVoice != null || voiceExit != null;
+  // Vrai encore pendant le rendu qui remet le texte après les paroles.
+  const wasVoicing = useRef(false);
+  useEffect(() => {
+    wasVoicing.current = voicing;
+  }, [voicing]);
+  // Texte d'un verset, découpé quand les paroles d'un personnage sont éclairées : le passage en cours
+  // en pleine lumière, ses autres paroles en demi-teinte, le reste estompé. Les mots d'origine
+  // s'effacent le temps des paroles, puis reviennent. À la fermeture, la voix arrêtée (`voiceExit`)
+  // garde les mêmes morceaux, le temps que leur couleur revienne à celle du texte.
   const voiceText = (v: ChapterVerse) => {
-    const ev = activeVoice ?? voiceExit;
-    if (!ev) return v.text;
-    const erasing = !activeVoice;
-    const { voice, passage } = ev;
-    const now = v.number >= passage.from && v.number <= passage.to;
+    const shown = activeVoice ?? voiceExit;
+    if (!shown) return v.text;
+    const { voice, passage } = shown;
+    const now = activeVoice != null && v.number >= passage.from && v.number <= passage.to;
     const parts: ReactNode[] = [];
-    let at = 0;
-    const rest = (to: number) => {
-      if (to > at) parts.push(<span key={`r${at}`} className="text-foreground/30">{v.text.slice(at, to)}</span>);
+    const add = (from: number, to: number, spoken: boolean) => {
+      if (to <= from) return;
+      const light = !activeVoice || (spoken && now) ? 'text-inherit' : spoken ? 'text-foreground/60' : 'text-foreground/25';
+      parts.push(
+        <span
+          key={from}
+          data-voice={spoken && now ? 'now' : undefined}
+          className={cn('voice-in transition-colors duration-300', light)}
+        >
+          {v.text.slice(from, to)}
+        </span>,
+      );
     };
-    let wipe: {
-      tokensByStart: Map<number, { tokens: string[]; base: number }>;
-      words: number;
-      step: number;
-    } | null = null;
-    if (erasing && now) {
-      const tokensByStart = new Map<number, { tokens: string[]; base: number }>();
-      let words = 0;
-      for (const s of voice.spans) {
-        if (s.verse !== v.number) continue;
-        // `split` avec groupe capture : les mots tombent aux rangs pairs, les espaces aux impairs.
-        const tokens = v.text.slice(s.start, s.end).split(/(\s+)/);
-        tokensByStart.set(s.start, { tokens, base: words });
-        words += Math.ceil(tokens.length / 2);
-      }
-      if (words > 0) wipe = { tokensByStart, words, step: Math.min(24, 650 / words) };
-    }
+    let at = 0;
     for (const s of voice.spans) {
       if (s.verse !== v.number) continue;
-      rest(s.start);
-      const spoken = v.text.slice(s.start, s.end);
-      const w = wipe?.tokensByStart.get(s.start) ?? null;
-      if (wipe && w) {
-        const { words, step } = wipe;
-        w.tokens.forEach((tok, i) => {
-          if (i % 2 === 1) {
-            parts.push(tok);
-            return;
-          }
-          const r = w.base + i / 2;
-          const delay = Math.round(Math.min(r, words - 1 - r) * step);
-          parts.push(
-            <span
-              key={`w${s.start}t${i}`}
-              className="box-decoration-clone underline decoration-primary decoration-[2px] underline-offset-4 text-foreground voice-erase-out"
-              style={{ animationDelay: `${delay}ms` }}
-            >
-              {tok}
-            </span>,
-          );
-        });
-      } else {
-        parts.push(
-          <span
-            key={s.start}
-            data-voice={now ? 'now' : ''}
-            className={cn(
-              now
-                ? 'box-decoration-clone underline decoration-primary decoration-[2px] underline-offset-4 text-foreground'
-                : 'text-foreground',
-            )}
-          >
-            {spoken}
-          </span>,
-        );
-      }
+      add(at, s.start, false);
+      add(s.start, s.end, true);
       at = s.end;
     }
-    rest(v.text.length);
+    add(at, v.text.length, false);
     return parts;
   };
   // Texte d'un verset : simple, ou avec le mot d'origine sous chaque mot (spec 55). La bascule
   // strong → normal (et chaque couche choisie) se fait en fondu, ancre de défilement sur
   // l'élément `[data-verse]` (l'ancre du navigateur garde le verset devant les yeux).
   const verseText = (v: ChapterVerse) => {
-    if (activeVoice || voiceExit) return voiceText(v);
+    // Les paroles gardent la même enveloppe (clé `plain`) : la remonter à la fermeture rejouerait le
+    // fondu de tout le chapitre, qui clignoterait. Avec les mots d'origine, l'enveloppe change vraiment :
+    // elle se monte alors sans fondu (`still`), à l'ouverture comme à la fermeture des paroles.
     const layers = origin?.layersFor(v.number);
     const data = origin?.byVerse[v.number];
-    const originOn = origin != null && layers != null && data != null;
+    const originOn = !voicing && origin != null && layers != null && data != null;
     const layerKey = layers ? `${layers.word ? 'w' : ''}${layers.pron ? 'p' : ''}${layers.num ? 'n' : ''}` : '';
     return (
-      <span key={originOn ? `org-${layerKey}` : 'plain'} className="animate-in fade-in duration-300">
+      <VerseFade key={originOn ? `org-${layerKey}` : 'plain'} still={voicing || wasVoicing.current}>
         {originOn && data ? (
           <OriginVerseText
             verse={data}
@@ -343,9 +325,9 @@ export function ReaderContent({
             }
           />
         ) : (
-          v.text
+          voiceText(v)
         )}
-      </span>
+      </VerseFade>
     );
   };
   // Explication ouverte sous le verset qui répond (spec 54).

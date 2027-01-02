@@ -17,7 +17,7 @@ révisé récemment ouvre, en un toucher, l'avant/après du verset.
 ## 3. Périmètre
 - **Inclus** : repère sur les versets révisés dans les 30 derniers jours, en lecture continue de
   la BYM (dispositions « paragraphe », « verset par verset », « sans numéros ») ; fenêtre
-  avant/après (bottom sheet mobile, popover desktop) avec la date de la mise à jour et un lien vers
+  avant/après (feuille au style du dock) avec la date de la mise à jour et un lien vers
   la page Révisions ; réglage « Versets révisés » (Toujours / Sélection / Jamais) dans les
   réglages de lecture, synchronisé avec les autres réglages.
 - **Exclu** : mode références (cartes), lecture parallèle, autres versions que la BYM ;
@@ -51,7 +51,7 @@ avant/après ; le clic ne sélectionne pas le verset.
 ```
 … et l'Esprit d'Elohîm planait au-dessus des eaux. ✎
 
-┌ ✎ Révisé · Genèse 1:2 ─────────────────── ✕ ┐
+┌ Genèse 1:2  Révisé ────────────────────── ✕ ┐
 │ Mise à jour du 5 décembre 2026               │
 │ Et la terre ~~était~~ [devint] informe…      │
 │                                              │
@@ -64,7 +64,9 @@ avant/après ; le clic ne sélectionne pas le verset.
 `/revisions`.
 
 ### 5.4 Responsive
-Bottom sheet sur mobile, popover centré (`max-w-md`) sur desktop, comme les renvois.
+Feuille au style du dock (`BottomSheet` + `DOCK_SHEET`), comme les passages liés : en bas de l'écran,
+centrée sur ordinateur (`max-w-lg`). Le dock descend avant l'ouverture et remonte après la fermeture.
+L'en-tête (référence, « Révisé », croix) reste fixe ; le contenu défile dessous.
 
 ### 5.5 Thème clair/sombre & accessibilité
 Bouton avec `aria-label` « Verset révisé : voir l'avant/après » ; fenêtre `role="dialog"`
@@ -73,7 +75,7 @@ Bouton avec `aria-label` « Verset révisé : voir l'avant/après » ; fenêtre 
 ### 5.6 Micro-copy (FR)
 - Réglage : « Versets révisés » — Toujours / Sélection / Jamais.
 - Bouton : « Verset révisé : voir l'avant/après ».
-- Fenêtre : « Révisé · Genèse 1:2 », « Mise à jour du 5 décembre 2026 », « Verset ajouté »,
+- Fenêtre : « Genèse 1:2 », « Révisé », « Mise à jour du 5 décembre 2026 », « Verset ajouté »,
   « Toutes les révisions du texte ».
 
 ## 6. Spécification technique

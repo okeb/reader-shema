@@ -158,11 +158,9 @@
     animation: eq 0.9s ease-in-out infinite;
   }
 
-  /* Effacement du trait des paroles à la fermeture du « qui parle » : chaque mot porte sa ligne,
-     qui devient transparente après un délai croissant selon son rang (depuis les bords du
-     passage ou depuis la gauche). `forwards` fige le trait invisible jusqu'au démontage. */
-  .voice-erase-out {
-    animation: voice-erase-out 0.26s ease-out forwards;
+  /* Paroles d'un personnage (spec 53) : le texte part de sa couleur normale et s'estompe doucement. */
+  .voice-in {
+    animation: voice-in 0.3s ease-out;
   }
 
   /* Verset audio en cours (spec 37, phase 2) : repère de secours, seulement si le navigateur ne sait
@@ -513,8 +511,8 @@
   }
 }
 
-@keyframes voice-erase-out {
-  to {
-    text-decoration-color: transparent;
+@keyframes voice-in {
+  from {
+    color: inherit;
   }
 }

@@ -9,6 +9,16 @@ divulguée. La cohérence est vérifiée par `pnpm changelog:check`.
 
 ## [Unreleased]
 
+### Modifié
+
+- **Qui parle : la lumière remplace le trait** — les paroles en cours restent en pleine lumière, les autres paroles du même personnage passent en demi-teinte et le reste du texte s'estompe.
+- **Verset révisé : une feuille au style du dock** — l'avant/après s'ouvre comme les passages liés, avec la référence en titre et la croix toujours visible.
+
+### Corrigé
+
+- **Qui parle : le texte ne clignote plus à la fermeture** — la lumière revient doucement sur tout le chapitre, y compris quand les mots d'origine sont affichés.
+- **Verset révisé : le mot retiré se lit mieux** sur fond sombre.
+
 ## [0.35.0] : 2027-01-02
 
 ### Ajouté

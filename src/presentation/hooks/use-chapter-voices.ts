@@ -12,9 +12,9 @@ export interface ActiveVoice {
   passage: VoicePassage;
 }
 
-/** La voix arrêtée reste montée pendant le balayage, puis le texte simple revient en fondu (ms).
- * Doit couvrir le délai du dernier mot plus le fondu par mot (0,26 s, cf. CSS `voice-erase-out`). */
-export const VOICE_ERASE_TOTAL_MS = 1000;
+/** La voix arrêtée reste montée le temps que la lumière revienne sur tout le texte (ms). Doit couvrir
+ * la transition de couleur des paroles (0,3 s, cf. `voiceText` dans `o-reader-content`). */
+export const VOICE_EXIT_MS = 320;
 
 export interface ChapterVoices {
   scenes: ChapterScenes | undefined;
@@ -22,7 +22,7 @@ export interface ChapterVoices {
   sources?: readonly Source[];
   voices: Voice[];
   active: ActiveVoice | null;
-  /** Photo de la voix arrêtée : le trait des paroles s'efface encore, le texte simple n'est pas revenu. */
+  /** Photo de la voix arrêtée : la lumière revient, le texte simple n'est pas encore remis. */
   exit: ActiveVoice | null;
   start: (id: string) => void;
   /** Passage suivant (1) ou précédent (-1), sans boucle. */
@@ -30,7 +30,7 @@ export interface ChapterVoices {
   stop: () => void;
 }
 
-/** Personnages et scènes du chapitre (spec 53), et la voix colorée dans le texte, s'il y en a une. */
+/** Personnages et scènes du chapitre (spec 53), et la voix éclairée dans le texte, s'il y en a une. */
 export function useChapterVoices(
   bookId: string,
   chapter: number,
@@ -59,11 +59,11 @@ export function useChapterVoices(
   const activeRef = useRef<ActiveVoice | null>(null);
   useEffect(() => { activeRef.current = active; }, [active]);
 
-  // Pendant l'effacement, la voix arrêtée reste montée (le texte simple ne revient qu'après), même
+  // Pendant le retour de la lumière, la voix arrêtée reste montée (le texte simple ne revient qu'après), même
   // patron que la feuille d'infos qui poursuit sa sortie avant démontage.
   useEffect(() => {
     if (!exit) return;
-    const t = window.setTimeout(() => setExit(null), VOICE_ERASE_TOTAL_MS);
+    const t = window.setTimeout(() => setExit(null), VOICE_EXIT_MS);
     return () => window.clearTimeout(t);
   }, [exit]);
 
