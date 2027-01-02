@@ -1,6 +1,6 @@
 # Spec 64 — Historique : la feuille au style du dock
 
-> **Statut** : Proposé · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 13](13-navigation-history.md) (historique, données), [spec 48](48-mobile-carnet.md) (carnet, l'entrée actuelle), [spec 57](57-mobile-choix-version.md) (feuille au style du dock), [spec 58](58-mobile-choix-livre-chapitre.md) (tuiles), [spec 44](44-mobile-dock-trois-zones.md) (dock).
+> **Statut** : ✅ Implémenté (2027-01-02) · **Priorité** : 🟠 Moyenne · **Effort** : S · **Dépendances** : [spec 13](13-navigation-history.md) (historique, données), [spec 48](48-mobile-carnet.md) (carnet, l'entrée actuelle), [spec 57](57-mobile-choix-version.md) (feuille au style du dock), [spec 58](58-mobile-choix-livre-chapitre.md) (tuiles), [spec 44](44-mobile-dock-trois-zones.md) (dock).
 
 ## 1. Objectif
 

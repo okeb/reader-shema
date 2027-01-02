@@ -161,6 +161,16 @@ export function TReader({
   // Après l'éditeur ouvert depuis le carnet, le carnet revient là où il était (spec 48, 49).
   const noteFromCarnetRef = useRef<NotebookTarget | null>(null);
   const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
+  // Reflets synchrones des deux feuilles (lus dans les callbacks, sans dépendance d'effet).
+  const historyOpenRef = useRef(false);
+  historyOpenRef.current = historyPanelOpen;
+  const carnetOpenRef = useRef(false);
+  carnetOpenRef.current = carnet != null;
+  // Une feuille prend la place d'une autre (carnet → historique ou l'inverse) : la sortie de la
+  // première ne doit pas remonter le dock, la seconde a besoin qu'il reste caché.
+  const sheetHandoffRef = useRef(false);
+  // Le carnet cède sa place à l'historique : à la sortie du carnet, la feuille historique monte.
+  const historyFromCarnetRef = useRef(false);
   const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
   // Éditeur de note plein écran : verset ancre + versets à associer + note éditée (ou nouvelle).
   const [noteEditor, setNoteEditor] = useState<{
@@ -372,21 +382,31 @@ export function TReader({
     });
   }, []);
   // Ouvre le carnet (le dock du téléphone s'efface d'abord). Raccourcis : B (études), N (notes).
+  // Historique ouvert : il cède sa place — sa sortie ne doit pas remonter le dock.
   const openCarnet = useCallback((target: NotebookTarget) => {
     setStrongsOpen(false);
-    setHistoryPanelOpen(false);
+    if (historyOpenRef.current) {
+      sheetHandoffRef.current = true;
+      setHistoryPanelOpen(false);
+    }
     openAfterDock(() => setCarnet(target));
   }, []);
   const toggleBookmarkPanel = useCallback(() => openCarnet({ tab: 'etudes' }), [openCarnet]);
   const toggleNotesPanel = useCallback(() => openCarnet({ tab: 'notes' }), [openCarnet]);
+  // Ouvre l'historique en feuille au style du dock (spec 64, rituel du dock) ; le referme s'il est
+  // ouvert (touche H). Carnet ouvert : le carnet se referme d'abord, la feuille monte ensuite.
   const toggleHistoryPanel = useCallback(() => {
-    setHistoryPanelOpen((v) => {
-      const next = !v;
-      if (next) {
-        setStrongsOpen(false);
-      }
-      return next;
-    });
+    if (historyOpenRef.current) {
+      setHistoryPanelOpen(false);
+      return;
+    }
+    setStrongsOpen(false);
+    if (carnetOpenRef.current) {
+      historyFromCarnetRef.current = true;
+      setCarnet(null);
+      return;
+    }
+    openAfterDock(() => setHistoryPanelOpen(true));
   }, []);
 
   // --- Effets ----------------------------------------------------------------- @nolint
@@ -578,7 +598,7 @@ export function TReader({
   const openFavorites = useCallback(() => openCarnet({ tab: 'etudes', studyId: 'favoris' }), [openCarnet]);
 
   // Clic sur une entrée d'historique : bascule la lecture sur la référence (préserve la sélection
-  // `?v=` éventuelle). Tactile : on referme le tiroir pour révéler le verset derrière.
+  // `?v=` éventuelle) et referme la feuille — le dock remonte à sa sortie (rituel).
   const goToHistoryEntry = useCallback(
     (id: string) => {
       const entry = history.find((e) => e.id === id);
@@ -586,9 +606,9 @@ export function TReader({
       setInfoOpen(false);
       const v = entry.selection ? `&v=${entry.selection}` : '';
       router.replace(`/${locale}/read?livre=${entry.bookId}&chap=${entry.chapter}${v}`, { scroll: false });
-      if (coarse) setHistoryPanelOpen(false);
+      setHistoryPanelOpen(false);
     },
-    [history, router, locale, coarse],
+    [history, router, locale],
   );
 
   useReaderShortcuts({
@@ -1325,7 +1345,18 @@ export function TReader({
       <NotebookSheet
         target={carnet}
         onClose={() => setCarnet(null)}
-        onExited={() => dockAway(false)}
+        onExited={() => {
+          if (historyFromCarnetRef.current) {
+            historyFromCarnetRef.current = false;
+            setHistoryPanelOpen(true);
+            return;
+          }
+          if (sheetHandoffRef.current) {
+            sheetHandoffRef.current = false;
+            return;
+          }
+          dockAway(false);
+        }}
         version={primaryId}
         currentVerseIds={carnetSelectionIds}
         onOpenPassage={openPassageFromCarnet}
@@ -1336,8 +1367,8 @@ export function TReader({
           setPresenting(id);
         }}
         onOpenHistory={() => {
+          historyFromCarnetRef.current = true;
           setCarnet(null);
-          setHistoryPanelOpen(true);
         }}
       />
 
@@ -1350,14 +1381,22 @@ export function TReader({
         }}
       />
 
-      {/* Panneau de l'historique de navigation (rail gauche). */}
+      {/* Historique : la feuille au style du dock (spec 64). */}
       <HistoryPanel
         open={historyPanelOpen}
         history={history}
+        currentKey={`${bookId}:${chapter}`}
         onSelect={goToHistoryEntry}
         onRemove={removeHistoryEntry}
         onClear={clearHistory}
         onClose={() => setHistoryPanelOpen(false)}
+        onExited={() => {
+          if (sheetHandoffRef.current) {
+            sheetHandoffRef.current = false;
+            return;
+          }
+          dockAway(false);
+        }}
       />
 
       {/* Lecteur de note (lecture seule). */}

@@ -71,7 +71,7 @@ la doctrine gagne.
 | 61 | [Administration : vérifier le contenu éditorial](61-admin-verification-contenu.md) | 🟠 Moyenne | L | Proposé | [spec 22](22-compte-sync-admin.md) §4.5 (phase 1 de l'admin) ; specs 18, 19, 53, 54, 57 |
 | 62 | [Connexion : la fenêtre au style du dock](62-ecran-connexion-style-dock.md) | 🟠 Moyenne | S | Proposé | specs 22, 25, 26, 27, 39 ; [spec 63](63-ecran-compte-style-dock.md) (l'écran Compte) |
 | 63 | [Compte : l'écran au style du dock](63-ecran-compte-style-dock.md) | 🟠 Moyenne | S–M | Proposé | [spec 62](62-ecran-connexion-style-dock.md) (connexion), spec 25 (page `/account`) |
-| 64 | [Historique : la feuille au style du dock](64-historique-feuille-dock.md) | 🟠 Moyenne | S | Proposé | spec 13 (données), [spec 48](48-mobile-carnet.md) (l'entrée), specs 57, 58, 44 |
+| 64 | [Historique : la feuille au style du dock](64-historique-feuille-dock.md) | 🟠 Moyenne | S | ✅ Implémenté | spec 13 (données), [spec 48](48-mobile-carnet.md) (l'entrée), specs 57, 58, 44 |
 
 **Légende effort** : S = quelques heures · M = 1–2 jours · L = 3 jours et +.
 
@@ -81,7 +81,7 @@ la doctrine gagne.
 
 Restylage au style du dock des écrans de compte : [62 Connexion](62-ecran-connexion-style-dock.md) et [63 Compte](63-ecran-compte-style-dock.md) — indépendant du backend, fonctionnalités inchangées.
 
-Dans la même veine, [64 Historique](64-historique-feuille-dock.md) : le dernier panneau de l'ancienne coque rejoint les feuilles du dock (fonctions inchangées).
+Livré dans la veine : [64 Historique](64-historique-feuille-dock.md) est passé en feuille du dock — le dernier panneau de l'ancienne coque, fonctions inchangées. Restent à l'étude : [62 Connexion](62-ecran-connexion-style-dock.md) et [63 Compte](63-ecran-compte-style-dock.md).
 
 Déjà livré : `02`, `03`, `04`, `08`, `09`, `10`, `11`, `12`, `13`, `14`, `15`, `16`.
 
